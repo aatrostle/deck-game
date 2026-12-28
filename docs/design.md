@@ -2,4 +2,4 @@
 
 Open: genre, core loop, camera, art direction, scope.
 
-Known: 3D; Steam Deck, macOS and Windows.
+Known: 3D; Steam Deck, Linux, macOS and Windows.
