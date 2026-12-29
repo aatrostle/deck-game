@@ -15,11 +15,20 @@ Read this, `docs/status.md`, `docs/design.md`, and `docs/engine-requirements.md`
 - `deck/update.sh` installs the latest release on the Deck
 - `.github/workflows/build.yml` test, export, release
 
+## Pull request discipline
+
+- Keep exactly one open pull request at a time.
+- Before starting a new task or creating a branch, check the repository for open pull requests.
+- If an open pull request exists, continue working on its branch and contribute the requested changes there. Do not create another branch or pull request.
+- Keep the existing pull request current: address review feedback, push follow-up commits, and verify CI until it is merged.
+- Create a new branch and pull request only after the previous pull request has been merged or closed.
+- Do not merge pull requests unless the owner explicitly asks. The owner is responsible for merging.
+
 ## Dev loop
 
 Follow every step, in order.
 
-1. **Sync.** Start a new branch from the latest `main`.
+1. **Sync.** Check for an existing open pull request first. If one exists, check out and update its branch from the latest base as appropriate; otherwise start a new branch from the latest `main`.
 2. **Agree the goal.** State what the player should be able to do when it works. Ask if unclear.
 3. **Build** the smallest change that achieves it.
 4. **Test.** Add or update a headless test in `tests/` for new behavior, and add its run to the workflow.
