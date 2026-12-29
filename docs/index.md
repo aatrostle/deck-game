@@ -15,6 +15,14 @@ See [status](status.md) for verified milestones and current validation gaps.
 | Game direction | [design.md](design.md) | Overall concept, scope, art direction, game-level constraints |
 | Lobby and session lifecycle | [challenge-flow.md](challenge-flow.md) | Lobby creation, joining, challenge selection, round transitions, scores, leaving |
 | Engine and platform | [engine-requirements.md](engine-requirements.md) | Godot, platforms, performance targets, rendering, cameras, input, world and weather |
+
+## Active discovery and validation issues
+
+- [#7 Player input and device assignment](https://github.com/aatrostle/deck-game/issues/7)
+- [#8 Three- and four-player split-screen layouts](https://github.com/aatrostle/deck-game/issues/8)
+- [#9 Island, challenge, and world-loading architecture](https://github.com/aatrostle/deck-game/issues/9)
+- [#10 Environment and per-challenge weather](https://github.com/aatrostle/deck-game/issues/10)
+- [#11 Four-player Steam Deck rendering benchmark](https://github.com/aatrostle/deck-game/issues/11)
 | Technical decisions | [decisions.md](decisions.md) | Significant choices and their rationale |
 
 These documents are intentionally linked rather than copied into this map. Follow links from a domain document when a task crosses into another area. Split a domain into a more focused document when its size or independent change cadence makes that useful; avoid creating files just for the sake of granularity.
