@@ -1,5 +1,7 @@
 # Lobby and challenge selection flow
 
+Related open discovery: [player input and device assignment (#7)](https://github.com/aatrostle/deck-game/issues/7) and [island/challenge lifecycle (#9)](https://github.com/aatrostle/deck-game/issues/9).
+
 _Status: initial architecture requirements. Gameplay and challenge mechanics are out of scope._
 
 ## Confirmed session flow
