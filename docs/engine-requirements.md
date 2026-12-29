@@ -1,5 +1,7 @@
 # Engine and platform requirements
 
+Related open work: [input/device assignment (#7)](https://github.com/aatrostle/deck-game/issues/7), [split-screen layouts (#8)](https://github.com/aatrostle/deck-game/issues/8), [world/challenge architecture (#9)](https://github.com/aatrostle/deck-game/issues/9), [weather configuration (#10)](https://github.com/aatrostle/deck-game/issues/10), and [Steam Deck rendering benchmark (#11)](https://github.com/aatrostle/deck-game/issues/11).
+
 _Status: working requirements draft. Confirmed items reflect owner decisions; open items must not be guessed by implementing agents._
 
 ## Purpose and scope
