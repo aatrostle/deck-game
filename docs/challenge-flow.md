@@ -9,12 +9,12 @@ _Status: initial architecture requirements. Gameplay and challenge mechanics are
 3. Players join the lobby using their assigned input devices. Player assignment follows join order.
 4. Select a challenge from the lobby/main-menu flow.
 5. Load the main island world, enable and configure the selected challenge, and spawn the lobby's players at the challenge's configured starting locations.
-6. Complete the challenge and show a score screen.
-7. Return to the lobby with the same session participants and their accumulated scores.
-8. Allow the lobby to select another challenge and repeat the process.
-9. Continue accumulating scores across rounds so the group can compare overall performance across a session (for example, after four or five challenges).
+6. Complete the challenge and show a score screen displaying each player's score for the completed round and their updated cumulative session total.
+7. Return to the same lobby with its participants and accumulated scores intact.
+8. Allow the lobby to select another challenge and repeat the process; scores continue accumulating across as many rounds as the group chooses.
+9. If a player attempts to return to the main menu, ask them to confirm that they want to close the lobby. Confirming closes the lobby and resets its session scores. Cancelling preserves the lobby and scores.
 
-The session ends when the lobby is closed or its participants leave. Exact handling of individual departures and partial roster changes remains open.
+Closing the lobby is the explicit boundary for the session and its cumulative scores. Persistent career records or cross-session leaderboards are not currently required.
 
 Players do not need to explore the island to discover or activate challenges. The lobby is persistent across challenge rounds; completing one challenge does not by itself end the session.
 
@@ -23,12 +23,13 @@ Players do not need to explore the island to discover or activate challenges. Th
 - The local lobby/player roster exists before a challenge is selected and persists between challenge rounds.
 - Player identity and input-device assignment should remain stable across menu/lobby, challenge, score-screen and subsequent challenge transitions.
 - Cumulative session scores belong to the lobby/session layer, not to an individual challenge instance. A challenge reports its result to the session; the session retains and aggregates results across rounds.
-- Keep per-challenge results distinguishable from cumulative session totals so the score screen can present the relevant information without coupling scoring storage to challenge runtime.
+- Keep per-challenge results distinguishable from cumulative session totals. The score screen must show both the completed round's score and the updated cumulative total for each player.
 - Challenge selection should identify a challenge definition/configuration, not hardcode a particular scene transition into menu UI.
 - Starting a challenge loads the main island world, enables/configures the selected challenge, then spawns the lobby's players at the spawn locations configured for that challenge.
 - Challenge enablement/configuration should own or expose the information needed to activate its area, apply its environment/weather settings, and select player spawn locations. The exact data model and activation mechanism are implementation decisions.
 - The challenge runtime should be able to initialize and cleanly tear down without coupling its lifecycle to menu UI.
 - After the score screen, return to the persistent lobby/session state rather than rebuilding the lobby or resetting cumulative scores.
+- Returning to the main menu is a lobby-closing action that requires explicit confirmation. Confirming closure ends the session and resets its scores; cancelling leaves the lobby/session intact.
 - Local players participate in the selected challenge as one lobby. There is no current requirement for players to enter separate challenges independently.
 - Per-challenge weather is selected at challenge load; dynamic weather transitions are not required.
 
@@ -37,11 +38,11 @@ Players do not need to explore the island to discover or activate challenges. Th
 - Whether the main menu and lobby are separate scenes or one continuous menu flow.
 - Whether the challenge selection UI presents a map, list, cards, or another interface.
 - Whether challenge selection requires a host/leader or can be controlled by any player.
-- Exact score-screen content and presentation, and the rules for aggregating challenge results into cumulative scores.
+- Exact scoring formula and aggregation rules remain open; the required score-screen information is confirmed as round score plus cumulative session total.
 - Whether the player roster can change between rounds or during a challenge.
 - What happens when a controller disconnects during a challenge or between rounds.
 - Whether an individual player can leave while the remaining lobby continues, and how that affects cumulative standings.
-- Whether returning to the lobby preserves any challenge-specific state beyond player assignments and session scores.
+- Whether a player can navigate to the main menu through any path that does not request lobby closure.
 - Whether challenge definitions are Resources, scenes, data files, or a combination. Prefer Godot-native resources/scenes and decide after inspecting the existing project.
 - How challenge enablement activates/configures its area and associated systems within the main island world.
 - How the island world is represented internally and whether parts of it need to be unloaded when a challenge ends.
