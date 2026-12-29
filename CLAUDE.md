@@ -1,14 +1,36 @@
 # deck-game: agent guide
 
-Read this, `docs/status.md`, `docs/design.md`, and `docs/engine-requirements.md` before changing anything.
+Read this file and `AGENTS.md` for workflow rules. Start project context at [`docs/index.md`](docs/index.md); do not read every project document by default.
 
 ## Project
 
-- A 3D game for Steam Deck (primary), Windows (secondary), and macOS (low-priority future target). Game direction: `docs/design.md`; engine constraints: `docs/engine-requirements.md`.
-- Godot 4.8, typed GDScript. The version is pinned in `.github/workflows/build.yml`.
-- The owner works from an iPad, does not hand edit code, and playtests on a Steam Deck. Explain changes in terms of what they will see and do in the game.
+- 3D local multiplayer game: Steam Deck (primary), Windows (secondary), macOS (low-priority future target).
+- Godot 4.8, typed GDScript. Version is pinned in `.github/workflows/build.yml`.
+- The owner works from an iPad, does not hand-edit code, and playtests on a Steam Deck. Explain changes in terms of what they will see and do.
 
-## Layout
+## Context and knowledge model
+
+- The repository is the source of truth; do not rely on chat history or this session prompt as project state.
+- `docs/index.md` is the knowledge map and session entry point.
+- Read `docs/status.md` for a brief phase/verification snapshot, then follow only the domain links relevant to the current task or next decision.
+- Domain documentation owns confirmed requirements and concise context. GitHub Issues own actionable work, unresolved questions, dependencies, discussion and acceptance criteria.
+- Do not duplicate full issue descriptions in Markdown. A domain document may list a short open-question summary linked to its issue.
+- `docs/decisions.md` records significant, costly-to-reverse technical decisions; append entries, never rewrite history.
+- Distinguish confirmed decisions, proposals, assumptions and unresolved questions. Never silently resolve an open question.
+- Follow links into other domains only when a decision or task crosses those boundaries. Inspect code/tests when needed to verify implementation; documentation alone does not prove behavior.
+
+## GitHub Issues workflow
+
+- Use GitHub Issues as the canonical work tracker for discovery questions, design tasks, implementation work, bugs and research.
+- Before starting work, search for an existing issue. Update and continue an existing issue rather than creating duplicates.
+- Create one issue per coherent work item or decision. Group tightly related questions when they share context and acceptance criteria; do not create an issue for every minor sub-question.
+- An issue should include: purpose/context, relevant confirmed constraints, the question or work to do, dependencies/related issues, and a clear definition of done or acceptance criteria.
+- Link issues to their canonical domain documentation and link domain documentation back to active issues where useful.
+- Use the repository's available labels consistently: `question` for discovery, `enhancement` for design/implementation, `bug` for defects, and `documentation` for documentation-only work. Do not assume custom labels exist.
+- When a decision is reached, update the relevant domain document and summarize the outcome in the issue. Close the issue only when its acceptance criteria are met or it is explicitly deemed not planned.
+- Keep issue updates concise. Do not create parallel task lists in `docs/status.md`.
+
+## Repository layout
 
 - `scenes/` scenes, `scripts/` GDScript, `tests/` headless tests
 - `export_presets.cfg` platform exports
@@ -18,41 +40,30 @@ Read this, `docs/status.md`, `docs/design.md`, and `docs/engine-requirements.md`
 ## Pull request discipline
 
 - Keep exactly one open pull request at a time.
-- Before starting a new task or creating a branch, check the repository for open pull requests.
-- If an open pull request exists, continue working on its branch and contribute the requested changes there. Do not create another branch or pull request.
-- Keep the existing pull request current: address review feedback, push follow-up commits, and verify CI until it is merged.
-- Create a new branch and pull request only after the previous pull request has been merged or closed.
-- Do not merge pull requests unless the owner explicitly asks. The owner is responsible for merging.
+- Before starting a new task or creating a branch, check for open pull requests.
+- If a PR is open, continue on its branch; do not create another branch or PR.
+- Keep the existing PR current, address review feedback, and verify CI.
+- Create a new branch/PR only after the previous PR is merged or closed.
+- Never merge unless the owner explicitly asks. The owner controls merging.
 
 ## Dev loop
 
-Follow every step, in order.
+1. **Orient.** Check open PRs and relevant open issues. Read `CLAUDE.md`, `AGENTS.md`, `docs/index.md`, and `docs/status.md`; then read only relevant domain docs and linked decisions.
+2. **Agree.** Identify the issue and intended outcome. If no issue exists for the agreed work, create one before substantial work. Ask one focused question at a time during discovery.
+3. **Plan.** State the smallest useful next step and any dependencies. Do not jump from discovery into implementation without agreement.
+4. **Build.** Make the smallest change that achieves the agreed goal.
+5. **Test.** Add/update headless tests for testable behavior and include their run in CI.
+6. **Update knowledge.** Update only canonical domain docs/decisions made stale by the change; update or close the related issue. Keep the knowledge map accurate.
+7. **Push and verify.** Check CI results; never claim success without seeing a passing run.
+8. **PR.** Describe the change and what the owner should try on the Deck. Do not merge.
+9. **Release/playtest.** After owner merge, verify release assets. The owner playtests via `update.sh`; record meaningful findings and verification status.
 
-1. **Sync.** Check for an existing open pull request first. If one exists, check out and update its branch from the latest base as appropriate; otherwise start a new branch from the latest `main`.
-2. **Agree the goal.** State what the player should be able to do when it works. Ask if unclear.
-3. **Build** the smallest change that achieves it.
-4. **Test.** Add or update a headless test in `tests/` for new behavior, and add its run to the workflow.
-5. **Update context** (see below), in the same branch.
-6. **Push and check CI.** Read the run result. Never report success for a run you have not seen pass.
-7. **Open a pull request** with what changed and what to try on the Deck.
-8. **Owner merges.** Do not merge unless asked. Merging to `main` publishes a release.
-9. **Confirm the release** exists with all three platform zips.
-10. **Playtest.** The owner runs `update.sh` and reports back. Record the findings in `docs/status.md`.
+Without local Godot, CI is the test runner. Do not claim anything about look, feel or Deck performance that only a real-device playtest can show.
 
-Without a local Godot, CI is the test runner. Do not claim anything about look, feel or Deck performance that only a playtest can show.
+## Documentation conventions
 
-## Keeping context current
-
-Update these as part of the change that makes them stale, not later:
-
-| When this changes | Update |
-|---|---|
-| Work finished, started, blocked or playtested | `docs/status.md` |
-| Game mechanics, controls, scope or art direction | `docs/design.md`, and `README.md` for controls |
-| Engine/platform requirements or architecture constraints | `docs/engine-requirements.md` |
-| A technical choice that is costly to reverse | `docs/decisions.md` (add an entry, never rewrite old ones) |
-| Layout, tooling, commands or the dev loop | this file |
-| Player or developer setup steps | `README.md` |
-
-Record only what the owner said or what you verified. Mark open questions as open.
-Keep this file short; put detail in `docs/`.
+- `docs/status.md` is a small snapshot of project phase and verified milestones/risks, not a task tracker. GitHub Issues and PRs provide live work status.
+- Confirmed game direction belongs in `docs/design.md`; engine/platform requirements belong in `docs/engine-requirements.md`; lobby/session flow belongs in `docs/challenge-flow.md`.
+- Significant technical decisions belong in `docs/decisions.md`.
+- Update `README.md` for player/developer setup and controls.
+- Record only what the owner confirmed or what you verified. Keep documents focused and link rather than duplicate.
