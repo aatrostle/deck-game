@@ -1,13 +1,12 @@
 # deck-game: agent guide
 
-Read this and `docs/status.md` before changing anything.
+Read this, `docs/status.md`, `docs/design.md`, and `docs/engine-requirements.md` before changing anything.
 
 ## Project
 
-- A 3D game for Steam Deck (primary), macOS and Windows. Game design: `docs/design.md`.
+- A 3D game for Steam Deck (primary), Windows (secondary), and macOS (low-priority future target). Game direction: `docs/design.md`; engine constraints: `docs/engine-requirements.md`.
 - Godot 4.8, typed GDScript. The version is pinned in `.github/workflows/build.yml`.
-- The owner works from an iPad, does not hand edit code, and playtests on a Steam Deck.
-  Explain changes in terms of what they will see and do in the game.
+- The owner works from an iPad, does not hand edit code, and playtests on a Steam Deck. Explain changes in terms of what they will see and do in the game.
 
 ## Layout
 
@@ -31,8 +30,7 @@ Follow every step, in order.
 9. **Confirm the release** exists with all three platform zips.
 10. **Playtest.** The owner runs `update.sh` and reports back. Record the findings in `docs/status.md`.
 
-Without a local Godot, CI is the test runner. Do not claim anything about look, feel or
-Deck performance that only a playtest can show.
+Without a local Godot, CI is the test runner. Do not claim anything about look, feel or Deck performance that only a playtest can show.
 
 ## Keeping context current
 
@@ -42,6 +40,7 @@ Update these as part of the change that makes them stale, not later:
 |---|---|
 | Work finished, started, blocked or playtested | `docs/status.md` |
 | Game mechanics, controls, scope or art direction | `docs/design.md`, and `README.md` for controls |
+| Engine/platform requirements or architecture constraints | `docs/engine-requirements.md` |
 | A technical choice that is costly to reverse | `docs/decisions.md` (add an entry, never rewrite old ones) |
 | Layout, tooling, commands or the dev loop | this file |
 | Player or developer setup steps | `README.md` |
