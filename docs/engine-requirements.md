@@ -77,7 +77,9 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - Completing a challenge leads to a score screen that displays both the round score and updated cumulative session total for each player, then returns the group to the same persistent lobby.
 - Session scores accumulate across multiple challenge rounds. The session/lobby layer retains cumulative results; an individual challenge instance must not own or reset the session total.
 - The lobby can select and start another challenge after viewing the score screen; scores continue accumulating across rounds.
-- Returning to the main menu requires confirmation to close the lobby. Confirming closure ends the session and resets its scores; cancelling preserves the lobby and totals. Persistent career records or cross-session leaderboards are not currently required.
+- Returning to the main menu requires confirmation to close the lobby. Confirming closure ends the session and resets its scores; cancelling preserves the lobby and totals.
+- If any player leaves, disband the entire lobby, end the session, and reset all session scores. Remaining players do not continue with a reduced roster.
+- Persistent career records or cross-session leaderboards are not currently required.
 - Treat challenge selection/configuration separately from menu UI and challenge runtime lifecycle.
 - Independent simultaneous challenges for different players are not currently required.
 - Further flow details and unresolved decisions are tracked in [challenge-flow.md](challenge-flow.md).
