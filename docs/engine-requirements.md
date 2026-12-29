@@ -72,9 +72,11 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 ## Lobby and challenge lifecycle
 
 - A local lobby of 1–4 players is established from the main menu before challenge selection.
-- Players join the lobby using their assigned input devices.
-- A challenge is selected from the main menu; the selected challenge is then loaded/started and the participating players are spawned into it.
-- Player identity and device assignment should remain stable across the menu-to-challenge transition.
+- Players join the lobby using their assigned input devices; player identity and device assignment persist across rounds.
+- Starting a selected challenge loads the main island world, enables/configures that challenge, and spawns the lobby's players at challenge-configured starting locations.
+- Completing a challenge leads to a score screen, then returns the group to the same persistent lobby.
+- Session scores accumulate across multiple challenge rounds. The session/lobby layer retains cumulative results; an individual challenge instance must not own or reset the session total.
+- The lobby can select and start another challenge after viewing the score screen. The session ends when the lobby is closed or its participants leave.
 - Treat challenge selection/configuration separately from menu UI and challenge runtime lifecycle.
 - Independent simultaneous challenges for different players are not currently required.
 - Further flow details and unresolved decisions are tracked in [challenge-flow.md](challenge-flow.md).
