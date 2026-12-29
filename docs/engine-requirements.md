@@ -1,0 +1,97 @@
+# Engine and platform requirements
+
+_Status: working requirements draft. Confirmed items reflect owner decisions; open items must not be guessed by implementing agents._
+
+## Purpose and scope
+
+Define the engine-level capabilities and technical constraints for deck-game. This document intentionally excludes gameplay mechanics and challenge rules. Prefer Godot's built-in features and ordinary defaults; add custom systems only where the project has a specific requirement.
+
+## Engine and platforms
+
+- Engine: Godot 4.8.
+- Language: typed GDScript.
+- Primary target: Steam Deck running SteamOS/Linux.
+- Secondary target: Windows PC.
+- macOS: low-priority future target; preserve the existing export only where it does not complicate primary development.
+- Use existing CI/export workflows. Do not change the renderer or platform pipeline without a measured reason and an explicit decision.
+
+## Performance and display
+
+- Target at least 60 FPS on Steam Deck.
+- The target includes the demanding case of four local players with independent 3D views.
+- Support arbitrary display resolutions and aspect ratios.
+- Adapt split-screen layout to the available display area, including ultrawide displays.
+- Steam Deck native display is the primary performance reference.
+- Treat 60 FPS as a target that must be validated on real hardware; headless CI cannot prove rendering performance.
+- Prefer quality scalability (for example, shadows and effects) over sacrificing the target frame rate.
+
+## Rendering and visual direction
+
+- Full 3D environments, both indoor and outdoor where needed.
+- Stylized, simple, low-poly visual direction inspired by the large polygon shapes and repeating textures of Pilotwings 64, modestly modernized.
+- Photorealism is not a goal.
+- Shadows are desired.
+- Reflections and other expensive visual effects may be reduced or omitted if they threaten performance.
+- Weather and environment effects must be configurable per challenge (see Environment).
+- Renderer selection is not newly decided by this document. The current project configuration uses Forward Plus; benchmark on Steam Deck before changing it.
+
+## Cameras and local multiplayer presentation
+
+- Support 1–4 local players.
+- Each player has an independent camera and independent viewport.
+- Split-screen layout is driven by the active player count.
+- Initial layout direction: one player uses the full display; two players use a top/bottom split; the third player causes a vertical split to be introduced.
+- Exact three- and four-player compositions remain open and should be finalized before the split-screen layout is considered complete.
+- Camera modes needed by the engine: fixed cameras and following cameras, including third-person.
+- First-person camera support is undecided. Do not implement first-person-specific gameplay or controls unless later requested.
+- Prefer Godot's built-in Camera3D, Viewport/SubViewport and related rendering capabilities. Build only the project-specific orchestration and layout behavior.
+- Validate the cost of multiple 3D viewports on Steam Deck early.
+
+## Input and player assignment
+
+- Support up to four simultaneous local players.
+- A player joins by pressing a button on an available controller; assign players in join order.
+- Support Steam Deck built-in controls and common external controllers.
+- Do not assume controllers are connected by USB only; support operating-system-recognized wired and wireless devices.
+- Support keyboard and mouse as a player input method, including mixed-device local multiplayer.
+- Centralize device discovery, joining/leaving, assignment, disconnection and reconnection behavior rather than coupling device handling to gameplay objects.
+- Prefer Godot's InputMap and input APIs; document project-specific action names and assignment rules separately when selected.
+
+## World and environment
+
+- Initial world: one large, continuous, explorable island.
+- The architecture should allow additional distinct worlds later.
+- The island may contain multiple geographical areas and challenge locations; do not assume separate level loads for each challenge.
+- Initial environment types: mountains, hills, beaches, coastlines, forests, lakes, rivers, oceans, buildings, roads and paths.
+- No caves or underground areas are required.
+- Initial environmental presentation is exposed daytime. Nighttime is not currently required.
+- Prefer reusable environment components and modular scene composition. Do not introduce complex world streaming unless scale or measured memory/performance needs justify it.
+
+## Weather and environmental configuration
+
+- Support clear/sunny conditions, cloud cover, fog/atmospheric haze, rain, wind (including vegetation movement), and snow.
+- Weather is selected/configured when a challenge loads. Weather does not transition dynamically during gameplay.
+- The intended model is one weather configuration per loaded challenge. How that interacts with a shared persistent world and multiple simultaneous players/challenges is not yet specified.
+- Prefer reusable Godot Environment resources and reusable effect scenes/resources over a bespoke weather framework where built-in features suffice.
+
+## Architecture principles for implementing agents
+
+1. Prefer Godot-native features and established project conventions over custom engine abstractions.
+2. Keep player/device management, viewport/layout management, world management, and challenge/environment configuration as separable responsibilities.
+3. Keep challenge-specific configuration data separate from persistent world content.
+4. Make expensive rendering features scalable and profile them on Steam Deck.
+5. Do not implement undecided gameplay, first-person behavior, night cycles, dynamic weather transitions, caves, procedural generation, or complex streaming as assumptions.
+6. Record costly-to-reverse technical choices in `docs/decisions.md`; update this document when requirements change.
+7. Add headless tests for testable logic, but reserve visual quality and performance claims for actual device playtests.
+
+## Open questions (not implementation blockers for the initial documentation)
+
+- Exact three- and four-player split-screen layouts.
+- Whether player cameras can use different camera modes simultaneously.
+- Whether fixed cameras are authored as world/area camera points, challenge-owned cameras, or both.
+- How per-challenge weather is applied while the island remains a shared persistent world.
+- Which controller types and Steam Input behaviors require explicit testing.
+- Initial world scale, terrain authoring approach, and whether/when chunk streaming is needed.
+- Exact graphics settings and renderer choice after Steam Deck profiling.
+- Save data, player profiles, audio, UI navigation/accessibility, Steam integration and other engine systems have not yet been specified.
+
