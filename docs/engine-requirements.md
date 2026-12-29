@@ -61,17 +61,29 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 
 - Initial world: one large, continuous, explorable island.
 - The architecture should allow additional distinct worlds later.
-- The island may contain multiple geographical areas and challenge locations; do not assume separate level loads for each challenge.
+- The island contains multiple geographical areas and challenge locations/configurations.
+- The intended session flow is lobby creation from the main menu, challenge selection, then loading/starting that challenge and spawning the lobby's players there. Players are not currently expected to explore the island to discover challenges.
+- The architecture should not assume every challenge requires loading a separate copy of the whole island. The runtime representation of the island and challenge areas remains an implementation decision.
 - Initial environment types: mountains, hills, beaches, coastlines, forests, lakes, rivers, oceans, buildings, roads and paths.
 - No caves or underground areas are required.
 - Initial environmental presentation is exposed daytime. Nighttime is not currently required.
 - Prefer reusable environment components and modular scene composition. Do not introduce complex world streaming unless scale or measured memory/performance needs justify it.
 
+## Lobby and challenge lifecycle
+
+- A local lobby of 1–4 players is established from the main menu before challenge selection.
+- Players join the lobby using their assigned input devices.
+- A challenge is selected from the main menu; the selected challenge is then loaded/started and the participating players are spawned into it.
+- Player identity and device assignment should remain stable across the menu-to-challenge transition.
+- Treat challenge selection/configuration separately from menu UI and challenge runtime lifecycle.
+- Independent simultaneous challenges for different players are not currently required.
+- Further flow details and unresolved decisions are tracked in [challenge-flow.md](challenge-flow.md).
+
 ## Weather and environmental configuration
 
 - Support clear/sunny conditions, cloud cover, fog/atmospheric haze, rain, wind (including vegetation movement), and snow.
 - Weather is selected/configured when a challenge loads. Weather does not transition dynamically during gameplay.
-- The intended model is one weather configuration per loaded challenge. How that interacts with a shared persistent world and multiple simultaneous players/challenges is not yet specified.
+- One weather configuration is selected per challenge. How this is applied to a shared island/world scene is an implementation question; do not assume simultaneous per-player weather.
 - Prefer reusable Godot Environment resources and reusable effect scenes/resources over a bespoke weather framework where built-in features suffice.
 
 ## Architecture principles for implementing agents
@@ -89,9 +101,10 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - Exact three- and four-player split-screen layouts.
 - Whether player cameras can use different camera modes simultaneously.
 - Whether fixed cameras are authored as world/area camera points, challenge-owned cameras, or both.
-- How per-challenge weather is applied while the island remains a shared persistent world.
+- Whether the island is loaded as one world scene, assembled from reusable regions, or represented with challenge-specific scenes sharing assets.
+- Challenge definition format and exact load/unload lifecycle.
+- How challenge weather is applied if challenge scenes share a persistent world scene.
 - Which controller types and Steam Input behaviors require explicit testing.
 - Initial world scale, terrain authoring approach, and whether/when chunk streaming is needed.
 - Exact graphics settings and renderer choice after Steam Deck profiling.
 - Save data, player profiles, audio, UI navigation/accessibility, Steam integration and other engine systems have not yet been specified.
-
