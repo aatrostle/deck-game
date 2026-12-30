@@ -1,6 +1,6 @@
 # deck-game: agent guide
 
-Read this file and `AGENTS.md` for workflow rules. Start project context at [`docs/index.md`](docs/index.md); do not read every project document by default.
+Read this file and `AGENTS.md` for workflow rules. For a fresh agent session, use the reusable [`AGENT_PROMPT.md`](AGENT_PROMPT.md) and append the user's task. Start project context at [`docs/index.md`](docs/index.md); do not read every project document by default.
 
 ## Project
 
