@@ -22,13 +22,13 @@ The deterministic Python generator from PR #16 remains authoritative:
 
 Terrain3D accepts R16/raw heightmaps. The import process must supply dimensions and the height range/scale because those are not stored in the raw file. Preserve the generator's metadata and derive import settings from it; do not duplicate height decoding or create a second mesh/collision representation in GDScript.
 
-The prototype should import the generated R16 data into a Terrain3D data directory and load that data in scenes/main.tscn. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
+The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. The build workflow runs this before the headless smoke test and exports. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
 
 ## Steam Deck packaging and validation
 
 Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer. Upstream's Steam Deck guidance reports successful use but specifically recommends building from source; that guidance references an older Terrain3D/Godot combination. For the first target-device build, prefer a pinned v1.1.0 source build on Linux unless testing establishes that the release binary is suitable.
 
-The CI/export workflow must ensure the Terrain3D extension is present for editor import, headless smoke tests, and the exported Linux game. Verify the packaged native library is included and loadable. Do not rely only on a successful export to claim runtime compatibility.
+The CI/export workflow downloads the pinned v1.1.0 release archive for its addon and non-Linux platform binaries, then builds Linux debug/release GDExtension libraries from the matching source tag. This is intended to give the Steam Deck target a source-built Linux library while preserving Windows/macOS binaries for existing exports. Verify all of those assumptions in CI; the setup and import scripts have not yet been validated by a passing run. Do not rely only on a successful export to claim runtime compatibility.
 
 The original demo scene is a fallback for project development, not a second terrain implementation.
 
