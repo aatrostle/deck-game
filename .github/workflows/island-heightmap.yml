@@ -1,0 +1,63 @@
+name: island-heightmap
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Deterministic generator seed
+        required: true
+        default: "20261230"
+        type: string
+      resolution:
+        description: Heightmap width and height in samples
+        required: true
+        default: "257"
+        type: choice
+        options:
+          - "129"
+          - "257"
+          - "513"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/island_terrain/requirements.txt
+
+      - name: Install generator dependencies
+        run: python -m pip install -r tools/island_terrain/requirements.txt
+
+      - name: Run generator tests
+        run: python -m unittest discover -s tools/island_terrain/tests -v
+
+      - name: Generate and validate island
+        env:
+          SEED: ${{ inputs.seed }}
+          RESOLUTION: ${{ inputs.resolution }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/island-terrain
+          python tools/island_terrain/generate.py \
+            --seed "$SEED" \
+            --width "$RESOLUTION" \
+            --height "$RESOLUTION" \
+            --output-dir build/island-terrain \
+            2>&1 | tee build/island-terrain/generation.log
+
+      - name: Publish review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-heightmap-seed-${{ inputs.seed }}-${{ inputs.resolution }}
+          path: build/island-terrain/
+          if-no-files-found: error
+          retention-days: 14
