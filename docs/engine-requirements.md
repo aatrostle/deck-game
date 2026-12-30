@@ -55,7 +55,8 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - A player joins by pressing a button on an available controller; assign players in join order.
 - Support Steam Deck built-in controls and common external controllers.
 - Do not assume controllers are connected by USB only; support operating-system-recognized wired and wireless devices.
-- Support keyboard and mouse as a player input method, including mixed-device local multiplayer.
+- Controller-only input: keyboard and mouse are out of scope.
+- Mixed controller configurations are supported; players may use different supported controller types in the same lobby.
 - Centralize device discovery, joining/leaving, assignment, disconnection and reconnection behavior rather than coupling device handling to gameplay objects.
 - Prefer Godot's InputMap and input APIs; document project-specific action names and assignment rules separately when selected.
 
