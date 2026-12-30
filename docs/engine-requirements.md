@@ -52,12 +52,47 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 ## Input and player assignment
 
 - Support up to four simultaneous local players.
-- A player joins by pressing a button on an available controller; assign players in join order.
+- A player joins by pressing a button on an available controller; joining is immediate and does not require a confirmation prompt.
+- The lobby displays four player slots by default, including slots that are not yet occupied.
+- Each newly joined controller takes the next player slot in join order: Player 1, Player 2, Player 3, then Player 4.
 - Support Steam Deck built-in controls and common external controllers.
 - Do not assume controllers are connected by USB only; support operating-system-recognized wired and wireless devices.
-- Support keyboard and mouse as a player input method, including mixed-device local multiplayer.
-- Centralize device discovery, joining/leaving, assignment, disconnection and reconnection behavior rather than coupling device handling to gameplay objects.
-- Prefer Godot's InputMap and input APIs; document project-specific action names and assignment rules separately when selected.
+- Controller-only input: keyboard and mouse are out of scope.
+- Mixed controller configurations are supported; players may use different supported controller types in the same lobby.
+- If a controller disconnects, keep its player slot and player identity reserved. When the same controller reconnects, automatically restore that player's control to the existing slot without requiring another button press; it does not create a new player or change join order.
+- A disconnected player's slot remains reserved indefinitely; there is no automatic timeout or removal. The lobby remains active even if a player never reconnects.
+- A reserved slot cannot be claimed by another controller, and the lobby cannot exceed four assigned player identities even temporarily.
+- Players are not individually removed from an active lobby. Explicitly closing the lobby is the only way to end the session and release all player slots.
+
+### Recommended technical direction (research-backed; owner-approved)
+
+- Use one persistent autoload/service (for example, `PlayerInputManager`) as the sole owner of controller discovery, join detection, player-slot assignment, disconnect/reconnect tracking, and device-to-player routing. Gameplay and character scenes consume player-scoped actions; they do not independently discover or claim devices.
+- Use Godot's built-in `Input` and `InputMap` for normalized gameplay input. Keep semantic actions (movement, jump, menu navigation, etc.) player-scoped with distinct action names per player (for example, `p1_move`, `p2_move`) and bind each action's joypad events to that player's current Godot device ID via `InputEvent.device`. Do not let every player query the same global action name, because that would combine input from all devices.
+- Treat Godot joypad device IDs as temporary runtime addresses, not persistent player identities. Use `Input.joy_connection_changed` for hot-plug notifications and `Input.get_connected_joypads()` to enumerate devices at startup. Route raw `InputEventJoypadButton` / `InputEventJoypadMotion` events using their `device` field; on disconnect, clear the runtime device binding but retain the player slot and stable controller identity.
+- For Steam-launched builds, prefer Steam Input **Gamepad Emulation** as the initial input path: Steam translates supported controller types into a standard gamepad-style input stream, allowing Godot's normal InputMap and joypad event handling to remain the gameplay input layer. Avoid adopting Steam's full action-based input API for every gameplay action unless later requirements need its custom action sets or controller-specific glyphs.
+- Use the Steamworks Input API through a GodotSteam GDExtension to recover a stable Steam controller handle for an emulated gamepad. Godot 4.8 exposes `Input.get_joy_info(device)`, including `steam_input_index` on Windows/Linux/macOS; Steam's `GetControllerForGamepadIndex` maps an emulated gamepad index to its controller handle. Steam documents `InputHandle_t` as consistently identifying a controller across disconnect/reconnect. Store that handle as the controller identity; when it returns, update the Godot device ID and rebind the original player's actions automatically.
+- Configure Steam Input for the controller types the game supports. Steam Input's gamepad-emulation path presents a common gamepad layout, but mappings, duplicated controls, and device enumeration still require testing with the actual controller mix.
+- For non-Steam launches or controllers not routed through Steam Input, use Godot's `Input.get_joy_info(device)` serial number when present as a stronger fallback identity. Vendor/product IDs, names, and `Input.get_joy_guid()` describe a device/model or mapping and are not guaranteed to uniquely identify one physical controller. Godot's serial number is optional; therefore automatic same-device restoration cannot be guaranteed for every non-Steam controller. If multiple disconnected controllers are indistinguishable, do not guess and assign the wrong player's slot.
+- During lobby join, an unassigned controller's first pressed joypad button claims the next available unreserved slot. Ignore analog motion as a join trigger. A reconnect matching an existing stable identity restores its reserved slot automatically and must not be treated as a new join.
+
+### Validation required before implementation is considered complete
+
+- Steam Deck built-in controls, wired and Bluetooth external controllers, and mixed controller brands/types in one lobby.
+- Four simultaneous controllers, including two identical models, to verify identity is not inferred from model/GUID alone.
+- Disconnect/reconnect while in the lobby and during a challenge; verify the same player regains control and no other player is affected.
+- Reconnect after other devices have connected/disconnected, so Godot device IDs have changed.
+- Steam Input enabled and disabled, Steam-launched and non-Steam-launched builds, on SteamOS and Windows.
+- Confirm that Steam's emulated gamepad index from Godot maps to the expected Steam controller handle on both SteamOS and Windows.
+- Confirm the configured Steam Input mappings expose the expected standard gamepad buttons/axes and that one physical controller cannot drive multiple player slots.
+
+**Owner-approved support boundary:** Steam-launched builds use Steam Input/Gamepad Emulation and the associated Steam controller handle as the supported identity path for automatic same-controller reconnect. For non-Steam launches, restoration is best-effort when a unique serial is available; universal physical-controller identity is not guaranteed. See [the recorded decision](decisions.md#2026-12-29-steam-first-controller-identity-and-reconnect).
+
+Research references:
+- [Godot 4.8 Input](https://docs.godotengine.org/en/4.8/classes/class_input.html) and [InputMap](https://docs.godotengine.org/en/4.8/classes/class_inputmap.html)
+- [Godot 4.8 InputEvent](https://docs.godotengine.org/en/4.8/classes/class_inputevent.html)
+- [Steam Input Gamepad Emulation best practices](https://partner.steamgames.com/doc/features/steam_controller/steam_input_gamepad_emulation_bestpractices)
+- [Steamworks ISteamInput API](https://partner.steamgames.com/doc/api/isteaminput)
+- [GodotSteam GDExtension releases](https://github.com/GodotSteam/GodotSteam/releases)
 
 ## World and environment
 
@@ -75,6 +110,7 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 
 - A local lobby of 1–4 players is established from the main menu before challenge selection.
 - Players join the lobby using their assigned input devices; player identity and device assignment persist across rounds.
+- The lobby's player presentation is expected to use character-select scenes to render each player's character; exact scene structure and selection behavior remain to be designed.
 - Starting a selected challenge loads the main island world, enables/configures that challenge, and spawns the lobby's players at challenge-configured starting locations.
 - Completing a challenge leads to a score screen that displays both the round score and updated cumulative session total for each player, then returns the group to the same persistent lobby.
 - Session scores accumulate across multiple challenge rounds. The session/lobby layer retains cumulative results; an individual challenge instance must not own or reset the session total.
