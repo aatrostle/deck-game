@@ -85,6 +85,95 @@ Every imported asset should be checked for:
 
 Numeric budgets should be established after measuring the first representative assets in context. Four-player rendering performance is separately tracked in [issue #11](https://github.com/aatrostle/deck-game/issues/11).
 
+## Island terrain workflow research (initial findings)
+
+### Hybrid authoring is the leading direction to evaluate
+
+Procedural generation does not need to mean runtime-random terrain. For this project, a more controllable workflow is likely:
+
+1. Generate a deterministic base island heightfield from a seed and a small set of authored parameters, or commission/source a manually authored heightmap.
+2. Import the heightmap into a terrain editor and sculpt the important geography: island silhouette, mountain ranges, valleys, bays, beaches, lakes and river courses.
+3. Define distinct regions deliberately, using terrain shape, elevation, terrain materials and vegetation rules to make them recognizable from aerial views.
+4. Save the resulting terrain as a stable project asset. Use procedural tools for repeatable edits and secondary detail, not to unexpectedly regenerate the approved island.
+5. Scatter reusable environment assets using deterministic placement rules and per-region masks.
+
+This keeps the large-scale world artistically directed while using procedural tools for repeatable labor. A fully procedural island remains an option, but there is no requirement to make the final landform random or endlessly regenerable.
+
+### Terrain3D is the first Godot terrain candidate
+
+Initial documentation review identifies [Terrain3D](https://github.com/TokisanGames/Terrain3D) as the strongest first candidate to prototype:
+
+- It is a C++ GDExtension terrain system with GPU-driven geometry clipmap rendering.
+- Its terrain mesh has built-in LOD; its documentation describes allocating terrain regions so unused areas do not incur the same VRAM/storage cost as populated regions.
+- It supports heightmap import, sculpting, holes, texture painting and foliage instancing.
+- The current Asset Library listing advertises builds for Godot 4.3–4.8+ on Windows, Linux and macOS. Its platform documentation lists Linux and Forward+ Vulkan as supported and includes a Steam Deck section reporting an earlier successful test. This is encouraging, not proof of performance on our project or current SteamOS.
+- It is MIT-licensed according to its repository.
+
+References:
+- [Terrain3D repository](https://github.com/TokisanGames/Terrain3D)
+- [Terrain3D supported platforms](https://terrain3d.readthedocs.io/en/stable/docs/platforms.html)
+- [Terrain3D system architecture](https://terrain3d.readthedocs.io/en/stable/docs/system_architecture.html)
+
+**Important caveat:** Terrain3D is a third-party GDExtension, not a built-in Godot feature. We must validate the exact Godot 4.8/Linux binaries, export behavior, Steam Deck runtime, and maintenance/release compatibility before adopting it. The older Zylann HeightMap terrain plugin supports Godot 4.6+ but its maintainer says it is no longer in active feature development, so it is a secondary comparison rather than the lead candidate.
+
+### Heightmap generation and import
+
+Terrain3D's heightmap documentation recommends 16- or 32-bit source data and EXR or R16 for import. Eight-bit heightmaps can create visible terracing and should not be used for the main landform.
+
+Candidate sources include:
+- A procedural generator or custom Python script producing a 16-bit heightmap.
+- A manually authored or commissioned heightmap, then refined in a terrain editor.
+- External terrain-generation applications such as Gaea, World Machine, World Creator or Houdini, provided export format, cost and commercial-use terms are acceptable.
+
+Terrain3D documents importing heightmaps from these tools and explains the importance of matching horizontal pixel spacing, vertical scale, and sea-level offset. Its documentation also notes that control/splat maps from commercial tools are not automatically imported as a general feature, so material masks may require conversion or recreation.
+
+References:
+- [Terrain3D heightmaps](https://terrain3d.readthedocs.io/en/stable/docs/heightmaps.html)
+- [Terrain3D importing data](https://terrain3d.readthedocs.io/en/stable/docs/importing_data.html)
+
+For our stylized island, we should avoid committing to real-world terrain accuracy. The heightmap is a convenient representation of shape, not a requirement to base the island on real geography.
+
+### Vegetation and environment placement
+
+The likely pattern is a small library of authored, reusable low-poly meshes (trees, shrubs, rocks and landmarks), placed by deterministic rules:
+
+- Use region masks and slope/elevation constraints so vegetation follows geography rather than appearing uniformly everywhere.
+- Use seeded placement so the same source terrain and parameters reproduce the same result.
+- Use MultiMeshInstance3D for large groups of repeated meshes where appropriate. Godot documents MultiMesh as an efficient way to draw many copies of one mesh.
+- Partition large MultiMesh groups into spatial cells. Godot notes that distant instances in one MultiMesh share a single LOD decision and cannot be individually frustum/occlusion culled; separate nodes improve culling granularity.
+- Keep distinctive landmarks and buildings as separate scene instances where they need independent visibility, collision, interaction or LOD behavior.
+
+Terrain3D advertises foliage instancing with multiple LOD levels and a shadow impostor. This should be compared against ordinary Godot MultiMesh placement rather than assumed to be the universal answer.
+
+References:
+- [Godot MultiMeshInstance3D](https://docs.godotengine.org/en/4.8/classes/class_multimeshinstance3d.html)
+- [Godot mesh LOD](https://docs.godotengine.org/en/4.8/tutorials/3d/mesh_lod.html)
+
+### LOD and aerial viewing
+
+Use multiple layers of simplification rather than one LOD mechanism for everything:
+
+1. **Terrain LOD:** Terrain3D's clipmap terrain is designed to reduce terrain mesh detail with distance.
+2. **Mesh LOD:** Godot automatically generates mesh LODs for imported 3D scenes such as GLB/glTF. This is useful for trees, rocks and buildings.
+3. **HLOD / visibility ranges:** Use visibility ranges to replace groups of detailed objects with simpler distant representations where individual mesh LOD is insufficient.
+4. **Vegetation density:** Reduce or omit small vegetation with distance; use impostors or simplified silhouettes for distant forest masses.
+5. **Spatial partitioning:** Group repeated instances into manageable cells so whole groups can be culled and assigned sensible LOD behavior.
+
+Godot's mesh LOD selection is screen-space based and accounts for camera FOV and viewport resolution. Its documentation also warns that all instances in one MultiMesh use the same LOD level, so large scattered groups should be split spatially. The project has up to four independent player viewports, so LOD must be evaluated from multiple camera positions and not just a single editor camera.
+
+References:
+- [Godot 4.8 mesh LOD](https://docs.godotengine.org/en/4.8/tutorials/3d/mesh_lod.html)
+- [Godot 4.8 visibility ranges (HLOD)](https://docs.godotengine.org/en/4.8/tutorials/3d/visibility_ranges.html)
+
+### Initial recommendation (not yet an approved decision)
+
+Prototype Terrain3D first, using a small island section rather than building the entire world. Compare:
+- Imported 16-bit heightmap plus manual sculpting in Terrain3D.
+- A deterministic procedural heightmap generator plus Terrain3D sculpting.
+- A manually authored terrain/mesh route only if Terrain3D proves too limiting for the desired stylized silhouette or shoreline shapes.
+
+The prototype should include coast, beach, low hills, one mountain/ridge, a valley or lake, and at least two visually distinct vegetation regions. View it from the intended aerial camera at several heights and angles. Then profile it with one and four player viewports on Steam Deck before selecting budgets or committing to the extension.
+
 ## AI generation candidates
 
 ### Meshy
@@ -142,10 +231,11 @@ These are provider summaries/terms, not legal advice. Before a generated asset i
 
 ## Proposed proof-of-concept sequence
 
-1. Create a small island/region terrain blockout with recognizable coastlines and varied elevation. Compare a Godot-native/procedural approach with a Blender/heightmap workflow for remote editing, reproducibility, and Godot import.
-2. Add a small set of representative natural assets (for example, a few tree and rock variants) and assess whether AI generation, scripted modeling, or instancing is the most useful route.
-3. Add a small built-environment sample containing a building and a road/path segment to test modularity, materials, and placement.
-4. View the assembled region from representative aerial gameplay camera distances in Godot. Record region readability, asset density, import results, file sizes, geometry/material counts, and follow-up Steam Deck validation needs.
+1. Build a small terrain proof of concept with Terrain3D: import a 16-bit heightmap, sculpt coastlines and elevation, and create at least two readable regions.
+2. Compare a manually authored/commissioned heightmap with a deterministic procedural heightmap; assess how easily each can be revised and preserved as a stable asset.
+3. Add reusable low-poly tree and rock variants. Compare Terrain3D foliage instancing with Godot MultiMeshInstance3D and deterministic, region-aware placement.
+4. Add terrain and vegetation LOD, spatial grouping/HLOD, and test from several aerial camera distances.
+5. Profile one- and four-player viewport configurations on Steam Deck. Record visual quality, frame time, memory, geometry/material counts, asset sizes, and plugin/export risks before adopting budgets or tools.
 
 This sequence prioritizes the island world and aerial presentation. It does not assume BMX track geometry or any particular challenge mechanics.
 
