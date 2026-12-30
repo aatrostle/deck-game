@@ -17,6 +17,7 @@ See [status](status.md) for verified milestones and current validation gaps.
 | Engine and platform | [engine-requirements.md](engine-requirements.md) | Godot, platforms, performance targets, rendering, cameras, input, world and weather |
 | Technical decisions | [decisions.md](decisions.md) | Significant choices and their rationale |
 | 3D asset pipeline | [asset-pipeline.md](asset-pipeline.md) | Agent-operated modeling, AI generation, formats, validation and storage |
+| Terrain prototype | [terrain-prototype.md](terrain-prototype.md) | Current Godot heightmap integration experiment and validation status |
 
 ## Active discovery and validation issues
 
@@ -37,7 +38,7 @@ GitHub Issues are the canonical tracker for discovery questions, design tasks, i
 
 ## Session startup
 
-1. Read [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md) for workflow instructions.
+1. Read CLAUDE.md and AGENTS.md for workflow instructions.
 2. Read [status](status.md) and check the open issues and pull requests.
 3. Identify the next agreed issue or discovery question.
 4. Read the relevant domain document(s) and any linked decisions only.
