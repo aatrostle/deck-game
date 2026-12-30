@@ -13,15 +13,24 @@ A 3D game for Steam Deck (Linux), macOS and Windows, built with Godot 4.8 and GD
 
 Left stick or WASD to move, A or Space to jump, Start or Esc to quit.
 
-## Terrain prototype (local editor)
+## Terrain prototype (local setup)
 
-The island is the current main scene. Its generated runtime heightmap is intentionally not committed; generate it before opening the project in Godot:
+Terrain3D v1.1.0-stable is pinned and provisioned by the setup script. On Linux/SteamOS, the script builds its GDExtension from source for the target runtime; it requires git, a C++ build toolchain, Python and SCons. The Windows/macOS binaries come from the pinned upstream release archive.
 
-~~~
+Generate the runtime heightmap and import it into Terrain3D before opening the project:
+
+~~~sh
+sudo apt-get install build-essential scons
+bash tools/prepare_terrain3d.sh
 python -m pip install -r tools/island_terrain/requirements.txt
 python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 80 --vertical-range 16
+godot --headless --editor --import
+godot --headless --path . --script tools/import_terrain.gd
+godot --headless --editor --import
 godot --path .
 ~~~
+
+Generated source and Terrain3D data are intentionally not committed; reproduce them from the scripts above. The 80 m × 80 m / 16 m vertical dataset is a prototype scale only, not the final island size.
 
 The original starter demo remains available as res://scenes/demo.tscn.
 
