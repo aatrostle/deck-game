@@ -16,6 +16,15 @@ class IslandGeneratorTests(unittest.TestCase):
         second = generate_samples(65, 65, 12345)
         self.assertEqual(first, second)
 
+    def test_same_inputs_reproduce_identical_raw_files(self):
+        with tempfile.TemporaryDirectory() as first_dir, tempfile.TemporaryDirectory() as second_dir:
+            generate(Path(first_dir), seed=2468, width=65, height=65)
+            generate(Path(second_dir), seed=2468, width=65, height=65)
+            self.assertEqual(
+                (Path(first_dir) / "heightmap.r16").read_bytes(),
+                (Path(second_dir) / "heightmap.r16").read_bytes(),
+            )
+
     def test_different_seed_changes_heightfield(self):
         self.assertNotEqual(generate_samples(65, 65, 1), generate_samples(65, 65, 2))
 
