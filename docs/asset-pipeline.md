@@ -282,3 +282,30 @@ Headless CI is appropriate for deterministic generation, metadata checks, Godot 
 - Terrain3D compatibility and any fallback decision are documented. No performance or production-readiness claim is made until measured on device.
 
 The prototype is intentionally staged: first prove deterministic generation and reviewability, then prove Godot integration, then prove the complete playable loop on Steam Deck. Vegetation systems, final island scale, production terrain architecture, and performance budgets remain open until those experiments provide evidence.
+
+
+## First implementation increment: deterministic island heightfield
+
+The first implementation is intentionally limited to reproducible base-terrain data and review artifacts. It does not yet integrate terrain into Godot or select a runtime terrain system.
+
+Source:
+- `tools/island_terrain/generate.py` — deterministic seeded heightfield generator and output validator.
+- `tools/island_terrain/requirements.txt` — pinned Pillow dependency used only for preview images.
+- `tools/island_terrain/tests/` — unit tests for seed repeatability, binary output, metadata, preview dimensions, and malformed output rejection.
+- `.github/workflows/build.yml` — generates the default review files and uploads them as a 14-day artifact on each build run, including branch pushes.
+- `.github/workflows/island-heightmap.yml` — manually triggered custom-seed/resolution workflow. GitHub only exposes `workflow_dispatch` after the workflow file is present on the default branch; until this PR is merged, use the artifact from the regular build workflow.
+
+Default prototype parameters:
+- Seed: `20261230`
+- Resolution: `257 × 257`
+- Horizontal world size: `2048 × 2048` metres
+- Vertical range: `160` metres
+- Normalized sea level: `0.20`
+
+The authoritative height source is row-major unsigned 16-bit little-endian R16. The sidecar metadata specifies the sample dimensions, world dimensions, vertical decode convention, seed, and generation parameters. PNG files are review-only previews and must not be used as the authoritative terrain source.
+
+The existing build workflow runs the Python tests, generates the default review files, and uploads them as a 14-day Actions artifact. The build workflow currently triggers on pushes and manual dispatch (not the `pull_request` event); pushes to this PR branch therefore start builds. Its concurrency setting cancels an in-progress run when a newer commit is pushed to the same ref. Generated files are written under `build/island-terrain/` and remain outside version control.
+
+**Preview correction:** the first grayscale PNG conversion saturated 16-bit samples to white. The generator now explicitly maps each R16 sample into 8-bit grayscale, and validation checks that every preview pixel matches the source heightmap.
+
+**Current limitation:** this increment establishes deterministic generation and reviewability only. It does not yet prove that the R16 convention imports correctly into Terrain3D, that a Godot-native heightfield renders correctly, or that a playable terrain scene exports or runs on Steam Deck. Those are the next integration experiments; Terrain3D remains unadopted.
