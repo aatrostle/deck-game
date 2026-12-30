@@ -38,6 +38,12 @@ class IslandGeneratorTests(unittest.TestCase):
             for name in ("elevation.png", "island_preview.png"):
                 with Image.open(output / name) as preview:
                     self.assertEqual(preview.size, (65, 49))
+            with Image.open(output / "elevation.png") as preview:
+                self.assertEqual(preview.mode, "L")
+                minimum, maximum = preview.getextrema()
+                self.assertLess(minimum, maximum, "grayscale preview must not be a solid color")
+                expected = [sample >> 8 for sample in generate_samples(65, 49, 77)]
+                self.assertEqual(list(preview.getdata()), expected)
 
     def test_validator_rejects_truncated_heightmap(self):
         with tempfile.TemporaryDirectory() as directory:
