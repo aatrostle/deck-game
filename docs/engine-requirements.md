@@ -64,7 +64,7 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - A reserved slot cannot be claimed by another controller, and the lobby cannot exceed four assigned player identities even temporarily.
 - Players are not individually removed from an active lobby. Explicitly closing the lobby is the only way to end the session and release all player slots.
 
-### Recommended technical direction (research-backed; pending owner confirmation)
+### Recommended technical direction (research-backed; owner-approved)
 
 - Use one persistent autoload/service (for example, `PlayerInputManager`) as the sole owner of controller discovery, join detection, player-slot assignment, disconnect/reconnect tracking, and device-to-player routing. Gameplay and character scenes consume player-scoped actions; they do not independently discover or claim devices.
 - Use Godot's built-in `Input` and `InputMap` for normalized gameplay input. Keep semantic actions (movement, jump, menu navigation, etc.) player-scoped with distinct action names per player (for example, `p1_move`, `p2_move`) and bind each action's joypad events to that player's current Godot device ID via `InputEvent.device`. Do not let every player query the same global action name, because that would combine input from all devices.
@@ -85,7 +85,7 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - Confirm that Steam's emulated gamepad index from Godot maps to the expected Steam controller handle on both SteamOS and Windows.
 - Confirm the configured Steam Input mappings expose the expected standard gamepad buttons/axes and that one physical controller cannot drive multiple player slots.
 
-**Owner decision still required:** Should Steam Input/Gamepad Emulation plus the Steam controller handle be the supported guarantee for automatic same-controller reconnect on Steam builds, with non-Steam reconnect identity best-effort when a unique serial is available? This is the recommended tradeoff; the project should not claim universal non-Steam identity guarantees that the available APIs cannot provide.
+**Owner-approved support boundary:** Steam-launched builds use Steam Input/Gamepad Emulation and the associated Steam controller handle as the supported identity path for automatic same-controller reconnect. For non-Steam launches, restoration is best-effort when a unique serial is available; universal physical-controller identity is not guaranteed. See [the recorded decision](decisions.md#2026-12-29-steam-first-controller-identity-and-reconnect).
 
 Research references:
 - [Godot 4.8 Input](https://docs.godotengine.org/en/4.8/classes/class_input.html) and [InputMap](https://docs.godotengine.org/en/4.8/classes/class_inputmap.html)
@@ -93,6 +93,7 @@ Research references:
 - [Steam Input Gamepad Emulation best practices](https://partner.steamgames.com/doc/features/steam_controller/steam_input_gamepad_emulation_bestpractices)
 - [Steamworks ISteamInput API](https://partner.steamgames.com/doc/api/isteaminput)
 - [GodotSteam GDExtension releases](https://github.com/GodotSteam/GodotSteam/releases)
+
 ## World and environment
 
 - Initial world: one large, continuous, explorable island.
