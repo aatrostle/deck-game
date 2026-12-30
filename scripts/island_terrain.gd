@@ -22,9 +22,10 @@ func _load_heightfield() -> void:
 
 	var metadata: Dictionary = metadata_variant
 	var dimensions: Dictionary = metadata.get("dimensions", {})
+	var world_dimensions: Dictionary = metadata.get("horizontal_world_size_m", {})
 	var width := int(dimensions.get("width", 0))
 	var depth := int(dimensions.get("height", 0))
-	var world_size := float(metadata.get("horizontal_world_size_m", {}).get("x", 0.0))
+	var world_size := float(world_dimensions.get("x", 0.0))
 	var vertical_range := float(metadata.get("vertical_range_m", 0.0))
 	var sea_level := float(metadata.get("sea_level_normalized", 0.0))
 
@@ -89,7 +90,12 @@ func _build_mesh(width: int, depth: int, world_size: float, heights: PackedFloat
 			var c := a + width
 			var d := c + 1
 			# Counter-clockwise winding when viewed from above.
-			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
+			indices.append(a)
+			indices.append(c)
+			indices.append(b)
+			indices.append(b)
+			indices.append(c)
+			indices.append(d)
 
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
