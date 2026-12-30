@@ -14,16 +14,16 @@ _Last updated: 2026-12-30_
 - Release publishing has run; the latest previously recorded release is Build 33, with Linux, Windows and macOS exports.
 - Owner-confirmed Steam Deck baseline: the existing demo build launches, displays the demo scene, and at least one analog stick moves the player.
 - Deterministic island R16 heightmap generator, metadata, previews, tests, and Actions artifact workflow merged (PR #16).
+- Terrain3D v1.1.0-stable selected as the sole terrain system; decision recorded in docs/decisions.md.
 
 ## In progress
 
-- Godot-native island terrain integration prototype (Issue #14, [PR #17](https://github.com/aatrostle/deck-game/pull/17)); GitHub Actions build #99 is queued.
-- Prototype uses the existing player controller and a HeightMapShape3D collision; original demo retained at scenes/demo.tscn.
+- Terrain3D island integration prototype (Issue #14, [PR #17](https://github.com/aatrostle/deck-game/pull/17)); replacing the temporary native mesh/collider implementation with Terrain3D.
 
 ## Not yet verified
 
-- Godot 4.8 parsing/import, terrain smoke test, and Linux/Windows/macOS exports for the integration branch.
-- Terrain visual appearance and player movement on the island in an exported build.
-- Steam Deck terrain rendering, analog-stick movement, and performance.
-- Terrain3D Godot 4.8 Linux export and Steam Deck runtime compatibility.
+- Terrain3D R16 import and generated data-directory workflow in this project.
+- Godot 4.8 parsing/import, Terrain3D smoke test, and Linux/Windows/macOS exports for the integration branch.
+- Terrain3D native library packaging and runtime loading in the exported Linux build.
+- Terrain rendering, collision, analog-stick movement, and performance on Steam Deck.
 - Four-player rendering performance on Steam Deck.
