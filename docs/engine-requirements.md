@@ -59,7 +59,7 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 - Do not assume controllers are connected by USB only; support operating-system-recognized wired and wireless devices.
 - Controller-only input: keyboard and mouse are out of scope.
 - Mixed controller configurations are supported; players may use different supported controller types in the same lobby.
-- If a controller disconnects, keep its player slot and player identity reserved. Reconnecting the controller restores that player's connection to the existing slot; it does not create a new player or change join order.
+- If a controller disconnects, keep its player slot and player identity reserved. When the same controller reconnects, automatically restore that player's control to the existing slot without requiring another button press; it does not create a new player or change join order.
 - A disconnected player's slot remains reserved indefinitely; there is no automatic timeout or removal. The lobby remains active even if a player never reconnects.
 - A reserved slot cannot be claimed by another controller, and the lobby cannot exceed four assigned player identities even temporarily.
 - Players are not individually removed from an active lobby. Explicitly closing the lobby is the only way to end the session and release all player slots.
