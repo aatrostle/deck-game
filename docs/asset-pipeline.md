@@ -282,3 +282,27 @@ Headless CI is appropriate for deterministic generation, metadata checks, Godot 
 - Terrain3D compatibility and any fallback decision are documented. No performance or production-readiness claim is made until measured on device.
 
 The prototype is intentionally staged: first prove deterministic generation and reviewability, then prove Godot integration, then prove the complete playable loop on Steam Deck. Vegetation systems, final island scale, production terrain architecture, and performance budgets remain open until those experiments provide evidence.
+
+
+## First implementation increment: deterministic island heightfield
+
+The first implementation is intentionally limited to reproducible base-terrain data and review artifacts. It does not yet integrate terrain into Godot or select a runtime terrain system.
+
+Source:
+- `tools/island_terrain/generate.py` — deterministic seeded heightfield generator and output validator.
+- `tools/island_terrain/requirements.txt` — pinned Pillow dependency used only for preview images.
+- `tools/island_terrain/tests/` — unit tests for seed repeatability, binary output, metadata, preview dimensions, and malformed output rejection.
+- `.github/workflows/island-heightmap.yml` — manually triggered generation workflow; uploads the R16 file, JSON metadata, PNG previews, and generation log as a 14-day artifact.
+
+Default prototype parameters:
+- Seed: `20261230`
+- Resolution: `257 × 257`
+- Horizontal world size: `2048 × 2048` metres
+- Vertical range: `160` metres
+- Normalized sea level: `0.20`
+
+The authoritative height source is row-major unsigned 16-bit little-endian R16. The sidecar metadata specifies the sample dimensions, world dimensions, vertical decode convention, seed, and generation parameters. PNG files are review-only previews and must not be used as the authoritative terrain source.
+
+The existing build workflow also runs the Python tests, so generator regressions are checked on ordinary branch/PR builds. Generated files are written under `build/island-terrain/` and remain outside version control.
+
+**Current limitation:** this increment establishes deterministic generation and reviewability only. It does not yet prove that the R16 convention imports correctly into Terrain3D, that a Godot-native heightfield renders correctly, or that a playable terrain scene exports or runs on Steam Deck. Those are the next integration experiments; Terrain3D remains unadopted.
