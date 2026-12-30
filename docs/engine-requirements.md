@@ -21,8 +21,8 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 
 - Target at least 60 FPS on Steam Deck.
 - The target includes the demanding case of four local players with independent 3D views.
-- Support arbitrary display resolutions and aspect ratios.
-- Adapt split-screen layout to the available display area, including ultrawide displays.
+- Support landscape display resolutions and aspect ratios, including ultrawide displays.
+- Portrait orientation is out of scope; split-screen player arrangements do not reorient for portrait displays.
 - Steam Deck native display is the primary performance reference.
 - Treat 60 FPS as a target that must be validated on real hardware; headless CI cannot prove rendering performance.
 - Prefer quality scalability (for example, shadows and effects) over sacrificing the target frame rate.
@@ -39,15 +39,32 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 
 ## Cameras and local multiplayer presentation
 
-- Support 1–4 local players.
-- Each player has an independent camera and independent viewport.
-- Split-screen layout is driven by the active player count.
-- Initial layout direction: one player uses the full display; two players use a top/bottom split; the third player causes a vertical split to be introduced.
-- Exact three- and four-player compositions remain open and should be finalized before the split-screen layout is considered complete.
-- Camera modes needed by the engine: fixed cameras and following cameras, including third-person.
-- First-person camera support is undecided. Do not implement first-person-specific gameplay or controls unless later requested.
-- Prefer Godot's built-in Camera3D, Viewport/SubViewport and related rendering capabilities. Build only the project-specific orchestration and layout behavior.
-- Validate the cost of multiple 3D viewports on Steam Deck early.
+- Support 1–4 local players, each with an independent viewport and camera.
+- The game supports landscape display orientation only. Portrait orientation is out of scope; do not rotate or reflow the split-screen layouts for portrait displays.
+- Layout is determined by the active player count and remains consistent across landscape aspect ratios, including ultrawide displays. Adapt camera framing to the viewport shape rather than changing the player arrangement.
+- One player: one full-display viewport.
+- Two players: two equal-height horizontal bands, Player 1 on top and Player 2 on the bottom.
+- Three players: two equal-height horizontal bands. Player 1 occupies the full width of the top band; Players 2 and 3 share the bottom band side by side in equal-width viewports. All three viewports therefore have equal height.
+- Four players: a 2×2 grid of four equal-sized viewports.
+- Initial camera scope: third-person follow cameras only, with three selectable zoom levels. Each player can select their zoom independently.
+- Future architecture direction: keep camera ownership and configuration independent per player so additional camera modes can be introduced later and different players can eventually use different modes simultaneously. Mixed camera modes are not an initial-release requirement.
+- Do not implement fixed, first-person, or other camera modes as part of the initial camera scope.
+- Prefer Godot's built-in Camera3D, Viewport/SubViewport, SubViewportContainer and related rendering capabilities. Build only the project-specific orchestration, per-player camera configuration and layout behavior.
+- Validate the cost of multiple 3D viewports on Steam Deck early; four-player rendering performance is tracked separately in [issue #11](https://github.com/aatrostle/deck-game/issues/11).
+
+### Godot implementation notes
+
+- A Camera3D renders into its closest parent Viewport; only one camera is active per viewport. Independent SubViewports therefore provide the natural boundary for each player's camera.
+- SubViewports can share the root viewport's World3D by default, allowing each player to see the same world through an independent camera.
+- Use a SubViewportContainer with stretching enabled (or equivalent explicit viewport sizing) so each viewport follows its assigned layout region.
+- For landscape displays, Camera3D's KEEP_HEIGHT aspect mode is the likely default because it preserves vertical framing while allowing horizontal field of view to expand on wider viewports. Confirm framing in-game; do not distort the camera image.
+- Godot's SubViewportContainer stretch_shrink can be evaluated later as a resolution/performance scaling option, but it is not an approved quality setting until tested on Steam Deck.
+
+Research references:
+- [Godot 4.8: Using Viewports](https://docs.godotengine.org/en/4.8/tutorials/rendering/viewports.html)
+- [Godot 4.8: Camera3D](https://docs.godotengine.org/en/4.8/classes/class_camera3d.html)
+- [Godot 4.8: SubViewport](https://docs.godotengine.org/en/4.8/classes/class_subviewport.html)
+- [Godot 4.8: SubViewportContainer](https://docs.godotengine.org/en/4.8/classes/class_subviewportcontainer.html)
 
 ## Input and player assignment
 
@@ -141,8 +158,6 @@ Research references:
 
 ## Open questions (not implementation blockers for the initial documentation)
 
-- Exact three- and four-player split-screen layouts.
-- Whether player cameras can use different camera modes simultaneously.
 - Whether fixed cameras are authored as world/area camera points, challenge-owned cameras, or both.
 - Whether the island is loaded as one world scene, assembled from reusable regions, or represented with challenge-specific scenes sharing assets.
 - Challenge definition format and exact load/unload lifecycle.
