@@ -87,7 +87,11 @@ def _write_previews(
     samples: list[int], width: int, height: int, output: Path, sea_level: float
 ) -> None:
     raw = struct.pack(f"<{len(samples)}H", *samples)
-    grayscale = Image.frombytes("I;16", (width, height), raw).convert("L")
+    # Pillow does not automatically scale 16-bit samples when converting I;16 to L;
+    # that conversion saturated this preview to white. Explicitly map the high byte
+    # of each unsigned 16-bit sample into the 8-bit review image.
+    grayscale = Image.new("L", (width, height))
+    grayscale.putdata(value >> 8 for value in samples)
     grayscale.save(output / "elevation.png", optimize=True)
 
     sea = int(round(sea_level * 65535.0))
@@ -173,10 +177,17 @@ def validate_outputs(output_dir: Path) -> dict[str, Any]:
         raise ValueError("metadata sample range does not match heightmap")
     if metadata["sample_count"] != width * height:
         raise ValueError("metadata sample_count does not match dimensions")
-    for preview in ("elevation.png", "island_preview.png"):
-        with Image.open(output_dir / preview) as image:
-            if image.size != (width, height):
-                raise ValueError(f"{preview} dimensions do not match heightmap")
+    with Image.open(output_dir / "elevation.png") as elevation:
+        if elevation.size != (width, height):
+            raise ValueError("elevation.png dimensions do not match heightmap")
+        if elevation.mode != "L" or elevation.getextrema()[0] == elevation.getextrema()[1]:
+            raise ValueError("elevation.png must be an 8-bit grayscale image with tonal variation")
+        expected_preview = [sample >> 8 for sample in samples]
+        if list(elevation.getdata()) != expected_preview:
+            raise ValueError("elevation.png pixels do not match the R16 heightmap")
+    with Image.open(output_dir / "island_preview.png") as image:
+        if image.size != (width, height):
+            raise ValueError("island_preview.png dimensions do not match heightmap")
     return metadata
 
 
