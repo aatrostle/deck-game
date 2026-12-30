@@ -17,7 +17,7 @@ _Last updated: 2026-12-30_
 
 ## In progress
 
-- Godot-native island terrain integration prototype (Issue #14, PR pending).
+- Godot-native island terrain integration prototype (Issue #14, [PR #17](https://github.com/aatrostle/deck-game/pull/17)); GitHub Actions build #99 is queued.
 - Prototype uses the existing player controller and a HeightMapShape3D collision; original demo retained at scenes/demo.tscn.
 
 ## Not yet verified
