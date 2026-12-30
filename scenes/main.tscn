@@ -29,7 +29,7 @@ shape = SubResource("player_shape")
 mesh = SubResource("player_mesh")
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 34, 48)
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 42, 48)
 current = true
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
