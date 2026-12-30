@@ -1,64 +1,50 @@
-# Godot island terrain prototype
+# Terrain3D island prototype
 
-_Status: implementation prototype in PR review; not yet validated by CI or on Steam Deck._
+_Status: implementation pivot in PR review; Terrain3D integration and Steam Deck validation are not yet complete._
 
-Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14).
+Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
-## Scope
+## Selected terrain system
 
-The prototype proves the existing deterministic R16 heightmap can be loaded by Godot 4.8 and turned into visible terrain with matching collision. It deliberately excludes vegetation, region systems, terrain editing tools, LOD/HLOD, streaming, and performance tuning.
+Terrain3D is the sole terrain renderer/data/collision system for this project. Do not maintain a custom Godot mesh-and-heightmap-collider implementation alongside it. Project-owned code should be limited to source data generation, metadata, repeatable import, and scene/gameplay integration.
 
-## Runtime approach
+Pinned dependency: **Terrain3D v1.1.0-stable** (TokisanGames/Terrain3D, tag v1.1.0-stable). It supports Godot 4.8 and has an MIT license. Include the upstream license and notices with the dependency. There is no required purchase fee or runtime royalty.
 
-The prototype uses Godot-native nodes and resources:
+Terrain3D is a C++ GDExtension. The dependency therefore includes native binaries and needs explicit packaging for each export platform. Windows and Linux are upstream-supported; macOS has a documented quarantine/signing caveat. Steam Deck remains a required real-device validation, not a claim based on upstream support statements.
 
-- scripts/island_terrain.gd reads heightmap.r16 and metadata.json from res://assets/terrain/island/.
-- It decodes row-major unsigned 16-bit little-endian samples using the metadata sea-level and vertical-range convention.
-- It builds a colored ArrayMesh with generated vertex normals.
-- It builds a HeightMapShape3D from the same decoded height samples for player collision.
-- The existing scripts/player.gd controller is reused. The player is placed at the center sample's terrain height.
-- scenes/main.tscn is the island prototype entry point. The original starter scene is retained as scenes/demo.tscn.
+## Source heightmap pipeline
 
-No Terrain3D plugin or other terrain dependency is added.
+The deterministic Python generator from PR #16 remains authoritative:
 
-## Build and local editor workflow
+- heightmap.r16: unsigned 16-bit little-endian, row-major samples.
+- metadata.json: dimensions, horizontal world size, vertical range, sea-level convention, seed, and generation parameters.
+- PNGs: review-only previews, never authoritative height data.
 
-The existing .github/workflows/build.yml now generates two datasets before Godot import:
+Terrain3D accepts R16/raw heightmaps. The import process must supply dimensions and the height range/scale because those are not stored in the raw file. Preserve the generator's metadata and derive import settings from it; do not duplicate height decoding or create a second mesh/collision representation in GDScript.
 
-1. build/island-terrain/ — default generator parameters (257 × 257, 2048 m horizontal size, 160 m vertical range) for the review artifact.
-2. assets/terrain/island/ — the same deterministic seed and resolution, scaled to an 80 m horizontal test island and 16 m vertical range for the starter camera/player scale. This runtime directory is ignored by Git and packaged into the exported game by the existing export process.
+The prototype should import the generated R16 data into a Terrain3D data directory and load that data in scenes/main.tscn. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
 
-To open the project locally, generate the ignored runtime files first:
+## Steam Deck packaging and validation
 
-~~~
-python -m pip install -r tools/island_terrain/requirements.txt
-python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 80 --vertical-range 16
-godot --path .
-~~~
+Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer. Upstream's Steam Deck guidance reports successful use but specifically recommends building from source; that guidance references an older Terrain3D/Godot combination. For the first target-device build, prefer a pinned v1.1.0 source build on Linux unless testing establishes that the release binary is suitable.
 
-The generated 80 m dataset is a prototype scale only. It does not establish the final island's world dimensions.
+The CI/export workflow must ensure the Terrain3D extension is present for editor import, headless smoke tests, and the exported Linux game. Verify the packaged native library is included and loadable. Do not rely only on a successful export to claim runtime compatibility.
 
-## Terrain system tradeoffs
+The original demo scene is a fallback for project development, not a second terrain implementation.
 
-The native heightfield is the smallest way to validate data decoding, mesh creation, collision, and export without a third-party binary dependency. Its limitations are equally important: this implementation creates one fixed-resolution mesh and one heightmap collider, and it has no terrain sculpting workflow, clipmap LOD, region streaming, or foliage tooling.
+## Prototype acceptance
 
-Terrain3D remains a candidate, not an adopted dependency. Its advantages include terrain editing/import tools, clipmap LOD, and foliage instancing. Its additional risks are GDExtension binary/version compatibility, Linux export and packaging, and SteamOS runtime validation. This prototype does not claim to have evaluated Terrain3D compatibility; the native route is a baseline and fallback experiment, not a final terrain-system decision.
+- [ ] Terrain3D v1.1.0-stable is pinned and its MIT license/notices are retained.
+- [ ] Generated R16 + metadata import reproducibly into Terrain3D data.
+- [ ] Main scene loads Terrain3D and preserves the existing player/controller and elevated demo camera.
+- [ ] Original starter demo remains loadable.
+- [ ] Headless Godot import/smoke test succeeds with the extension available.
+- [ ] Linux export contains the required Terrain3D native library and passes a runtime load check.
+- [ ] Owner launches the build on Steam Deck, sees the island terrain, and confirms analog-stick movement.
+- [ ] Record visual quality, collision, and basic performance observations from the Deck.
 
-## Validation status
+Do not claim terrain rendering, controller movement on the island, or Deck performance until the corresponding validation has happened.
 
-The updated headless smoke test checks that:
+## Deferred
 
-- The main scene loads the generated heightfield.
-- The player lands on its heightmap collision.
-- The existing movement action moves the player on the island.
-- The original demo scene still loads with its player.
-
-CI must still confirm Godot parsing/import, smoke-test behavior, and platform exports. Headless success cannot establish visual quality or performance. The owner must launch the build on Steam Deck to verify visible terrain and analog-stick movement before those criteria are considered met.
-
-## Known limitations
-
-- No water surface, vegetation, structures, terrain painting, or sculpting.
-- Single 257 × 257 mesh and collider; no chunking or LOD.
-- Prototype world scale (80 m × 80 m, 16 m vertical range) is chosen to fit the existing simple camera/controller demo, not as a final design decision.
-- The camera is a fixed elevated view adapted from the starter scene; follow-camera behavior is not introduced.
-- The generated heightmap is produced during CI and local setup rather than committed as a binary asset.
+Water, vegetation, terrain painting/sculpting workflow, structures, final island dimensions, region partitioning/streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
