@@ -11,6 +11,9 @@ export.cfg
 export_credentials.cfg
 *.tmp
 
+# Generated terrain is rebuilt by the build workflow and local setup.
+assets/terrain/island/
+
 # Imported translations (automatically generated from CSV files)
 *.translation
 
