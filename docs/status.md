@@ -6,6 +6,7 @@ _Last updated: 2026-12-29_
 
 - Starter project: movable, jumping capsule; headless smoke test; CI exports.
 - Initial engine/platform requirements documented in `docs/engine-requirements.md`.
+- Split-screen layouts and staged per-player camera scope decided and documented (Issue #8).
 - High-level game direction recorded in `docs/design.md`.
 - Initial lobby, challenge-selection, persistent-session and cumulative-score requirements documented.
 - Lobby/session lifecycle documentation merged to `main` (PR #5).
