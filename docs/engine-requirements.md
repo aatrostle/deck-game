@@ -52,7 +52,9 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 ## Input and player assignment
 
 - Support up to four simultaneous local players.
-- A player joins by pressing a button on an available controller; assign players in join order.
+- A player joins by pressing a button on an available controller; joining is immediate and does not require a confirmation prompt.
+- The lobby displays four player slots by default, including slots that are not yet occupied.
+- Each newly joined controller takes the next player slot in join order: Player 1, Player 2, Player 3, then Player 4.
 - Support Steam Deck built-in controls and common external controllers.
 - Do not assume controllers are connected by USB only; support operating-system-recognized wired and wireless devices.
 - Controller-only input: keyboard and mouse are out of scope.
@@ -76,6 +78,7 @@ Define the engine-level capabilities and technical constraints for deck-game. Th
 
 - A local lobby of 1–4 players is established from the main menu before challenge selection.
 - Players join the lobby using their assigned input devices; player identity and device assignment persist across rounds.
+- The lobby's player presentation is expected to use character-select scenes to render each player's character; exact scene structure and selection behavior remain to be designed.
 - Starting a selected challenge loads the main island world, enables/configures that challenge, and spawns the lobby's players at challenge-configured starting locations.
 - Completing a challenge leads to a score screen that displays both the round score and updated cumulative session total for each player, then returns the group to the same persistent lobby.
 - Session scores accumulate across multiple challenge rounds. The session/lobby layer retains cumulative results; an individual challenge instance must not own or reset the session total.
