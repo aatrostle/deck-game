@@ -44,5 +44,7 @@ test -s "$ROOT/addons/terrain_3d/plugin.cfg"
 test -s "$ROOT/addons/terrain_3d/terrain.gdextension"
 test -s "$ROOT/addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so"
 test -s "$ROOT/addons/terrain_3d/bin/libterrain.linux.release.x86_64.so"
+test -s "$ROOT/addons/terrain_3d/bin/libterrain.windows.release.x86_64.dll"
+test -s "$ROOT/addons/terrain_3d/bin/libterrain.macos.release.framework/libterrain.macos.release"
 
 echo "Prepared Terrain3D $VERSION in addons/terrain_3d"
