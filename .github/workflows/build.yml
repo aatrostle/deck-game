@@ -36,11 +36,16 @@ jobs:
       - name: Generate island review files
         run: python tools/island_terrain/generate.py --output-dir build/island-terrain
 
+      - name: Generate Godot prototype heightfield
+        run: python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 80 --vertical-range 16
+
       - name: Upload island review artifact
         uses: actions/upload-artifact@v4
         with:
           name: island-heightmap-${{ github.run_number }}
-          path: build/island-terrain/
+          path: |
+            build/island-terrain/
+            assets/terrain/island/
           if-no-files-found: error
           retention-days: 14
 
