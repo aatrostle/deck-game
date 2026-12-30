@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -104,6 +104,8 @@ jobs:
           test -s build/linux/deck-game.x86_64
           test -s build/windows/deck-game.exe
           test -s build/deck-game-macos.zip
+          timeout 60 build/linux/deck-game.x86_64 --headless --quit-after 5 2>&1 | tee export-runtime.log
+          if grep -E "Failed to load GDExtension|Cannot open shared object|ERROR:.*Terrain3D" export-runtime.log; then exit 1; fi
           (cd build/linux && zip -qr ../deck-game-linux.zip .)
           (cd build/windows && zip -qr ../deck-game-windows.zip .)
 
