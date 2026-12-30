@@ -91,7 +91,7 @@ def _write_previews(
     # that conversion saturated this preview to white. Explicitly map the high byte
     # of each unsigned 16-bit sample into the 8-bit review image.
     grayscale = Image.new("L", (width, height))
-    grayscale.putdata(value >> 8 for value in samples)
+    grayscale.putdata([value >> 8 for value in samples])
     grayscale.save(output / "elevation.png", optimize=True)
 
     sea = int(round(sea_level * 65535.0))
