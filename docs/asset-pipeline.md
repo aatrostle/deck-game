@@ -249,3 +249,36 @@ This sequence prioritizes the island world and aerial presentation. It does not 
 - What asset folder/metadata convention best fits the repository and remote review workflow?
 - What initial geometry and texture budgets are appropriate? Establish these from measured representative assets and Steam Deck testing, not arbitrary universal limits.
 - Which generated assets, if any, are worth keeping as .blend source versus only preserving scripts and GLB output?
+
+
+## Prototype execution plan (owner-confirmed workflow)
+
+The first project build has now been tested on the owner's Steam Deck: it launches, displays the existing demo scene, and accepts at least one analog-stick input to move the player. This establishes a working baseline for delivering and manually testing prototype builds on the target device. It does not yet validate terrain rendering, performance, or full controller support.
+
+The next experiment should be a small, end-to-end island terrain prototype that reuses the existing demo game and player/controller setup. It should not become a separate throwaway project or replace the current demo scene as the game's main scene.
+
+### Agreed implementation sequence
+
+1. **Generate a deterministic heightfield in-repository.** Add a Python script and checked-in parameter/configuration files. A seed and explicit parameters must reproduce the same island. Start with a deliberately small stylized island containing a readable coastline, beach shelf, hills, a ridge or mountain, and a valley or lake. Avoid runtime-random terrain.
+2. **Produce engine-ready data and review previews.** Write a 16-bit raw/R16 heightmap plus a JSON sidecar containing dimensions, horizontal world size, vertical range/scale, sea-level convention, and seed/parameters. Also produce lightweight PNG previews (for example, grayscale elevation and a colorized top-down view) for convenient review. Do not use an 8-bit PNG as the authoritative height source.
+3. **Automate generation and validation in GitHub Actions.** Add a manually triggered prototype workflow that installs pinned Python dependencies if needed, runs the generator and its tests, validates output dimensions/ranges/metadata, and uploads the generated heightmap, metadata, previews, and logs as an artifact. Keep generated binaries and disposable previews out of Git initially; commit the generator, configuration, tests, and workflow.
+4. **Integrate into the existing Godot demo.** Use a dedicated prototype scene/resource inside the existing project and preserve the current player, controller input, and a usable camera. The island should be loadable in the same game build as the existing demo so the owner can test it on Steam Deck. Keep the current main scene as the fallback/demo entry point until the prototype is stable; provide a deliberate way to launch the island test scene without disrupting the baseline.
+5. **Evaluate Terrain3D in isolation before adoption.** Terrain3D remains the leading terrain-system candidate, not an approved production dependency. Pin a specific compatible release and verify Godot 4.8 Linux import/export and Steam Deck runtime. If the GDExtension creates a build or deployment blocker, record it and compare a small Godot-native heightfield mesh route rather than blocking the entire experiment.
+6. **Review on device before expanding scope.** First confirm the island loads and the player/controller can move in the scene on Steam Deck. Then inspect coastline and terrain readability from representative aerial views. Only after that add vegetation, region-aware scattering, LOD/HLOD, and performance measurements.
+
+### How the existing build pipeline fits
+
+The repository already has a GitHub Actions build workflow that installs Godot 4.8, imports the project headlessly, runs the smoke test, and exports Linux, Windows, and macOS builds. Extend or complement this existing workflow rather than introducing a separate build system. The generator can initially run as a separate manually triggered workflow so terrain iteration does not make every normal game build depend on Python tooling.
+
+Headless CI is appropriate for deterministic generation, metadata checks, Godot import, scene/resource loading, and export validation. Do not assume headless mode can produce trustworthy visual screenshots; visual inspection should use generated map previews and the actual game build unless a rendering-capable CI setup is explicitly validated.
+
+### Prototype success criteria
+
+- The same generator inputs produce byte-for-byte or numerically identical heightfield data.
+- The generated raw heightmap and metadata agree on dimensions and scale, and automated tests reject malformed output.
+- A preview artifact is available from GitHub Actions for review without requiring desktop software.
+- The terrain is integrated into the existing Godot project and can be launched with the existing player/controller setup intact.
+- A prototype build launches on Steam Deck, the island is visible, and at least one analog stick moves the player in that environment.
+- Terrain3D compatibility and any fallback decision are documented. No performance or production-readiness claim is made until measured on device.
+
+The prototype is intentionally staged: first prove deterministic generation and reviewability, then prove Godot integration, then prove the complete playable loop on Steam Deck. Vegetation systems, final island scale, production terrain architecture, and performance budgets remain open until those experiments provide evidence.
