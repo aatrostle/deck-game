@@ -15,7 +15,7 @@ func _run() -> void:
 	var terrain: Node = main.get_node("Terrain")
 
 	await _step(90)
-	if not terrain.is_loaded:
+	if not bool(terrain.get("is_loaded")):
 		_fail("island heightmap did not load")
 		return
 	if not player.is_on_floor():
