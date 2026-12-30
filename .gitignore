@@ -11,8 +11,9 @@ export.cfg
 export_credentials.cfg
 *.tmp
 
-# Generated terrain is rebuilt by the build workflow and local setup.
+# Generated terrain data and pinned third-party addon are provisioned by CI/local setup.
 assets/terrain/island/
+addons/terrain_3d/
 
 # Imported translations (automatically generated from CSV files)
 *.translation
