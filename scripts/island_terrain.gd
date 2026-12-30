@@ -41,11 +41,13 @@ func _load_heightfield() -> void:
 	var heights := PackedFloat32Array()
 	heights.resize(width * depth)
 	for index in range(width * depth):
-		var sample := float(bytes.decode_u16(index * 2)) / 65535.0
+		var byte_offset := index * 2
+		var sample_value := bytes[byte_offset] | (bytes[byte_offset + 1] << 8)
+		var sample := float(sample_value) / 65535.0
 		heights[index] = (sample - sea_level) * vertical_range
 
 	_build_mesh(width, depth, world_size, heights)
-	_build_collision(width, depth, heights)
+	_build_collision(width, depth, world_size, heights)
 
 	var player := get_parent().get_node_or_null("Player") as CharacterBody3D
 	if player != null:
@@ -114,12 +116,22 @@ func _build_mesh(width: int, depth: int, world_size: float, heights: PackedFloat
 	$Mesh.material_override = material
 
 
-func _build_collision(width: int, depth: int, heights: PackedFloat32Array) -> void:
+func _build_collision(width: int, depth: int, world_size: float, heights: PackedFloat32Array) -> void:
+	# HeightMapShape3D samples are spaced one unit apart. Uniformly scale the
+	# collision shape to match the mesh, and pre-scale heights to preserve Y.
+	var spacing := world_size / float(width - 1)
+	var collision_heights := PackedFloat32Array()
+	collision_heights.resize(heights.size())
+	for index in range(heights.size()):
+		collision_heights[index] = heights[index] / spacing
+
 	var height_shape := HeightMapShape3D.new()
 	height_shape.map_width = width
 	height_shape.map_depth = depth
-	height_shape.map_data = heights
-	$Collision/CollisionShape.shape = height_shape
+	height_shape.map_data = collision_heights
+	var collision_node := $Collision/CollisionShape as CollisionShape3D
+	collision_node.scale = Vector3.ONE * spacing
+	collision_node.shape = height_shape
 
 
 func _terrain_color(height: float) -> Color:
