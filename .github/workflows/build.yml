@@ -18,7 +18,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -39,13 +39,24 @@ jobs:
       - name: Generate Godot prototype heightfield
         run: python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 80 --vertical-range 16
 
+      - name: Install Terrain3D build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential scons
+
+      - name: Provision pinned Terrain3D v1.1.0
+        run: bash tools/prepare_terrain3d.sh
+
       - name: Upload island review artifact
         uses: actions/upload-artifact@v4
         with:
           name: island-heightmap-${{ github.run_number }}
           path: |
             build/island-terrain/
-            assets/terrain/island/
+            assets/terrain/island/heightmap.r16
+            assets/terrain/island/metadata.json
+            assets/terrain/island/elevation.png
+            assets/terrain/island/island_preview.png
           if-no-files-found: error
           retention-days: 14
 
@@ -67,11 +78,18 @@ jobs:
           unzip -q "$templates" -d tpl
           mv tpl/templates/* "$dest/"
 
-      - name: Import and test
+      - name: Import Terrain3D and generated data
         run: |
           set -euo pipefail
-          godot --headless --import
-          timeout 120 godot --headless --fixed-fps 60 --script tests/smoke_test.gd 2>&1 | tee test.log
+          godot --headless --editor --import
+          timeout 180 godot --headless --path . --script tools/import_terrain.gd 2>&1 | tee terrain-import.log
+          grep -q "TERRAIN3D_IMPORT_PASSED" terrain-import.log
+          godot --headless --editor --import
+
+      - name: Run headless smoke test
+        run: |
+          set -euo pipefail
+          timeout 180 godot --headless --fixed-fps 60 --script tests/smoke_test.gd 2>&1 | tee test.log
           if grep -q "SCRIPT ERROR" test.log; then exit 1; fi
           grep -q "SMOKE TEST PASSED" test.log
 
