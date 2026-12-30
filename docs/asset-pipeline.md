@@ -147,6 +147,8 @@ Terrain3D advertises foliage instancing with multiple LOD levels and a shadow im
 
 References:
 - [Godot MultiMeshInstance3D](https://docs.godotengine.org/en/4.8/classes/class_multimeshinstance3d.html)
+- [Terrain3D foliage instancing](https://terrain3d.readthedocs.io/en/stable/docs/instancer.html)
+- [Terrain3D performance tips](https://terrain3d.readthedocs.io/en/stable/docs/performance.html)
 - [Godot mesh LOD](https://docs.godotengine.org/en/4.8/tutorials/3d/mesh_lod.html)
 
 ### LOD and aerial viewing
