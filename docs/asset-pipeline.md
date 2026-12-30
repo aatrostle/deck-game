@@ -8,11 +8,15 @@ Related work: [GitHub issue #14](https://github.com/aatrostle/deck-game/issues/1
 
 The asset workflow must be operable by coding agents without requiring the owner to use a desktop modeling application. It should preserve editable, reproducible source where practical; support both generated and deterministic geometry; import reliably into Godot 4.8; and produce assets appropriate for the project's stylized low-poly direction and Steam Deck target.
 
-The initial proof of concept should cover three distinct asset problems:
+The initial proof of concept should represent the actual world the game needs: a large, stylized low-poly island with multiple regions and basic geography. Players will primarily be flying around the island and viewing it from the sky. The asset workflow therefore needs to address both broad landforms and the visual dressing that makes regions readable from an aerial perspective.
 
-- BMX berm or dirt jump: dimensionally accurate, rideable geometry with reliable collision.
-- Pine tree or rock formation: organic environmental geometry.
-- Small building: a multi-part asset with separable geometry/materials.
+Representative asset problems should include:
+
+- Island terrain and geography: coastlines, elevation changes, hills, ridges, valleys, beaches, and transitions between regions.
+- Regional environment assets: vegetation, rock formations, water edges, and other recognizable natural features.
+- Built environment: buildings, roads, paths, and small clusters of structures that help distinguish regions.
+
+The island is the shared world containing challenge locations; players are not currently expected to explore it to discover challenges. Do not assume specific challenge mechanics or add gameplay geometry requirements that have not been established.
 
 The project has not yet established numeric polygon, texture, draw-call, or per-asset memory budgets. Those should be measured with representative scenes and on Steam Deck rather than guessed.
 
@@ -20,12 +24,13 @@ The project has not yet established numeric polygon, texture, draw-call, or per-
 
 | Asset problem | Candidate primary method | Why |
 |---|---|---|
-| Rideable berms, jumps, ramps, and other gameplay-critical geometry | Godot-native geometry or deterministic Blender Python | Dimensions, shape, pivots, and collision must be controlled and reproducible. AI-generated meshes should not define gameplay collision. |
-| Trees, rocks, and decorative organic props | AI text/image-to-3D as a starting point, then scripted or manual cleanup | AI generation can provide visual variety, but output must be inspected and optimized before use. |
-| Buildings and modular structures | Blender Python for predictable multi-part construction; AI generation for visual exploration where useful | A script can preserve dimensions, part boundaries, and material assignments. AI output may be useful as a concept or starting mesh but needs validation. |
+| Island landforms and broad terrain | Evaluate Godot terrain/procedural approaches and deterministic Blender or heightmap workflows | Large-scale geography, coastlines, region boundaries, and aerial silhouettes need coherent control and predictable iteration. |
+| Vegetation, rocks, and natural landmarks | AI text/image-to-3D as a candidate source, plus procedural/instanced approaches | AI may help create distinctive hero assets; repeated foliage and rocks may be better handled with efficient reusable variants. |
+| Buildings, roads, paths, and regional structures | Blender Python or Godot-native/procedural construction, with AI generation as visual exploration where useful | Reproducible dimensions, part boundaries, materials, and placement matter across the island. |
+| Water, shorelines, and region transitions | Godot-native materials/geometry and/or deterministic terrain tooling | These features affect large portions of the island and should be controllable as a coherent world system rather than isolated generated props. |
 | Simple collision, trigger volumes, and gameplay-only shapes | Godot-native nodes/resources | Keep gameplay behavior and collision explicit in the engine rather than hidden in opaque generated meshes. |
 
-This is a proposed allocation to test, not a final rule. In particular, the berm proof of concept should compare whether its geometry is simpler to express directly in Godot or in Blender.
+This is a proposed allocation to test, not a final rule. A terrain-focused experiment should compare how terrain shape, coastline, elevation, and region boundaries can be authored and revised remotely. Since players primarily view the island from the air, evaluate silhouette and readability at gameplay camera distances, not just close-up asset detail.
 
 ## Candidate workflow
 
@@ -34,7 +39,7 @@ This is a proposed allocation to test, not a final rule. In particular, the berm
 3. **Refine.** Use Blender in background mode for scripted cleanup, mesh processing, material setup, previews, and export. Do not require interactive Blender use for routine iteration.
 4. **Export.** Produce a GLB as the initial engine interchange candidate.
 5. **Import.** Add the GLB to the Godot project and let Godot's importer generate its runtime resources.
-6. **Validate.** Run automated structural/import checks and produce a preview render. Inspect gameplay-critical scale, silhouette, collision, and material appearance in a representative Godot scene.
+6. **Validate.** Run automated structural/import checks and produce a preview render. Inspect island-scale silhouette, region readability from the air, terrain transitions, material appearance, and representative camera distances in a Godot scene.
 7. **Review and revise.** Preserve the editable source and update the asset brief/metadata when the asset changes. Do not treat a generated mesh as game-ready solely because generation succeeded.
 
 ## Formats and source preservation
@@ -73,7 +78,7 @@ Every imported asset should be checked for:
 - Mesh bounds, triangle/vertex counts, and unexpected disconnected or degenerate geometry.
 - Normals, winding, visible backfaces, and silhouette.
 - Material assignments, texture presence, texture dimensions, and missing external dependencies.
-- Collision purpose and shape: gameplay-critical collision must be deliberate and independently reviewable; decorative assets should not automatically receive detailed mesh collision.
+- Collision purpose and shape where relevant; do not automatically generate detailed collision for decorative environment assets.
 - Successful Godot 4.8 headless import and a loadable scene/resource.
 - Preview from representative gameplay distances and lighting.
 - Runtime cost in a representative scene, followed by real Steam Deck measurement before claiming performance suitability.
@@ -137,17 +142,18 @@ These are provider summaries/terms, not legal advice. Before a generated asset i
 
 ## Proposed proof-of-concept sequence
 
-1. Build a small deterministic berm/jump using Godot-native geometry or Blender Python. Verify dimensions, orientation, collision, GLB import (if Blender is used), and a repeatable preview.
-2. Generate one pine tree or rock with an agent-accessible AI provider. Refine/optimize it, import it, and compare its actual in-engine quality and cost against a simple scripted alternative.
-3. Create a small modular building from repeatable Blender Python geometry and import it as a multi-part GLB.
-4. Put the assets in one representative Godot scene and record import results, file sizes, geometry/material counts, preview images, and follow-up Steam Deck validation needs.
+1. Create a small island/region terrain blockout with recognizable coastlines and varied elevation. Compare a Godot-native/procedural approach with a Blender/heightmap workflow for remote editing, reproducibility, and Godot import.
+2. Add a small set of representative natural assets (for example, a few tree and rock variants) and assess whether AI generation, scripted modeling, or instancing is the most useful route.
+3. Add a small built-environment sample containing a building and a road/path segment to test modularity, materials, and placement.
+4. View the assembled region from representative aerial gameplay camera distances in Godot. Record region readability, asset density, import results, file sizes, geometry/material counts, and follow-up Steam Deck validation needs.
 
-This sequence deliberately starts with deterministic geometry so the project can validate the agent-operated modeling/import path without first committing to a paid generation service.
+This sequence prioritizes the island world and aerial presentation. It does not assume BMX track geometry or any particular challenge mechanics.
 
 ## Open questions
 
 - Which AI generation provider, if any, is worth using for the first paid/private trial?
-- Should procedural gameplay geometry be generated in Godot or Blender by default? The berm experiment should answer this.
+- Which terrain workflow best supports large island geography and repeated region iteration: Godot-native/procedural terrain, Blender Python, heightmaps, or a combination?
+- How should the island be partitioned into regions, terrain chunks, and reusable asset sets for authoring and rendering?
 - What asset folder/metadata convention best fits the repository and remote review workflow?
 - What initial geometry and texture budgets are appropriate? Establish these from measured representative assets and Steam Deck testing, not arbitrary universal limits.
 - Which generated assets, if any, are worth keeping as .blend source versus only preserving scripts and GLB output?
