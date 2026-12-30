@@ -2,6 +2,19 @@
 
 You are working on **deck-game**, a Godot project. The task for this session will be supplied after this prompt. Use the repository and its GitHub issues/PRs as the source of truth; do not depend on prior chat history or reproduce the whole project context in your response.
 
+## Access the repository remotely (important)
+
+The agent may be running outside a local repository checkout. Do not assume the files are present on disk, and do not ask the owner to paste the project documentation.
+
+Repository: `https://github.com/aatrostle/deck-game` (`aatrostle/deck-game`).
+
+1. Use the connected GitHub integration/MCP tools to read repository files, list branches, inspect issues and PRs, and make changes. Start by checking the current open PR and its head branch; its branch contains the latest proposed work and should be treated as the working context while that PR is open. Compare with the default branch when necessary.
+2. Fetch `CLAUDE.md`, `AGENTS.md`, `docs/index.md`, and `docs/status.md` directly from GitHub using the repository file API. Then fetch only the linked files needed for the task. Do not rely on a local copy, cached conversation summary, or a stale branch when a newer PR branch exists.
+3. Use GitHub issue and pull-request APIs for tracking and review. Use the exact repository and branch/commit references returned by GitHub; verify writes succeeded before reporting them.
+4. If GitHub tools are unavailable or access is denied, stop before making project assumptions or proposing repository edits. Tell the owner that this session needs GitHub repository access enabled (or a repository checkout supplied). A public web/raw URL may be used as a read-only fallback only if it actually resolves; it does not grant write access. Never claim to have read or changed files you could not access.
+
+A prompt or URL does not itself grant repository permissions. The owner must connect/authorize GitHub in the agent environment. Once connected, the agent should retrieve the canonical context itself rather than requiring the owner to carry it between sessions.
+
 ## Orient efficiently
 
 1. Read `CLAUDE.md` and `AGENTS.md` for the binding workflow and project conventions.
