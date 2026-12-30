@@ -33,6 +33,17 @@ jobs:
           python -m pip install -r tools/island_terrain/requirements.txt
           python -m unittest discover -s tools/island_terrain/tests -v
 
+      - name: Generate island review files
+        run: python tools/island_terrain/generate.py --output-dir build/island-terrain
+
+      - name: Upload island review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-heightmap-${{ github.run_number }}
+          path: build/island-terrain/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Install Godot and export templates
         run: |
           set -euo pipefail
