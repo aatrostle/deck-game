@@ -33,6 +33,12 @@ func _run() -> void:
 		_fail("Terrain metadata contains invalid dimensions or scale.")
 		return
 
+	var absolute_data_path := ProjectSettings.globalize_path(DATA_DIRECTORY)
+	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_data_path)
+	if directory_error != OK:
+		_fail("Could not create Terrain3D data directory: " + error_string(directory_error))
+		return
+
 	var importer: Terrain3D = load(IMPORTER_SCENE).instantiate() as Terrain3D
 	if importer == null:
 		_fail("Could not instantiate the pinned Terrain3D importer scene.")
@@ -52,9 +58,9 @@ func _run() -> void:
 	importer.call("start_import")
 	importer.call("save_data")
 
-	var absolute_data_path := ProjectSettings.globalize_path(DATA_DIRECTORY)
-	if not DirAccess.dir_exists_absolute(absolute_data_path):
-		_fail("Terrain3D did not create its data directory.")
+	var region_file := absolute_data_path.path_join("terrain3d_00_00.res")
+	if not FileAccess.file_exists(region_file):
+		_fail("Terrain3D importer did not save the expected region file.")
 		return
 
 	print("TERRAIN3D_IMPORT_PASSED")
