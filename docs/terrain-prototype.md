@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: implementation pivot in PR review; Terrain3D integration and Steam Deck validation are not yet complete._
+_Status: Terrain3D integration in progress; first CI run exposed and fixed a missing output-directory creation in the scripted import. A rerun is required; Steam Deck validation is not yet complete._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -22,7 +22,7 @@ The deterministic Python generator from PR #16 remains authoritative:
 
 Terrain3D accepts R16/raw heightmaps. The import process must supply dimensions and the height range/scale because those are not stored in the raw file. Preserve the generator's metadata and derive import settings from it; do not duplicate height decoding or create a second mesh/collision representation in GDScript.
 
-The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. The build workflow runs this before the headless smoke test and exports. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
+The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. The first CI attempt reached the upstream importer successfully but failed because the destination directory did not exist; the script now creates it before saving and verifies the first region file. The corrected path still needs a passing CI rerun. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
 
 ## Steam Deck packaging and validation
 
