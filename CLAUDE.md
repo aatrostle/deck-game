@@ -33,6 +33,7 @@ Read this file and `AGENTS.md` for workflow rules. For a fresh agent session, us
 ## Repository layout
 
 - `scenes/` scenes, `scripts/` GDScript, `tests/` headless tests
+- `assets/` project art and materials, `tools/` terrain generation, import and dependency setup
 - `export_presets.cfg` platform exports
 - `deck/update.sh` installs the latest release on the Deck
 - `.github/workflows/build.yml` test, export, release
@@ -55,10 +56,10 @@ Read this file and `AGENTS.md` for workflow rules. For a fresh agent session, us
 5. **Test.** Add/update headless tests for testable behavior and include their run in CI.
 6. **Update knowledge.** Update only canonical domain docs/decisions made stale by the change; update or close the related issue. Keep the knowledge map accurate.
 7. **Push and verify.** Check CI results; never claim success without seeing a passing run.
-8. **PR.** Describe the change and what the owner should try on the Deck. Do not merge.
+8. **PR.** Describe the change and what the owner should try on the Deck. Write `docs/status.md` as it should read after the merge. Do not merge without the owner asking.
 9. **Release/playtest.** After owner merge, verify release assets. The owner playtests via `update.sh`; record meaningful findings and verification status.
 
-Without local Godot, CI is the test runner. Do not claim anything about look, feel or Deck performance that only a real-device playtest can show.
+Godot and Terrain3D can usually be downloaded from their GitHub releases to run tests and capture screenshots; CI remains the check that counts. A local render without a GPU uses a different renderer than the Deck. Do not claim anything about look, feel or Deck performance that only a real-device playtest can show.
 
 ## Documentation conventions
 

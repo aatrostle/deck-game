@@ -2,7 +2,7 @@
 
 Related open discovery: [player input and device assignment (#7)](https://github.com/aatrostle/deck-game/issues/7) and [island/challenge lifecycle (#9)](https://github.com/aatrostle/deck-game/issues/9).
 
-_Status: initial architecture requirements. Gameplay and challenge mechanics are out of scope._
+_Status: confirmed flow, not yet built. See [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). Challenge rules are defined through [#27](https://github.com/aatrostle/deck-game/issues/27)._
 
 ## Confirmed session flow
 
