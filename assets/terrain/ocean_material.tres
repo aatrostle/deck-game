@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/terrain_3d/extras/shaders/ocean_shader.gdshader" id="1_ocean"]
+
+[resource]
+shader = ExtResource("1_ocean")
+shader_parameter/sea_level = 0.0
+shader_parameter/water_color = Color(0.025, 0.12, 0.22, 1)
+shader_parameter/visible_depth = 12.0
+shader_parameter/depth_curve = 0.6
+shader_parameter/shore_blend = 2.5
+shader_parameter/refraction_strength = 0.0
+shader_parameter/time_scale = 0.0
+shader_parameter/height_scale = 0.0
+shader_parameter/ocean_scale = 1.0
+shader_parameter/fresnel_scale = 0.12
+shader_parameter/fresnel_power = 2.0
+shader_parameter/specular = 0.25
+shader_parameter/foam_enabled = false
+shader_parameter/foam_shore_enabled = false
+shader_parameter/light_scattering_enabled = false
