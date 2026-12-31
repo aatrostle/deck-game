@@ -15,7 +15,8 @@ This document captures high-level game direction. Engine and platform requiremen
 - Large island world containing multiple challenge locations/configurations; players are not currently expected to explore the island to discover challenges.
 - Stylized, low-poly visual direction inspired by Pilotwings 64, modestly modernized.
 - Initial island environments include exposed daytime terrain, water, vegetation, buildings, roads and paths; no caves or underground areas.
-- A player who hits the water crashes. What happens after a crash is open ([#20](https://github.com/aatrostle/deck-game/issues/20)).
+- A player who hits the water crashes. For now they respawn at the starting spot ([#20](https://github.com/aatrostle/deck-game/issues/20)).
+- Tentative, not final: in multiplayer a crashed player may be out for the rest of the round; playing solo, a crash may restart the round.
 - Gameplay genre, core loop within individual challenges, challenge mechanics and scoring rules remain open.
 
 See [engine-requirements.md](engine-requirements.md) for confirmed engine capabilities, platform targets, rendering constraints, input, split-screen, world and weather requirements.

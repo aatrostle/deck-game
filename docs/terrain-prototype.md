@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: The square, grass-textured surface around the island was caused by terrain settings and is fixed in PR #17. The water and shoreline still need a Steam Deck check. Camera work is in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
+_Status: The square, grass-textured surface around the island was caused by terrain settings and is fixed in PR #17. The owner verified the fix on Steam Deck on 2026-12-31. Camera work is in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -60,7 +60,7 @@ The original demo scene is a fallback for project development, not a second terr
 - [x] Enable Terrain3D ocean clipmap, align it to generated sea level at world Y = 0, and keep surrounding terrain below sea level.
 - [x] Use Terrain3D's clipmap-compatible ocean shader for calm blue water and depth-based shoreline fading.
 - [x] Keep terrain out of the ocean: one region, no world background.
-- [ ] Owner confirms water coverage and shoreline on Steam Deck.
+- [x] Owner confirms water coverage and shoreline on Steam Deck.
 - [ ] Camera framing and follow behavior are handled separately in [Issue #18](https://github.com/aatrostle/deck-game/issues/18).
 
 ## Prototype acceptance
