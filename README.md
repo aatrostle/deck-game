@@ -11,7 +11,7 @@ A 3D game for Steam Deck (Linux), macOS and Windows, built with Godot 4.8 and GD
 
 ## Controls
 
-Left stick or WASD to move, A or Space to jump, Start or Esc to quit.
+Left stick or WASD to move, A or Space to jump, right stick to orbit the camera, L2/R2 to zoom out/in, Start or Esc to quit.
 
 ## Terrain prototype (local setup)
 
