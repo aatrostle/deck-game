@@ -32,7 +32,7 @@ The generated heightfield now uses a winding ridgeline, branching spurs, several
 
 The orbit camera is centered on the player. Right stick controls orbit; L2/R2 control zoom. Left-stick movement and A-button jumping remain unchanged. Zoom and pitch are clamped to keep the camera in a useful inspection range.
 
-**Water is not currently present.** The generated heightmap encodes sea level as a reference for terrain height and preview coloring; it does not create a water surface. The main scene contains no ocean node or water scene. Terrain3D v1.1.0 includes an optional ocean mesh, but it has not yet been configured in this project. Water remains an explicit follow-up rather than an assumed feature.
+**Ocean water is now part of the main scene.** Terrain3D v1.1.0 provides an ocean clipmap mesh (`ocean_enabled`) that is generated and follows the terrain system; the scene assigns a lightweight blue `StandardMaterial3D` as its first-pass water material. The prototype heightmap metadata defines sea level at normalized `0.20`; the importer maps this to world Y = 0 m (`height_offset = -sea_level * vertical_range`), matching the Terrain3D node origin and ocean surface. Terrain samples at sea level form the shoreline boundary, with land rising above it. The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
 
 ## Steam Deck packaging and validation
 
@@ -48,7 +48,8 @@ The original demo scene is a fallback for project development, not a second terr
 - [x] Add a project-owned Terrain3D texture asset and assert it loads in the smoke test.
 - [x] Add right-stick orbit and L2/R2 zoom controls without changing player movement/jump mappings.
 - [x] Replace the single dominant summit with multiple peaks, branching ridges, rolling hills, and a basin in the deterministic generator.
-- [x] Confirm/document that no water surface is currently configured; Terrain3D's optional ocean mesh remains unconfigured.
+- [x] Enable Terrain3D 1.1.0 ocean clipmap with a lightweight water material, aligned to the generated sea-level convention at world Y = 0.
+- [ ] Verify continuous ocean coverage and coastline appearance in the exported Steam Deck build.
 - [ ] CI passes for the updated import, texture loading, camera scene, deterministic generator, and platform exports.
 - [ ] Owner verifies the updated visuals and camera controls on Steam Deck.
 
@@ -67,4 +68,4 @@ Do not claim terrain rendering, controller movement on the island, or Deck perfo
 
 ## Deferred
 
-Water, vegetation, terrain painting/sculpting workflow, structures, final island dimensions, region partitioning/streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
+Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, final island dimensions, region partitioning/streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
