@@ -28,6 +28,26 @@ class IslandGeneratorTests(unittest.TestCase):
     def test_different_seed_changes_heightfield(self):
         self.assertNotEqual(generate_samples(65, 65, 1), generate_samples(65, 65, 2))
 
+    def test_island_has_multiple_distinct_summits(self):
+        width = height = 65
+        samples = generate_samples(width, height, 20261230)
+        threshold = int(0.42 * 65535)
+        summits = 0
+        for row in range(1, height - 1):
+            for column in range(1, width - 1):
+                value = samples[row * width + column]
+                if value < threshold:
+                    continue
+                neighbors = [
+                    samples[(row + dy) * width + column + dx]
+                    for dy in (-1, 0, 1)
+                    for dx in (-1, 0, 1)
+                    if dx != 0 or dy != 0
+                ]
+                if all(value > neighbor for neighbor in neighbors):
+                    summits += 1
+        self.assertGreaterEqual(summits, 3, "island should have several distinct local summits")
+
     def test_outputs_have_consistent_dimensions_and_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
