@@ -16,7 +16,7 @@ Controller only.
 | Where | Controls |
 |---|---|
 | Menus | D-pad or left stick up/down, A to confirm, B to go back |
-| Lobby | A to join, Start to choose a challenge, B to close the lobby |
+| Lobby | Any button to join, then Start to choose a challenge, B to close the lobby |
 | Playing | Left stick to move (relative to your camera), A or R2 to rise, B or L2 to sink, right stick to orbit, Y to change zoom, Start to pause |
 
 Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start.

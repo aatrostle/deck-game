@@ -28,7 +28,8 @@ func _run() -> void:
 	_expect(game.state == game.State.LOBBY, "Play must open the lobby")
 	_expect(game.session.slots.is_empty(), "the press that opened the lobby must not also join")
 	for device in 4:
-		await _press(device, JOY_BUTTON_A)
+		# Any button joins, not only A.
+		await _press(device, JOY_BUTTON_START if device == 2 else JOY_BUTTON_A)
 	await _press(0, JOY_BUTTON_A)
 	_expect(game.session.slots.size() == 4, "four controllers must take four slots")
 	await _press(5, JOY_BUTTON_A)
@@ -186,6 +187,14 @@ func _check_free_flight() -> void:
 	await _step(60)
 	_expect(height > start_one.y + 3.0 and absf(one.position.y - height) < 0.1, "jetpack must rise and hold")
 
+	# Hovering low over shallow water holds; it must not set the player down in it.
+	var shallow := _find_shallows()
+	_expect(shallow != Vector3.ZERO, "test needs a shallow spot")
+	one.position = shallow
+	one.velocity = Vector3.ZERO
+	await _step(90)
+	_expect(one.position.distance_to(shallow) < 0.1, "hover over shallow water must hold")
+
 	# Water: crash and respawn.
 	var crashes := [0]
 	one.crashed.connect(func() -> void: crashes[0] += 1)
@@ -200,6 +209,16 @@ func _check_free_flight() -> void:
 	await _press(0, JOY_BUTTON_DPAD_DOWN)
 	await _press(0, JOY_BUTTON_A)
 	_expect(game.state == game.State.LOBBY and game.world == null, "pause menu must return to the lobby")
+
+
+# A point just above sea that is 0.2 to 0.4 deep, with the feet 0.5 above it.
+func _find_shallows() -> Vector3:
+	for x in range(1, 79):
+		for z in range(1, 79):
+			var depth: float = -game.world.height_at(Vector3(x, 0, z))
+			if depth > 0.2 and depth < 0.4:
+				return Vector3(x, Player.HALF_HEIGHT + 0.5, z)
+	return Vector3.ZERO
 
 
 func _press(device: int, button: JoyButton) -> void:

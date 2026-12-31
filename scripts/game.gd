@@ -70,8 +70,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_button(device: int, button: JoyButton) -> void:
-	if state == State.LOBBY and button == JOY_BUTTON_A and session.slot_for_device(device) == -1:
-		_join(device)
+	# A new controller's first button joins. B in an empty lobby still goes back.
+	var leaving := button == JOY_BUTTON_B and session.slots.is_empty()
+	if state == State.LOBBY and not leaving and session.slot_for_device(device) == -1 and _join(device):
 		return
 	if not _may_use_menu(device):
 		return
@@ -150,11 +151,13 @@ func _back() -> void:
 			_set_paused(false)
 
 
-func _join(device: int) -> void:
+func _join(device: int) -> bool:
 	var index := session.join(device, PlayerInput.identity(device))
-	if index != -1:
-		PlayerInput.bind(index, device)
-		_render()
+	if index == -1:
+		return false
+	PlayerInput.bind(index, device)
+	_render()
+	return true
 
 
 func _close_lobby() -> void:
@@ -274,7 +277,7 @@ func _render() -> void:
 			title = "Lobby"
 			for i in Session.MAX_PLAYERS:
 				if i >= session.slots.size():
-					lines.append("Player %d: press A to join" % (i + 1))
+					lines.append("Player %d: press any button to join" % (i + 1))
 				else:
 					var slot := session.slots[i]
 					var status := "ready" if slot.connected else "controller disconnected"

@@ -63,8 +63,8 @@ func _physics_process(delta: float) -> void:
 	if grounded and climb <= 0.0:
 		# A small push down keeps the feet on slopes.
 		velocity.y = -1.0
-	elif climb == 0.0 and test_move(global_transform, Vector3.DOWN * LANDING_HEIGHT):
-		# Close to the ground the pack sets you down instead of hovering.
+	elif climb == 0.0 and _dry_ground_below():
+		# Close to dry ground the pack sets you down instead of hovering.
 		velocity.y = -3.0
 	else:
 		velocity.y = move_toward(velocity.y, climb, ACCELERATION * delta)
@@ -83,6 +83,13 @@ func _physics_process(delta: float) -> void:
 
 	if position.y - HALF_HEIGHT < WATER_LEVEL - 0.05:
 		crash()
+
+
+func _dry_ground_below() -> bool:
+	var hit := KinematicCollision3D.new()
+	if not test_move(global_transform, Vector3.DOWN * LANDING_HEIGHT, hit):
+		return false
+	return hit.get_position().y > WATER_LEVEL
 
 
 func crash() -> void:
