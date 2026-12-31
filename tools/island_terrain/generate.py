@@ -19,6 +19,7 @@ DEFAULT_HEIGHT = 257
 DEFAULT_WORLD_SIZE = 2048.0
 DEFAULT_VERTICAL_RANGE = 160.0
 DEFAULT_SEA_LEVEL = 0.20
+DEFAULT_OCEAN_FLOOR = 0.04
 
 
 def _clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -45,6 +46,9 @@ def generate_samples(
         raise ValueError("width and height must both be at least 3")
     if not 0.0 < sea_level < 1.0:
         raise ValueError("sea_level must be between 0 and 1")
+
+    if DEFAULT_OCEAN_FLOOR >= sea_level:
+        raise ValueError("ocean floor must be below sea level")
 
     rng = random.Random(seed)
     phases = [rng.uniform(-math.pi, math.pi) for _ in range(6)]
@@ -94,7 +98,10 @@ def generate_samples(
             lake_basin = 0.13 * _gaussian(x, y, 0.48, 0.02, 0.11, 0.10)
 
             land_elevation = 0.025 + 0.16 * rolling + ridge + peaks - valley - lake_basin
-            normalized = sea_level + coast * land_elevation
+            # The terrain continues below sea level outside the island. This is
+            # important: a flat heightfield exactly at sea level would overlap
+            # the ocean mesh and could hide it or z-fight along the horizon.
+            normalized = DEFAULT_OCEAN_FLOOR + coast * (sea_level + land_elevation - DEFAULT_OCEAN_FLOOR)
             normalized = _clamp(normalized, 0.0, 0.98)
             samples.append(int(round(normalized * 65535.0)))
 
@@ -158,6 +165,7 @@ def generate(
         "horizontal_world_size_m": {"x": world_size, "z": world_size},
         "vertical_range_m": vertical_range,
         "sea_level_normalized": sea_level,
+        "ocean_floor_normalized": DEFAULT_OCEAN_FLOOR,
         "height_decode": "world_y_m = (sample / 65535 - sea_level_normalized) * vertical_range_m",
         "sample_count": len(samples),
         "sample_min": min(samples),
