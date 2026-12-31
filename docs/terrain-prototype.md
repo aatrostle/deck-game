@@ -32,7 +32,7 @@ The generated heightfield now uses a winding ridgeline, branching spurs, several
 
 The orbit camera is centered on the player. Right stick controls orbit; L2/R2 control zoom. Left-stick movement and A-button jumping remain unchanged. Zoom and pitch are clamped to keep the camera in a useful inspection range.
 
-**Ocean water is now part of the main scene.** Terrain3D v1.1.0 provides an ocean clipmap mesh (`ocean_enabled`) that is generated and follows the terrain system; the scene assigns a lightweight blue `StandardMaterial3D` as its first-pass water material. The prototype heightmap metadata defines sea level at normalized `0.20`; the importer maps this to world Y = 0 m (`height_offset = -sea_level * vertical_range`), matching the Terrain3D node origin and ocean surface. Terrain samples at sea level form the shoreline boundary, with land rising above it. The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
+**Ocean water is now part of the main scene.** Terrain3D v1.1.0 provides an ocean clipmap mesh (`ocean_enabled`) that is generated and follows the terrain system; the scene assigns a lightweight blue `StandardMaterial3D` as its first-pass water material. The prototype heightmap metadata defines sea level at normalized `0.20`; the importer maps this to world Y = 0 m (`height_offset = -sea_level * vertical_range`), matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean clipmap covers submerged terrain rather than coinciding with a flat sea-level terrain shelf. The coastline is where the heightfield crosses sea level, with land rising above it. The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
 
 ## Steam Deck packaging and validation
 
@@ -48,7 +48,7 @@ The original demo scene is a fallback for project development, not a second terr
 - [x] Add a project-owned Terrain3D texture asset and assert it loads in the smoke test.
 - [x] Add right-stick orbit and L2/R2 zoom controls without changing player movement/jump mappings.
 - [x] Replace the single dominant summit with multiple peaks, branching ridges, rolling hills, and a basin in the deterministic generator.
-- [x] Enable Terrain3D 1.1.0 ocean clipmap with a lightweight water material, aligned to the generated sea-level convention at world Y = 0.
+- [x] Enable Terrain3D 1.1.0 ocean clipmap with a lightweight water material, align it to the generated sea-level convention at world Y = 0, and keep the surrounding terrain below sea level.
 - [ ] Verify continuous ocean coverage and coastline appearance in the exported Steam Deck build.
 - [ ] CI passes for the updated import, texture loading, camera scene, deterministic generator, and platform exports.
 - [ ] Owner verifies the updated visuals and camera controls on Steam Deck.
