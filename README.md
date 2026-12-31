@@ -37,7 +37,7 @@ The original starter demo remains available as res://scenes/demo.tscn.
 ## Steam Deck setup (once)
 
 1. Switch to Desktop Mode.
-2. On GitHub, create a fine-grained token limited to this repo with **Contents: Read-only**.
+2. On GitHub, create a fine-grained token limited to this repo with **Contents: Read-only** and **Actions: Read-only** (the updater uses Actions artifacts for PR testing).
 3. In Konsole, save it (paste when prompted, then press Enter):
 
        mkdir -p ~/.config/deck-game
@@ -47,7 +47,7 @@ The original starter demo remains available as res://scenes/demo.tscn.
 5. Run bash ~/update.sh.
 6. In Steam, choose **Add a Non-Steam Game** and pick ~/Games/deck-game/deck-game.x86_64.
 
-Run bash ~/update.sh again whenever you want the newest build.
+Run `bash ~/update.sh` again whenever you want the newest published release. To test the current pull request before it is merged, run `bash ~/update.sh --pr 17` (replace 17 with the PR number). The PR option installs only an artifact from a successful CI run for the exact current PR commit; it will not fall back to main or an older commit.
 
 ## macOS
 
