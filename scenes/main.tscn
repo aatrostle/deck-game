@@ -1,15 +1,15 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/build_label.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="4"]
+[ext_resource type="Terrain3DAssets" path="res://assets/terrain/terrain_assets.tres" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="player_shape"]
-
 [sub_resource type="CapsuleMesh" id="player_mesh"]
-
 [sub_resource type="Terrain3DMaterial" id="terrain_material"]
-show_checkered = true
+show_checkered = false
 
 [node name="Main" type="Node3D"]
 script = ExtResource("3")
@@ -18,6 +18,7 @@ script = ExtResource("3")
 vertex_spacing = 0.3125
 data_directory = "res://assets/terrain/island/data"
 material = SubResource("terrain_material")
+assets = ExtResource("5")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(40, 24, 40)
@@ -29,8 +30,11 @@ shape = SubResource("player_shape")
 [node name="Mesh" type="MeshInstance3D" parent="Player"]
 mesh = SubResource("player_mesh")
 
-[node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 40, 42, 88)
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 39, 58)
 current = true
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
