@@ -28,8 +28,11 @@ func _run() -> void:
 	if not terrain.ocean_enabled or terrain.ocean_material == null:
 		_fail("Terrain3D ocean mesh or water material is not configured")
 		return
-	if not terrain.ocean_material is StandardMaterial3D:
-		_fail("Terrain3D ocean does not have the expected lightweight prototype material")
+	if not terrain.ocean_material is ShaderMaterial:
+		_fail("Terrain3D ocean must use the clipmap-compatible ShaderMaterial")
+		return
+	if (terrain.ocean_material as ShaderMaterial).shader == null:
+		_fail("Terrain3D ocean ShaderMaterial has no shader")
 		return
 	if terrain.data_directory != "res://assets/terrain/island/data":
 		_fail("Terrain3D data directory is not configured")
