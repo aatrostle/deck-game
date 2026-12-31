@@ -4,8 +4,8 @@
 # Default: install the latest published main-branch release.
 # PR testing: bash update.sh --pr 17
 #
-# Needs a fine-grained GitHub token (this repo only, Actions: Read and
-# Contents: Read) saved in ~/.config/deck-game/token.
+# Needs a fine-grained GitHub token (this repo only, Contents: Read,
+# Pull requests: Read, Actions: Read) saved in ~/.config/deck-game/token.
 set -euo pipefail
 
 repo="aatrostle/deck-game"
