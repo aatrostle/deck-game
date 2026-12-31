@@ -120,6 +120,12 @@ jobs:
           if grep -q "SCRIPT ERROR" test.log; then exit 1; fi
           grep -q "SMOKE TEST PASSED" test.log
 
+      - name: Check imported assets
+        run: |
+          set -euo pipefail
+          timeout 60 godot --headless --script tests/assets_test.gd 2>&1 | tee assets.log
+          grep -q "ASSETS TEST PASSED" assets.log
+
       - name: Export
         run: |
           set -euo pipefail
