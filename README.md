@@ -11,7 +11,15 @@ A 3D game for Steam Deck (Linux), macOS and Windows, built with Godot 4.8 and GD
 
 ## Controls
 
-Left stick or WASD to move, A or Space to jump, right stick to orbit the camera, L2/R2 to zoom out/in, Start or Esc to quit.
+Controller only.
+
+| Where | Controls |
+|---|---|
+| Menus | D-pad or left stick up/down, A to confirm, B to go back |
+| Lobby | A to join, Start to choose a challenge, B to close the lobby |
+| Playing | Left stick to move (relative to your camera), A or R2 to rise, B or L2 to sink, right stick to orbit, Y to change zoom, Start to pause |
+
+Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start.
 
 ## Terrain prototype (local setup)
 
@@ -31,8 +39,6 @@ godot --path .
 ~~~
 
 Generated source and Terrain3D data are intentionally not committed; reproduce them from the scripts above. The 80 m × 80 m / 16 m vertical dataset is a prototype scale only, not the final island size.
-
-The original starter demo remains available as res://scenes/demo.tscn.
 
 ## Steam Deck setup (once)
 

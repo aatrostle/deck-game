@@ -2,7 +2,7 @@
 
 Related open discovery: [player input and device assignment (#7)](https://github.com/aatrostle/deck-game/issues/7) and [island/challenge lifecycle (#9)](https://github.com/aatrostle/deck-game/issues/9).
 
-_Status: confirmed flow, not yet built. See [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). Challenge rules are defined through [#27](https://github.com/aatrostle/deck-game/issues/27)._
+_Status: confirmed flow, first placeholder version built. See [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). Challenge rules are defined through [#27](https://github.com/aatrostle/deck-game/issues/27)._
 
 ## Confirmed session flow
 
@@ -36,6 +36,17 @@ Players do not need to explore the island to discover or activate challenges. Th
 - Any player leaving disbands the entire lobby, ends the session, and resets its scores. The implementation does not support a reduced lobby continuing after one participant leaves.
 - Local players participate in the selected challenge as one lobby. There is no current requirement for players to enter separate challenges independently.
 - Per-challenge weather is selected at challenge load; dynamic weather transitions are not required.
+
+## Current placeholder choices
+
+Made by the implementing agent so the loop could be played. They are not owner decisions and are cheap to change.
+
+- The menu and lobby are one continuous flow drawn by `scripts/game.gd`.
+- Any joined player can choose the challenge, pause, or close the lobby.
+- A challenge is a `ChallengeDef` resource in `data/`; the island is loaded for each round and freed afterwards ([#9](https://github.com/aatrostle/deck-game/issues/9)).
+- A controller disconnecting during play pauses the game.
+- Ring course: 8 rings, 120 s limit. A finish scores 1000 minus 5 per second (at least 100); otherwise 10 per ring.
+- A crash returns the player to their start. Ring progress is kept and the clock keeps running.
 
 ## Still undecided
 

@@ -22,6 +22,8 @@ Get a first end-to-end play test working (menu, lobby, free flight for testing, 
 - A player who hits the water crashes. For now they respawn at the starting spot ([#20](https://github.com/aatrostle/deck-game/issues/20)).
 - Tentative, not final: in multiplayer a crashed player may be out for the rest of the round; playing solo, a crash may restart the round.
 - A free flight mode will be used for testing before challenges exist.
-- Gameplay genre, core loop within individual challenges, challenge mechanics and scoring rules remain open.
+- Players fly with a jetpack that can hover. Pushing the left stick forward leans and moves them forward (owner, 2026-12-31).
+- The first placeholder challenge is a timed ring course: rings in order, a faster finish scores more (owner, 2026-12-31).
+- Gameplay genre, further challenges and final scoring rules remain open.
 
 See [engine-requirements.md](engine-requirements.md) for confirmed engine capabilities, platform targets, rendering constraints, input, split-screen, world and weather requirements.
