@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: Terrain3D integration in progress; first CI run exposed and fixed a missing output-directory creation in the scripted import. A rerun is required; Steam Deck validation is not yet complete._
+_Status: Terrain3D integration is in PR #17. CI has passed the first complete import, collision/player smoke test, platform exports, and Linux runtime launch. Follow-up work now hardens headless addon validation and provides a PR-specific Steam Deck artifact/update path. Actual Steam Deck validation is still required._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -28,7 +28,7 @@ The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisi
 
 Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer. Upstream's Steam Deck guidance reports successful use but specifically recommends building from source; that guidance references an older Terrain3D/Godot combination. For the first target-device build, prefer a pinned v1.1.0 source build on Linux unless testing establishes that the release binary is suitable.
 
-The CI/export workflow downloads the pinned v1.1.0 release archive for its addon and non-Linux platform binaries, then builds Linux debug/release GDExtension libraries from the matching source tag. This is intended to give the Steam Deck target a source-built Linux library while preserving Windows/macOS binaries for existing exports. Verify all of those assumptions in CI; the setup and import scripts have not yet been validated by a passing run. Do not rely only on a successful export to claim runtime compatibility.
+The CI/export workflow downloads the pinned v1.1.0 release archive for its addon and non-Linux platform binaries, then builds Linux debug/release GDExtension libraries from the matching source tag. It also applies two narrowly scoped compatibility guards to the pinned upstream editor addon: a default display scale when headless editor settings are absent, and a safe export hash when no Terrain3D node is selected. CI must fail on any `SCRIPT ERROR` during editor import, terrain import, or exported Linux runtime launch. A successful export alone does not establish Steam Deck compatibility.
 
 The original demo scene is a fallback for project development, not a second terrain implementation.
 
@@ -38,8 +38,8 @@ The original demo scene is a fallback for project development, not a second terr
 - [ ] Generated R16 + metadata import reproducibly into Terrain3D data.
 - [ ] Main scene loads Terrain3D and preserves the existing player/controller and elevated demo camera.
 - [ ] Original starter demo remains loadable.
-- [ ] Headless Godot import/smoke test succeeds with the extension available.
-- [ ] Linux export contains the required Terrain3D native library and passes a runtime load check.
+- [x] Headless Godot import/smoke test succeeds with the extension available (CI run #127); follow-up CI additionally rejects addon script errors in every import stage.
+- [x] Linux export contains the required Terrain3D native library and passes a runtime load check (CI run #127); PR artifact publication and strict log checks are being added.
 - [ ] Owner launches the build on Steam Deck, sees the island terrain, and confirms analog-stick movement.
 - [ ] Record visual quality, collision, and basic performance observations from the Deck.
 
