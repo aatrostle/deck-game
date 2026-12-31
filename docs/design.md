@@ -2,6 +2,10 @@
 
 This document captures high-level game direction. Engine and platform requirements are maintained separately in [engine-requirements.md](engine-requirements.md). The initial lobby-to-challenge session flow is in [challenge-flow.md](challenge-flow.md).
 
+## Current priority
+
+Get a first end-to-end play test working (menu, lobby, free flight for testing, one challenge, scores, back to lobby), then refine individual details. Owner direction, 2026-12-31. Order and progress: [roadmap (#30)](https://github.com/aatrostle/deck-game/issues/30).
+
 ## Current direction
 
 - 3D game targeting Steam Deck first, Windows PC second; macOS is a low-priority future target.
@@ -17,6 +21,7 @@ This document captures high-level game direction. Engine and platform requiremen
 - Initial island environments include exposed daytime terrain, water, vegetation, buildings, roads and paths; no caves or underground areas.
 - A player who hits the water crashes. For now they respawn at the starting spot ([#20](https://github.com/aatrostle/deck-game/issues/20)).
 - Tentative, not final: in multiplayer a crashed player may be out for the rest of the round; playing solo, a crash may restart the round.
+- A free flight mode will be used for testing before challenges exist.
 - Gameplay genre, core loop within individual challenges, challenge mechanics and scoring rules remain open.
 
 See [engine-requirements.md](engine-requirements.md) for confirmed engine capabilities, platform targets, rendering constraints, input, split-screen, world and weather requirements.
