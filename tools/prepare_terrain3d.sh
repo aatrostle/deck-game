@@ -49,13 +49,17 @@ PY
 
 # Upstream recommends source builds for Steam Deck. Build both editor/debug
 # and release Linux x86_64 libraries from the exact same pinned tag.
+# SCons' signature-based cache safely reuses individual build outputs when
+# their inputs and build actions are unchanged across clean CI runners.
 if [[ "${BUILD_LINUX_FROM_SOURCE:-1}" == "1" ]]; then
   git clone --depth 1 --branch "$VERSION" --recurse-submodules \
     https://github.com/TokisanGames/Terrain3D.git "$WORK_DIR/source"
+  SCONS_CACHE_DIR="${SCONS_CACHE_DIR:-$HOME/.cache/scons}"
+  mkdir -p "$SCONS_CACHE_DIR"
   (
     cd "$WORK_DIR/source"
-    scons platform=linux target=template_debug
-    scons platform=linux target=template_release
+    scons --cache-dir "$SCONS_CACHE_DIR" platform=linux target=template_debug
+    scons --cache-dir "$SCONS_CACHE_DIR" platform=linux target=template_release
   )
   mkdir -p "$ROOT/addons/terrain_3d/bin"
   cp "$WORK_DIR/source"/project/addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so \
