@@ -25,8 +25,8 @@ func _run() -> void:
 	if terrain.assets == null or terrain.assets.get_texture_count() < 1:
 		_fail("Terrain3D has no configured texture assets")
 		return
-	if terrain.ocean_enabled or terrain.ocean_material == null:
-		_fail("diagnostic build must keep the ocean clipmap disabled and its material assigned")
+	if not terrain.ocean_enabled or terrain.ocean_material == null:
+		_fail("ocean must be enabled with its material assigned")
 		return
 	if not terrain.ocean_material is ShaderMaterial:
 		_fail("Terrain3D ocean must use the clipmap-compatible ShaderMaterial")
@@ -39,6 +39,12 @@ func _run() -> void:
 		return
 
 	await process_frame
+	if terrain.material.world_background != Terrain3DMaterial.NONE:
+		_fail("Terrain3D world background must be off, or flat ground covers the ocean")
+		return
+	if terrain.data.get_region_locations().size() != 1:
+		_fail("island must import as exactly one terrain region")
+		return
 	if terrain.get_collision_target() != player:
 		_fail("Terrain3D collision_target is not bound to Player")
 		return

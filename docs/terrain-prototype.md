@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: The owner reports that the water looks correct near the island, but the distant outer surface still appears terrain-textured and ends at a hard square boundary. Matching ocean and terrain LOD counts did not change the Deck result, so that explanation is not confirmed. The current diagnostic build disables the ocean clipmap while leaving terrain rendering unchanged. This isolates whether the square/terrain-textured surface belongs to the terrain clipmap or the ocean clipmap. Camera movement/framing remains separate in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
+_Status: The square, grass-textured surface around the island was caused by terrain settings and is fixed in PR #17. The water and shoreline still need a Steam Deck check. Camera work is in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -34,7 +34,14 @@ The orbit camera is centered on the player. Right stick controls orbit; L2/R2 co
 
 **Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean covers submerged terrain.
 
-The ocean and terrain clipmaps have independent LOD settings and materials. Terrain3D v1.1.0 passes the configured ocean ShaderMaterial to a separate ocean mesher; its upstream documentation recommends the supplied `M_ocean.tres` as the baseline. The project's current resource uses the same pinned upstream ocean shader with calm-water parameter overrides. Matching the ocean LOD count to the terrain LOD count did not change the owner's reported visual defect, so LOD mismatch is not considered a confirmed cause. The current diagnostic scene temporarily sets `ocean_enabled = false` without changing terrain geometry or material. If the square, grass-textured surface remains, it is produced by the terrain clipmap; if it disappears, the ocean clipmap/material path is implicated. Restore ocean rendering after this one-build isolation check.
+### Keeping terrain out of the ocean
+
+Two terrain settings once put grass-textured ground at sea level, on top of the water:
+
+- The 257-sample heightmap was one sample wider than a 256 region, so the import made four regions, three of them almost entirely flat at 0 m. The runtime heightmap is now 256 x 256 over 79.6875 m (0.3125 m spacing), and the importer fails unless it produces one region.
+- Terrain3D's default flat world background drew ground at 0 m beyond the regions. The terrain material now sets `world_background` to None.
+
+`shore_blend` is 1.0 so that water over the 2.56 m deep sea floor is opaque and the edge of the terrain stays hidden.
 
 The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
 
@@ -52,9 +59,8 @@ The original demo scene is a fallback for project development, not a second terr
 - [x] Replace the single dominant summit with multiple peaks, branching ridges, rolling hills, and a basin in the deterministic generator.
 - [x] Enable Terrain3D ocean clipmap, align it to generated sea level at world Y = 0, and keep surrounding terrain below sea level.
 - [x] Use Terrain3D's clipmap-compatible ocean shader for calm blue water and depth-based shoreline fading.
-- [x] Add a diagnostic build with the ocean clipmap disabled to identify which clipmap produces the outer square surface.
-- [ ] CI passes for the updated ocean coverage assertion and platform exports.
-- [ ] Owner reports whether the square/grass-textured surface remains with ocean disabled; restore ocean after diagnosis.
+- [x] Keep terrain out of the ocean: one region, no world background.
+- [ ] Owner confirms water coverage and shoreline on Steam Deck.
 - [ ] Camera framing and follow behavior are handled separately in [Issue #18](https://github.com/aatrostle/deck-game/issues/18).
 
 ## Prototype acceptance

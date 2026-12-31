@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-30_
+_Last updated: 2026-12-31_
 
 ## Done
 
@@ -19,12 +19,11 @@ _Last updated: 2026-12-30_
 
 ## In progress
 
-- PR #17 (Issue #14): refine Terrain3D ocean rendering and shoreline after the owner reported incorrect water appearance in Steam Deck build 162. The implementation now uses Terrain3D's clipmap-compatible ocean shader with conservative calm-water settings.
+- PR #17 (Issue #14): fixed the terrain settings that put a grass-textured square over the ocean; awaiting a Steam Deck check.
 - Camera framing/follow improvements are tracked separately in Issue #18.
 
 ## Not yet verified
 
-- Water appearance and shoreline after the new shader change; owner re-test is pending.
-- Updated CI import, shader resource loading, smoke tests, and platform exports.
+- Water appearance and shoreline on Steam Deck after the fix.
 - Camera framing/follow behavior tracked in Issue #18.
 - Four-player rendering performance on Steam Deck.

@@ -39,6 +39,11 @@ func _run() -> void:
 		_fail("Could not create Terrain3D data directory: " + error_string(directory_error))
 		return
 
+	# Remove regions left by an earlier import, so they cannot linger in a local checkout.
+	for file_name in DirAccess.get_files_at(DATA_DIRECTORY):
+		if file_name.begins_with("terrain3d") and file_name.ends_with(".res"):
+			DirAccess.remove_absolute(absolute_data_path.path_join(file_name))
+
 	var importer: Terrain3D = load(IMPORTER_SCENE).instantiate() as Terrain3D
 	if importer == null:
 		_fail("Could not instantiate the pinned Terrain3D importer scene.")
@@ -61,6 +66,13 @@ func _run() -> void:
 	var region_file := absolute_data_path.path_join("terrain3d_00_00.res")
 	if not FileAccess.file_exists(region_file):
 		_fail("Terrain3D importer did not save the expected region file.")
+		return
+
+	# A heightmap even one sample wider than a region spills into extra regions,
+	# which fill with flat land at sea level and show up as a square around the island.
+	var region_count: int = importer.data.get_region_locations().size()
+	if region_count != 1:
+		_fail("Expected exactly one terrain region, got %d. Check the heightmap size." % region_count)
 		return
 
 	print("TERRAIN3D_IMPORT_PASSED")

@@ -11,6 +11,7 @@
 [sub_resource type="CapsuleMesh" id="player_mesh"]
 [sub_resource type="Terrain3DMaterial" id="terrain_material"]
 show_checkered = false
+world_background = 0
 
 [node name="Main" type="Node3D"]
 script = ExtResource("3")
@@ -20,7 +21,7 @@ vertex_spacing = 0.3125
 data_directory = "res://assets/terrain/island/data"
 material = SubResource("terrain_material")
 assets = ExtResource("5")
-ocean_enabled = false
+ocean_enabled = true
 ocean_material = ExtResource("6_ocean")
 ocean_mesh_size = 32
 ocean_mesh_lods = 7

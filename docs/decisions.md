@@ -17,7 +17,7 @@ For non-Steam launches, attempt identity restoration using a unique controller s
 
 Rationale: Steam is the expected launch path for almost all play sessions, so using Steam's controller identity provides a practical reliable reconnect path without replacing Godot's normal gameplay input system with Steam action sets. This is a Steam-first support guarantee, not a claim that every non-Steam controller can be uniquely identified.
 
-Implementation validation remains required on SteamOS/Steam Deck and Windows, including mixed controllers, identical models, hot-plug behavior, and Steam Input mapping/index-to-handle behavior. See [engine requirements — input and player assignment](engine-requirements.md#input-and-player-assignment) and [Issue #7](https://github.com/aatrostle/deck-game/issues/7).
+Implementation validation remains required on SteamOS/Steam Deck and Windows, including mixed controllers, identical models, hot-plug behavior, and Steam Input mapping/index-to-handle behavior. See [engine requirements — input and player assignment](engine-requirements.md#input-and-player-assignment) and [Issue #7](https://github.com/aatrostle/deck-game/issues/7) for the detailed technical direction and validation matrix.
 
 ## 2026-12-29: Landscape split-screen layouts and staged camera scope
 
@@ -30,7 +30,7 @@ The game supports landscape orientation only. Split-screen topology is fixed by 
 
 Initial camera support is third-person follow only, with three selectable zoom levels per player. Keep camera configuration and ownership independent per player so future camera modes can be added and mixed across players without redesigning the viewport system. Mixed camera modes and additional camera types are future capability, not initial-release scope.
 
-Rationale: predictable player placement and equal viewport heights make the layouts easy to understand and preserve consistent player visibility across supported landscape displays. Independent per-player cameras are compatible with Godot's built-in Camera3D and SubViewport model, while the staged scope avoids implementing camera modes before they are needed. Four-view rendering performance still requires real Steam Deck measurement; see Issue #11.
+Rationale: predictable player placement and equal viewport heights make the layouts easy to understand and preserve consistent player visibility across supported landscape displays. Independent per-player cameras are compatible with Godot's built-in Camera3D and SubViewport model, while the staged scope avoids implementing camera modes before they are needed. Four-view rendering performance still requires real Steam Deck measurement; see [Issue #11](https://github.com/aatrostle/deck-game/issues/11).
 
 See [engine requirements — cameras and local multiplayer presentation](engine-requirements.md#cameras-and-local-multiplayer-presentation) and [Issue #8](https://github.com/aatrostle/deck-game/issues/8).
 

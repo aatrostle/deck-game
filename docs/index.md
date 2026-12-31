@@ -32,14 +32,14 @@ These documents are intentionally linked rather than copied into this map. Follo
 
 ## Work tracking
 
-GitHub Issues are the canonical tracker for discovery questions, design tasks, implementation work, bugs and research. Search existing issues before creating new ones. Issues hold actionable questions, discussion, dependencies and acceptance criteria; domain documents hold confirmed knowledge.
+GitHub Issues are the canonical tracker for discovery questions, design tasks, implementation work, bugs and research. Search existing issues before creating a new one. Issues hold actionable questions, discussion, dependencies and acceptance criteria; domain documents hold confirmed knowledge.
 
 - [Open issues](https://github.com/aatrostle/deck-game/issues)
 - [Open pull requests](https://github.com/aatrostle/deck-game/pulls)
 
 ## Session startup
 
-1. Read CLAUDE.md and AGENTS.md for workflow instructions.
+1. Read [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md) for workflow instructions.
 2. Read [status](status.md) and check the open issues and pull requests.
 3. Identify the next agreed issue or discovery question.
 4. Read the relevant domain document(s) and any linked decisions only.

@@ -23,7 +23,7 @@ Generate the runtime heightmap and import it into Terrain3D before opening the p
 sudo apt-get install build-essential scons
 bash tools/prepare_terrain3d.sh
 python -m pip install -r tools/island_terrain/requirements.txt
-python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 80 --vertical-range 16
+python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 79.6875 --width 256 --height 256 --vertical-range 16
 godot --headless --editor --import
 godot --headless --path . --script tools/import_terrain.gd
 godot --headless --editor --import
