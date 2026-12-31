@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: Terrain3D integration is in PR #17. CI has passed the first complete import, collision/player smoke test, platform exports, and Linux runtime launch. Follow-up work now hardens headless addon validation and provides a PR-specific Steam Deck artifact/update path. Actual Steam Deck validation is still required._
+_Status: PR #17's Terrain3D integration passed the owner's Steam Deck functional test. The current follow-up iteration adds a real texture asset, orbit/zoom camera controls, and a more varied deterministic island heightfield. Visual quality and controls still require a new Deck playtest._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -24,6 +24,16 @@ Terrain3D accepts R16/raw heightmaps. The import process must supply dimensions 
 
 The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. The first CI attempt reached the upstream importer successfully but failed because the destination directory did not exist; the script now creates it before saving and verifies the first region file. The corrected path still needs a passing CI rerun. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
 
+## Visual prototype iteration
+
+The first Deck build showed Terrain3D's gray/hatched placeholder material. The scene had explicitly enabled `show_checkered`, and Terrain3D 1.1.0 also uses its checker pattern when the texture list is empty. The scene now references a small project-owned grass texture asset through `Terrain3DAssets`; this keeps texturing within Terrain3D rather than introducing a parallel renderer. The texture is a lightweight SVG source asset. The headless smoke test checks that at least one Terrain3D texture asset is loaded.
+
+The generated heightfield now uses a winding ridgeline, branching spurs, several distinct summit profiles, rolling lowlands, and a shallow basin. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
+
+The orbit camera is centered on the player. Right stick controls orbit; L2/R2 control zoom. Left-stick movement and A-button jumping remain unchanged. Zoom and pitch are clamped to keep the camera in a useful inspection range.
+
+**Water is not currently present.** The generated heightmap encodes sea level as a reference for terrain height and preview coloring; it does not create a water surface. The main scene contains no ocean node or water scene. Terrain3D v1.1.0 includes an optional ocean mesh, but it has not yet been configured in this project. Water remains an explicit follow-up rather than an assumed feature.
+
 ## Steam Deck packaging and validation
 
 Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer. Upstream's Steam Deck guidance reports successful use but specifically recommends building from source; that guidance references an older Terrain3D/Godot combination. For the first target-device build, prefer a pinned v1.1.0 source build on Linux unless testing establishes that the release binary is suitable.
@@ -31,6 +41,16 @@ Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer
 The CI/export workflow downloads the pinned v1.1.0 release archive for its addon and non-Linux platform binaries, then builds Linux debug/release GDExtension libraries from the matching source tag. It also applies two narrowly scoped compatibility guards to the pinned upstream editor addon: a default display scale when headless editor settings are absent, and a safe export hash when no Terrain3D node is selected. CI must fail on any `SCRIPT ERROR` during editor import, terrain import, or exported Linux runtime launch. A successful export alone does not establish Steam Deck compatibility.
 
 The original demo scene is a fallback for project development, not a second terrain implementation.
+
+## Visual iteration validation
+
+- [x] Remove the explicitly enabled checkerboard debug display.
+- [x] Add a project-owned Terrain3D texture asset and assert it loads in the smoke test.
+- [x] Add right-stick orbit and L2/R2 zoom controls without changing player movement/jump mappings.
+- [x] Replace the single dominant summit with multiple peaks, branching ridges, rolling hills, and a basin in the deterministic generator.
+- [x] Confirm/document that no water surface is currently configured; Terrain3D's optional ocean mesh remains unconfigured.
+- [ ] CI passes for the updated import, texture loading, camera scene, deterministic generator, and platform exports.
+- [ ] Owner verifies the updated visuals and camera controls on Steam Deck.
 
 ## Prototype acceptance
 
