@@ -1,6 +1,6 @@
 # Terrain3D island prototype
 
-_Status: The owner tested the latest Steam Deck build and reports that the inner water surface now looks correct. The remaining visual defect is the outer terrain-textured surface visible beyond the water. Investigation indicates the ocean clipmap had fewer LOD rings than the terrain clipmap, allowing the outer terrain LOD to remain visible. PR #17 now matches the ocean LOD count to Terrain3D's default terrain count and adds a smoke-test guard. Camera movement/framing remains separate in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
+_Status: The owner reports that the water looks correct near the island, but the distant outer surface still appears terrain-textured and ends at a hard square boundary. Matching ocean and terrain LOD counts did not change the Deck result, so that explanation is not confirmed. The current diagnostic build disables the ocean clipmap while leaving terrain rendering unchanged. This isolates whether the square/terrain-textured surface belongs to the terrain clipmap or the ocean clipmap. Camera movement/framing remains separate in [Issue #18](https://github.com/aatrostle/deck-game/issues/18)._
 
 Related work: [Issue #14](https://github.com/aatrostle/deck-game/issues/14), [PR #17](https://github.com/aatrostle/deck-game/pull/17).
 
@@ -34,7 +34,7 @@ The orbit camera is centered on the player. Right stick controls orbit; L2/R2 co
 
 **Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean covers submerged terrain.
 
-The ocean and terrain clipmaps have independent LOD settings. The scene previously used six ocean LODs while Terrain3D's terrain clipmap defaults to seven. That allowed the terrain's outer, grass-textured LOD to extend beyond the ocean mesh and appear as a square/textured outer surface. The scene now sets `ocean_mesh_lods = 7`, matching the terrain clipmap's default coverage. The smoke test asserts that ocean LOD coverage is at least the terrain LOD count so the mismatch cannot silently return. This is a coverage fix; it does not change island dimensions or geometry.
+The ocean and terrain clipmaps have independent LOD settings and materials. Terrain3D v1.1.0 passes the configured ocean ShaderMaterial to a separate ocean mesher; its upstream documentation recommends the supplied `M_ocean.tres` as the baseline. The project's current resource uses the same pinned upstream ocean shader with calm-water parameter overrides. Matching the ocean LOD count to the terrain LOD count did not change the owner's reported visual defect, so LOD mismatch is not considered a confirmed cause. The current diagnostic scene temporarily sets `ocean_enabled = false` without changing terrain geometry or material. If the square, grass-textured surface remains, it is produced by the terrain clipmap; if it disappears, the ocean clipmap/material path is implicated. Restore ocean rendering after this one-build isolation check.
 
 The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
 
@@ -52,9 +52,9 @@ The original demo scene is a fallback for project development, not a second terr
 - [x] Replace the single dominant summit with multiple peaks, branching ridges, rolling hills, and a basin in the deterministic generator.
 - [x] Enable Terrain3D ocean clipmap, align it to generated sea level at world Y = 0, and keep surrounding terrain below sea level.
 - [x] Use Terrain3D's clipmap-compatible ocean shader for calm blue water and depth-based shoreline fading.
-- [x] Match ocean LOD coverage to terrain LOD coverage to prevent the outer grass-textured terrain ring from showing beyond the water.
+- [x] Add a diagnostic build with the ocean clipmap disabled to identify which clipmap produces the outer square surface.
 - [ ] CI passes for the updated ocean coverage assertion and platform exports.
-- [ ] Owner verifies the outer ocean surface and coastline on Steam Deck.
+- [ ] Owner reports whether the square/grass-textured surface remains with ocean disabled; restore ocean after diagnosis.
 - [ ] Camera framing and follow behavior are handled separately in [Issue #18](https://github.com/aatrostle/deck-game/issues/18).
 
 ## Prototype acceptance
