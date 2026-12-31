@@ -15,15 +15,15 @@ _Last updated: 2026-12-30_
 - Owner-confirmed Steam Deck baseline: the existing demo build launches, displays the demo scene, and at least one analog stick moves the player.
 - Deterministic island R16 heightmap generator, metadata, previews, tests, and Actions artifact workflow merged (PR #16).
 - Terrain3D v1.1.0-stable selected as the sole terrain system; decision recorded in docs/decisions.md.
+- Owner-tested on Steam Deck: Terrain3D island renders, player stands on terrain, analog movement works, and grounding remains stable while moving and jumping.
 
 ## In progress
 
-- Terrain3D island integration prototype (Issue #14, [PR #17](https://github.com/aatrostle/deck-game/pull/17)); replacing the temporary native mesh/collider implementation with Terrain3D.
+- Visual follow-up to the Terrain3D prototype in PR #17 (Issue #14): terrain texture readability, orbit camera, varied island composition, and water status.
 
 ## Not yet verified
 
 - Visual quality and camera controls after the latest PR #17 follow-up changes.
 - Updated CI import, texture loading, smoke tests, and platform exports.
 - Water/ocean presentation; no water surface is currently configured.
-- Four-player rendering performance on Steam Deck.
 - Four-player rendering performance on Steam Deck.
