@@ -81,10 +81,16 @@ jobs:
       - name: Import Terrain3D and generated data
         run: |
           set -euo pipefail
-          godot --headless --editor --import
+          godot --headless --editor --import 2>&1 | tee editor-import-initial.log
           timeout 180 godot --headless --path . --script tools/import_terrain.gd 2>&1 | tee terrain-import.log
           grep -q "TERRAIN3D_IMPORT_PASSED" terrain-import.log
-          godot --headless --editor --import
+          godot --headless --editor --import 2>&1 | tee editor-import-final.log
+          for log in editor-import-initial.log terrain-import.log editor-import-final.log; do
+            if grep -n "SCRIPT ERROR" "$log"; then
+              echo "Godot script errors found in $log" >&2
+              exit 1
+            fi
+          done
 
       - name: Run headless smoke test
         run: |
@@ -105,9 +111,22 @@ jobs:
           test -s build/windows/deck-game.exe
           test -s build/deck-game-macos.zip
           timeout 60 build/linux/deck-game.x86_64 --headless --quit-after 5 2>&1 | tee export-runtime.log
-          if grep -E "Failed to load GDExtension|Cannot open shared object|ERROR:.*(Terrain3D|GDExtension)" export-runtime.log; then exit 1; fi
+          if grep -nE "SCRIPT ERROR|Failed to load GDExtension|Cannot open shared object|ERROR:.*(Terrain3D|GDExtension)" export-runtime.log; then
+            echo "Exported Linux runtime reported a script or Terrain3D/GDExtension error." >&2
+            exit 1
+          fi
           (cd build/linux && zip -qr ../deck-game-linux.zip .)
           (cd build/windows && zip -qr ../deck-game-windows.zip .)
+          test -s build/deck-game-linux.zip
+          unzip -l build/deck-game-linux.zip
+
+      - name: Upload Linux build for Steam Deck testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: deck-game-linux-${{ github.run_number }}
+          path: build/deck-game-linux.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
