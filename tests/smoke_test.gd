@@ -34,6 +34,9 @@ func _run() -> void:
 	if (terrain.ocean_material as ShaderMaterial).shader == null:
 		_fail("Terrain3D ocean ShaderMaterial has no shader")
 		return
+	if terrain.ocean_mesh_lods < terrain.mesh_lods:
+		_fail("ocean clipmap LOD coverage must be at least as large as terrain clipmap coverage")
+		return
 	if terrain.data_directory != "res://assets/terrain/island/data":
 		_fail("Terrain3D data directory is not configured")
 		return
