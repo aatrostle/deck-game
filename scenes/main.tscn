@@ -15,6 +15,8 @@ show_checkered = true
 [node name="Terrain" type="Terrain3D" parent="."]
 vertex_spacing = 0.3125
 data_directory = "res://assets/terrain/island/data"
+clipmap_target = NodePath("../Player")
+collision_target = NodePath("../Player")
 material = SubResource("terrain_material")
 
 [node name="Player" type="CharacterBody3D" parent="."]
