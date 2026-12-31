@@ -1,8 +1,8 @@
 extends SceneTree
 
 # Loads the Terrain3D island scene and independently checks terrain data,
-# physics collision, and CharacterBody3D grounding before testing movement.
-# The original starter demo is also loaded to guard the fallback path.
+# generated physics collision, and CharacterBody3D grounding before testing
+# movement. The original starter demo is also loaded to guard the fallback.
 
 
 func _initialize() -> void:
@@ -22,21 +22,37 @@ func _run() -> void:
 		_fail("Terrain3D data directory is not configured")
 		return
 
-	# Explicitly request target recentering before the physics simulation.
+	# Fail immediately if scene startup did not bind the actual Node3D targets.
 	await process_frame
+	if terrain.get_collision_target() != player:
+		_fail("Terrain3D collision_target is not bound to Player")
+		return
+	if terrain.get_clipmap_target() != player:
+		_fail("Terrain3D clipmap_target is not bound to Player")
+		return
+
 	terrain.snap()
 	await _step(300)
 
+	var position := player.global_position
+	var has_region := terrain.data.has_regionp(position)
+	var surface_height := terrain.data.get_surface_height(position)
+	var ray_result: Dictionary = {}
+	if is_finite(surface_height):
+		var ray_origin := Vector3(position.x, surface_height + 5.0, position.z)
+		ray_result = terrain.get_raycast_result(ray_origin, Vector3(0.0, -64.0, 0.0))
+
+	if not has_region:
+		_fail("player is outside imported Terrain3D regions; " + _diagnostics(player, terrain, surface_height, ray_result))
+		return
+	if not is_finite(surface_height):
+		_fail("Terrain3D region exists but has no finite surface height; " + _diagnostics(player, terrain, surface_height, ray_result))
+		return
+	if ray_result.is_empty():
+		_fail("Terrain3D surface exists but generated physics collision is missing; " + _diagnostics(player, terrain, surface_height, ray_result))
+		return
 	if not player.is_on_floor():
-		var diagnostics := _collision_diagnostics(player, terrain)
-		if not terrain.data.has_regionp(player.global_position):
-			_fail("player is outside imported Terrain3D regions; " + diagnostics)
-		elif not is_finite(terrain.data.get_surface_height(player.global_position)):
-			_fail("Terrain3D region exists but has no finite surface height at player; " + diagnostics)
-		elif not diagnostics.contains("ray_hit=true"):
-			_fail("Terrain3D height data exists but physics raycast found no collision; " + diagnostics)
-		else:
-			_fail("physics raycast hits terrain but CharacterBody3D did not ground; " + diagnostics)
+		_fail("Terrain3D raycast hits but CharacterBody3D did not ground; " + _diagnostics(player, terrain, surface_height, ray_result))
 		return
 
 	var start_z := player.position.z
@@ -59,29 +75,17 @@ func _run() -> void:
 	quit(0)
 
 
-func _collision_diagnostics(player: CharacterBody3D, terrain: Terrain3D) -> String:
-	var position := player.global_position
-	var has_region := terrain.data.has_regionp(position)
-	var surface_height := terrain.data.get_surface_height(position)
-	var ray_hit := false
-	var ray_collider := "none"
-
-	if is_finite(surface_height):
-		var ray_origin := Vector3(position.x, maxf(position.y, surface_height) + 5.0, position.z)
-		var ray_result: Dictionary = terrain.get_raycast_result(ray_origin, Vector3(0.0, -64.0, 0.0))
-		ray_hit = not ray_result.is_empty()
-		if ray_hit:
-			ray_collider = str(ray_result.get("collider", "unknown"))
-
-	return "player_position=%s velocity=%s has_region=%s surface_height=%s collision_mode=%s collision_target_position=%s ray_hit=%s ray_collider=%s" % [
-		position,
+func _diagnostics(player: CharacterBody3D, terrain: Terrain3D, surface_height: float, ray_result: Dictionary) -> String:
+	return "player_position=%s velocity=%s surface_height=%s collision_mode=%s collision_target=%s collision_target_position=%s clipmap_target=%s ray_hit=%s ray_collider=%s" % [
+		player.global_position,
 		player.velocity,
-		has_region,
 		surface_height,
 		terrain.collision_mode,
+		terrain.get_collision_target(),
 		terrain.get_collision_target_position(),
-		ray_hit,
-		ray_collider,
+		terrain.get_clipmap_target(),
+		not ray_result.is_empty(),
+		str(ray_result.get("collider", "none")),
 	]
 
 
