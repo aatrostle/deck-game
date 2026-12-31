@@ -23,7 +23,7 @@ assets = ExtResource("5")
 ocean_enabled = true
 ocean_material = ExtResource("6_ocean")
 ocean_mesh_size = 32
-ocean_mesh_lods = 6
+ocean_mesh_lods = 7
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(40, 24, 40)
