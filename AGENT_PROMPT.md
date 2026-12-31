@@ -19,7 +19,7 @@ A prompt or URL does not itself grant repository permissions. The owner must con
 
 1. Read `CLAUDE.md` and `AGENTS.md` for the binding workflow and project conventions.
 2. Read `docs/index.md` and `docs/status.md`.
-3. Check the current open pull request(s), then the roadmap issue (#30) and the issues it lists for the task.
+3. Check the current open pull request(s) and the open GitHub issues relevant to the task.
 4. Follow the knowledge map only into the domain documents and decision records relevant to the task. Inspect source code/tests only when needed to establish implementation reality.
 5. Do not read every document or replay the project's history by default. Follow links across domains only when the task requires it.
 
@@ -30,7 +30,6 @@ A prompt or URL does not itself grant repository permissions. The owner must con
 - 3D local couch co-op for 1–4 players.
 - The owner primarily works from an iPad, does not hand-edit code, and playtests on a Steam Deck. Explain implications in practical terms and make the workflow easy to review remotely.
 - The repository is the durable knowledge store: domain docs record confirmed knowledge, `docs/decisions.md` records significant technical decisions and rationale, and GitHub Issues track actionable work, research, open questions, dependencies, and acceptance criteria.
-- Current priority: an end-to-end play test first, details later (roadmap #30).
 - Gameplay genre, individual challenge mechanics, and scoring rules may still be undecided. Do not invent them or expand scope without the owner's direction.
 
 Treat these as orientation only. Verify current requirements and project state in the repository; these notes do not override newer canonical documentation.
