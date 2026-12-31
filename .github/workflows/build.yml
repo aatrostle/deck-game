@@ -47,6 +47,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential scons
 
+      # Use a per-run cache key so each successful build can publish newly
+      # compiled objects; restore the most recent compatible cache first.
+      - name: Restore Terrain3D SCons compilation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/scons
+          key: scons-v1-${{ runner.os }}-ubuntu-22.04-gcc-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            scons-v1-${{ runner.os }}-ubuntu-22.04-gcc-
+
       - name: Provision pinned Terrain3D v1.1.0
         run: bash tools/prepare_terrain3d.sh
 
@@ -80,6 +90,14 @@ jobs:
           mkdir -p "$dest"
           unzip -q "$templates" -d tpl
           mv tpl/templates/* "$dest/"
+
+      # Imported assets are safe to reuse only for the same engine version and
+      # identical import inputs, including the provisioned Terrain3D addon.
+      - name: Restore Godot imported asset cache
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: godot-import-v1-${{ runner.os }}-4.8-${{ hashFiles('project.godot', '**/*.import', 'assets/**/*', 'addons/terrain_3d/**/*') }}
 
       - name: Import Terrain3D and generated data
         run: |
