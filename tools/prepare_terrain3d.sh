@@ -33,7 +33,7 @@ import sys
 slider = Path(sys.argv[1])
 text = slider.read_text()
 old = 'var ds: int = es.get_setting("interface/editor/display_scale")'
-new = 'var ds: int = int(es.get_setting("interface/editor/display_scale", 2))'
+new = 'var ds_value: Variant = es.get_setting("interface/editor/display_scale")\\n\\tvar ds: int = 2 if ds_value == null else int(ds_value)'
 if old not in text:
     raise SystemExit(f"Expected Terrain3D display-scale line not found in {slider}")
 slider.write_text(text.replace(old, new, 1))
