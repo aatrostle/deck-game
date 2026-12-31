@@ -17,8 +17,8 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -28,6 +28,9 @@ jobs:
           cache: pip
           cache-dependency-path: tools/island_terrain/requirements.txt
 
+      - name: Validate shell scripts
+        run: bash -n deck/update.sh tools/prepare_terrain3d.sh
+
       - name: Test deterministic island generator
         run: |
           python -m pip install -r tools/island_terrain/requirements.txt
@@ -36,11 +39,37 @@ jobs:
       - name: Generate island review files
         run: python tools/island_terrain/generate.py --output-dir build/island-terrain
 
+      - name: Generate Godot prototype heightfield
+        run: python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 79.6875 --width 256 --height 256 --vertical-range 16
+
+      - name: Install Terrain3D build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential scons
+
+      # Use a per-run cache key so each successful build can publish newly
+      # compiled objects; restore the most recent compatible cache first.
+      - name: Restore Terrain3D SCons compilation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/scons
+          key: scons-v1-${{ runner.os }}-ubuntu-22.04-gcc-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            scons-v1-${{ runner.os }}-ubuntu-22.04-gcc-
+
+      - name: Provision pinned Terrain3D v1.1.0
+        run: bash tools/prepare_terrain3d.sh
+
       - name: Upload island review artifact
         uses: actions/upload-artifact@v4
         with:
           name: island-heightmap-${{ github.run_number }}
-          path: build/island-terrain/
+          path: |
+            build/island-terrain/
+            assets/terrain/island/heightmap.r16
+            assets/terrain/island/metadata.json
+            assets/terrain/island/elevation.png
+            assets/terrain/island/island_preview.png
           if-no-files-found: error
           retention-days: 14
 
@@ -62,11 +91,32 @@ jobs:
           unzip -q "$templates" -d tpl
           mv tpl/templates/* "$dest/"
 
-      - name: Import and test
+      # Imported assets are safe to reuse only for the same engine version and
+      # identical import inputs, including the provisioned Terrain3D addon.
+      - name: Restore Godot imported asset cache
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: godot-import-v1-${{ runner.os }}-4.8-${{ hashFiles('project.godot', '**/*.import', 'assets/**/*', 'addons/terrain_3d/**/*') }}
+
+      - name: Import Terrain3D and generated data
         run: |
           set -euo pipefail
-          godot --headless --import
-          timeout 120 godot --headless --fixed-fps 60 --script tests/smoke_test.gd 2>&1 | tee test.log
+          godot --headless --editor --import 2>&1 | tee editor-import-initial.log
+          timeout 180 godot --headless --path . --script tools/import_terrain.gd 2>&1 | tee terrain-import.log
+          grep -q "TERRAIN3D_IMPORT_PASSED" terrain-import.log
+          godot --headless --editor --import 2>&1 | tee editor-import-final.log
+          for log in editor-import-initial.log terrain-import.log editor-import-final.log; do
+            if grep -n "SCRIPT ERROR" "$log"; then
+              echo "Godot script errors found in $log" >&2
+              exit 1
+            fi
+          done
+
+      - name: Run headless smoke test
+        run: |
+          set -euo pipefail
+          timeout 180 godot --headless --fixed-fps 60 --script tests/smoke_test.gd 2>&1 | tee test.log
           if grep -q "SCRIPT ERROR" test.log; then exit 1; fi
           grep -q "SMOKE TEST PASSED" test.log
 
@@ -81,8 +131,23 @@ jobs:
           test -s build/linux/deck-game.x86_64
           test -s build/windows/deck-game.exe
           test -s build/deck-game-macos.zip
+          timeout 60 build/linux/deck-game.x86_64 --headless --quit-after 5 2>&1 | tee export-runtime.log
+          if grep -nE "SCRIPT ERROR|Failed to load GDExtension|Cannot open shared object|ERROR:.*(Terrain3D|GDExtension)" export-runtime.log; then
+            echo "Exported Linux runtime reported a script or Terrain3D/GDExtension error." >&2
+            exit 1
+          fi
           (cd build/linux && zip -qr ../deck-game-linux.zip .)
           (cd build/windows && zip -qr ../deck-game-windows.zip .)
+          test -s build/deck-game-linux.zip
+          unzip -l build/deck-game-linux.zip
+
+      - name: Upload Linux build for Steam Deck testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: deck-game-linux-${{ github.run_number }}
+          path: build/deck-game-linux.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'

@@ -19,6 +19,7 @@ DEFAULT_HEIGHT = 257
 DEFAULT_WORLD_SIZE = 2048.0
 DEFAULT_VERTICAL_RANGE = 160.0
 DEFAULT_SEA_LEVEL = 0.20
+DEFAULT_OCEAN_FLOOR = 0.04
 
 
 def _clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -46,6 +47,8 @@ def generate_samples(
     if not 0.0 < sea_level < 1.0:
         raise ValueError("sea_level must be between 0 and 1")
 
+    ocean_floor = min(DEFAULT_OCEAN_FLOOR, sea_level * 0.5)
+
     rng = random.Random(seed)
     phases = [rng.uniform(-math.pi, math.pi) for _ in range(6)]
     samples: list[int] = []
@@ -61,22 +64,43 @@ def generate_samples(
             radius = math.sqrt(island_x * island_x + island_y * island_y)
             coast = _smoothstep((0.99 - radius) / 0.25)
 
+            # Broad, overlapping hills create varied lowlands instead of a flat shelf.
             rolling = (
-                0.50
-                + 0.19 * math.sin(5.2 * x + phases[0])
-                + 0.14 * math.cos(6.1 * y + phases[1])
-                + 0.10 * math.sin(8.0 * (x + y) + phases[2])
-                + 0.07 * math.cos(10.0 * (x - y) + phases[3])
+                0.48
+                + 0.17 * math.sin(4.4 * x + phases[0]) * math.cos(3.8 * y + phases[1])
+                + 0.12 * math.sin(8.1 * (x + y) + phases[2])
+                + 0.08 * math.cos(11.0 * (x - y) + phases[3])
+                + 0.05 * math.sin(15.0 * x + 2.0 * y + phases[4])
             )
             rolling = _clamp(rolling)
 
-            ridge = 0.72 * _gaussian(x, y, -0.18, 0.04, 0.20, 0.43)
-            ridge += 0.42 * _gaussian(x, y, 0.12, -0.20, 0.30, 0.17)
-            peak = 0.35 * _gaussian(x, y, -0.28, -0.02, 0.11, 0.14)
-            lake_basin = 0.22 * _gaussian(x, y, 0.38, 0.24, 0.13, 0.12)
+            # A winding backbone plus several offset spurs makes a broken,
+            # readable ridgeline rather than one isolated central mountain.
+            backbone_y = 0.10 * math.sin(3.4 * x + phases[4]) - 0.08
+            backbone = math.exp(-((y - backbone_y) / 0.105) ** 2)
+            backbone *= math.exp(-((x + 0.08) / 0.72) ** 4)
+            spur_a = math.exp(-((x - (0.08 + 0.10 * math.sin(4.0 * y))) / 0.085) ** 2)
+            spur_a *= math.exp(-((y + 0.05) / 0.52) ** 4)
+            spur_b = math.exp(-((y - (0.30 - 0.12 * x)) / 0.075) ** 2)
+            spur_b *= math.exp(-((x - 0.30) / 0.48) ** 4)
+            ridge = 0.30 * backbone + 0.17 * spur_a + 0.13 * spur_b
 
-            land_elevation = 0.035 + 0.19 * rolling + 0.43 * _clamp(ridge + peak) - lake_basin
-            normalized = sea_level + coast * land_elevation
+            # Multiple distinct summits with different footprints and heights.
+            peaks = (
+                0.34 * _gaussian(x, y, -0.34, -0.22, 0.13, 0.16)
+                + 0.28 * _gaussian(x, y, -0.02, 0.02, 0.12, 0.13)
+                + 0.24 * _gaussian(x, y, 0.30, -0.20, 0.14, 0.12)
+                + 0.20 * _gaussian(x, y, 0.34, 0.30, 0.12, 0.15)
+                + 0.17 * _gaussian(x, y, -0.43, 0.30, 0.12, 0.13)
+            )
+            valley = 0.10 * _gaussian(x, y, 0.10, 0.18, 0.20, 0.12)
+            lake_basin = 0.13 * _gaussian(x, y, 0.48, 0.02, 0.11, 0.10)
+
+            land_elevation = 0.025 + 0.16 * rolling + ridge + peaks - valley - lake_basin
+            # The terrain continues below sea level outside the island. This is
+            # important: a flat heightfield exactly at sea level would overlap
+            # the ocean mesh and could hide it or z-fight along the horizon.
+            normalized = ocean_floor + coast * (sea_level + land_elevation - ocean_floor)
             normalized = _clamp(normalized, 0.0, 0.98)
             samples.append(int(round(normalized * 65535.0)))
 
@@ -131,6 +155,7 @@ def generate(
     raw = struct.pack(f"<{len(samples)}H", *samples)
     (output_dir / "heightmap.r16").write_bytes(raw)
 
+    ocean_floor = min(DEFAULT_OCEAN_FLOOR, sea_level * 0.5)
     metadata: dict[str, Any] = {
         "schema_version": 1,
         "generator": "tools/island_terrain/generate.py",
@@ -140,6 +165,7 @@ def generate(
         "horizontal_world_size_m": {"x": world_size, "z": world_size},
         "vertical_range_m": vertical_range,
         "sea_level_normalized": sea_level,
+        "ocean_floor_normalized": ocean_floor,
         "height_decode": "world_y_m = (sample / 65535 - sea_level_normalized) * vertical_range_m",
         "sample_count": len(samples),
         "sample_min": min(samples),

@@ -1,0 +1,11 @@
+[gd_resource type="Terrain3DAssets" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/terrain/textures/grass.svg" id="1_grass"]
+
+[sub_resource type="Terrain3DTextureAsset" id="Grass"]
+name = "Island Grass"
+albedo_texture = ExtResource("1_grass")
+uv_scale = 0.04
+
+[resource]
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Grass")])

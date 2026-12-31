@@ -4,7 +4,7 @@ This is the entry point for project context. The repository is the source of tru
 
 ## Current phase
 
-Engine architecture discovery. Gameplay genre, core challenge loop, challenge mechanics and scoring rules are intentionally not being designed in this phase unless the owner explicitly changes scope.
+Engine architecture discovery and first terrain integration prototype. Gameplay genre, core challenge loop, challenge mechanics and scoring rules are intentionally not being designed in this phase unless the owner explicitly changes scope.
 
 See [status](status.md) for verified milestones and current validation gaps.
 
@@ -17,6 +17,7 @@ See [status](status.md) for verified milestones and current validation gaps.
 | Engine and platform | [engine-requirements.md](engine-requirements.md) | Godot, platforms, performance targets, rendering, cameras, input, world and weather |
 | Technical decisions | [decisions.md](decisions.md) | Significant choices and their rationale |
 | 3D asset pipeline | [asset-pipeline.md](asset-pipeline.md) | Agent-operated modeling, AI generation, formats, validation and storage |
+| Terrain prototype | [terrain-prototype.md](terrain-prototype.md) | Terrain3D integration, R16 import, packaging and Steam Deck validation |
 
 ## Active discovery and validation issues
 
@@ -25,6 +26,7 @@ See [status](status.md) for verified milestones and current validation gaps.
 - [#9 Island, challenge, and world-loading architecture](https://github.com/aatrostle/deck-game/issues/9)
 - [#10 Environment and per-challenge weather](https://github.com/aatrostle/deck-game/issues/10)
 - [#11 Four-player Steam Deck rendering benchmark](https://github.com/aatrostle/deck-game/issues/11)
+- [#14 Terrain3D integration and Steam Deck prototype](https://github.com/aatrostle/deck-game/issues/14)
 
 These documents are intentionally linked rather than copied into this map. Follow links from a domain document when a task crosses into another area. Split a domain into a more focused document when its size or independent change cadence makes that useful; avoid creating files just for the sake of granularity.
 
