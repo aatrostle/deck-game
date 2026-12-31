@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/build_label.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="3"]
 
-[sub_resource type="CapsuleShape3D" id="player_shape"]
+[sub_resource type="CapsuleShape3D" id="player_shape]
 
 [sub_resource type="CapsuleMesh" id="player_mesh"]
 
@@ -11,12 +12,11 @@
 show_checkered = true
 
 [node name="Main" type="Node3D"]
+script = ExtResource("3")
 
 [node name="Terrain" type="Terrain3D" parent="."]
 vertex_spacing = 0.3125
 data_directory = "res://assets/terrain/island/data"
-clipmap_target = NodePath("../Player")
-collision_target = NodePath("../Player")
 material = SubResource("terrain_material")
 
 [node name="Player" type="CharacterBody3D" parent="."]
