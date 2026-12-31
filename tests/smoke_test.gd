@@ -1,8 +1,8 @@
 extends SceneTree
 
 # Loads the Terrain3D island scene and independently checks terrain data,
-# generated physics collision, and CharacterBody3D grounding before testing
-# movement. The original starter demo is also loaded to guard the fallback.
+# generated physics collision, CharacterBody3D grounding, movement, and the
+# orbit camera setup. The original starter demo remains a guarded fallback.
 
 
 func _initialize() -> void:
@@ -14,15 +14,21 @@ func _run() -> void:
 	root.add_child(main)
 	var player: CharacterBody3D = main.get_node("Player")
 	var terrain := main.get_node("Terrain") as Terrain3D
+	var camera_rig := main.get_node_or_null("CameraRig") as Node3D
 
 	if terrain == null:
 		_fail("main scene does not contain a Terrain3D node")
+		return
+	if camera_rig == null or camera_rig.get_node_or_null("Camera") == null:
+		_fail("main scene does not contain the orbit camera")
+		return
+	if terrain.assets == null or terrain.assets.get_texture_count() < 1:
+		_fail("Terrain3D has no configured texture assets")
 		return
 	if terrain.data_directory != "res://assets/terrain/island/data":
 		_fail("Terrain3D data directory is not configured")
 		return
 
-	# Fail immediately if scene startup did not bind the actual Node3D targets.
 	await process_frame
 	if terrain.get_collision_target() != player:
 		_fail("Terrain3D collision_target is not bound to Player")
