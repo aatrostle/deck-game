@@ -47,8 +47,7 @@ def generate_samples(
     if not 0.0 < sea_level < 1.0:
         raise ValueError("sea_level must be between 0 and 1")
 
-    if DEFAULT_OCEAN_FLOOR >= sea_level:
-        raise ValueError("ocean floor must be below sea level")
+    ocean_floor = min(DEFAULT_OCEAN_FLOOR, sea_level * 0.5)
 
     rng = random.Random(seed)
     phases = [rng.uniform(-math.pi, math.pi) for _ in range(6)]
@@ -101,7 +100,7 @@ def generate_samples(
             # The terrain continues below sea level outside the island. This is
             # important: a flat heightfield exactly at sea level would overlap
             # the ocean mesh and could hide it or z-fight along the horizon.
-            normalized = DEFAULT_OCEAN_FLOOR + coast * (sea_level + land_elevation - DEFAULT_OCEAN_FLOOR)
+            normalized = ocean_floor + coast * (sea_level + land_elevation - ocean_floor)
             normalized = _clamp(normalized, 0.0, 0.98)
             samples.append(int(round(normalized * 65535.0)))
 
@@ -156,6 +155,7 @@ def generate(
     raw = struct.pack(f"<{len(samples)}H", *samples)
     (output_dir / "heightmap.r16").write_bytes(raw)
 
+    ocean_floor = min(DEFAULT_OCEAN_FLOOR, sea_level * 0.5)
     metadata: dict[str, Any] = {
         "schema_version": 1,
         "generator": "tools/island_terrain/generate.py",
@@ -165,7 +165,7 @@ def generate(
         "horizontal_world_size_m": {"x": world_size, "z": world_size},
         "vertical_range_m": vertical_range,
         "sea_level_normalized": sea_level,
-        "ocean_floor_normalized": DEFAULT_OCEAN_FLOOR,
+        "ocean_floor_normalized": ocean_floor,
         "height_decode": "world_y_m = (sample / 65535 - sea_level_normalized) * vertical_range_m",
         "sample_count": len(samples),
         "sample_min": min(samples),
