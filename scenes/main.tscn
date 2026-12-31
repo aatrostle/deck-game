@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/build_label.gd" id="2"]
@@ -11,6 +11,11 @@
 [sub_resource type="Terrain3DMaterial" id="terrain_material"]
 show_checkered = false
 
+[sub_resource type="StandardMaterial3D" id="ocean_material"]
+albedo_color = Color(0.025, 0.19, 0.29, 1)
+metallic = 0.08
+roughness = 0.22
+
 [node name="Main" type="Node3D"]
 script = ExtResource("3")
 
@@ -19,6 +24,10 @@ vertex_spacing = 0.3125
 data_directory = "res://assets/terrain/island/data"
 material = SubResource("terrain_material")
 assets = ExtResource("5")
+ocean_enabled = true
+ocean_material = SubResource("ocean_material")
+ocean_mesh_size = 32
+ocean_mesh_lods = 6
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(40, 24, 40)
