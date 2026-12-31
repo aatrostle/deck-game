@@ -22,8 +22,8 @@ _Last updated: 2026-12-30_
 
 ## Not yet verified
 
-- Terrain3D R16 import and generated data-directory workflow in this project.
-- Godot 4.8 parsing/import, Terrain3D smoke test, and Linux/Windows/macOS exports for the integration branch.
-- Terrain3D native library packaging and runtime loading in the exported Linux build.
-- Terrain rendering, collision, analog-stick movement, and performance on Steam Deck.
+- Visual quality and camera controls after the latest PR #17 follow-up changes.
+- Updated CI import, texture loading, smoke tests, and platform exports.
+- Water/ocean presentation; no water surface is currently configured.
+- Four-player rendering performance on Steam Deck.
 - Four-player rendering performance on Steam Deck.
