@@ -19,11 +19,12 @@ _Last updated: 2026-12-30_
 
 ## In progress
 
-- Visual follow-up to the Terrain3D prototype in PR #17 (Issue #14): terrain texture readability, orbit camera, varied island composition, and initial ocean mesh/material integration.
+- PR #17 (Issue #14): refine Terrain3D ocean rendering and shoreline after the owner reported incorrect water appearance in Steam Deck build 162. The implementation now uses Terrain3D's clipmap-compatible ocean shader with conservative calm-water settings.
+- Camera framing/follow improvements are tracked separately in Issue #18.
 
 ## Not yet verified
 
-- Visual quality and camera controls after the latest PR #17 follow-up changes.
-- Updated CI import, texture loading, smoke tests, and platform exports.
-- Ocean coverage, shoreline alignment, and water appearance in the updated Steam Deck build.
+- Water appearance and shoreline after the new shader change; owner re-test is pending.
+- Updated CI import, shader resource loading, smoke tests, and platform exports.
+- Camera framing/follow behavior tracked in Issue #18.
 - Four-player rendering performance on Steam Deck.
