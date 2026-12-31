@@ -37,7 +37,7 @@ The original starter demo remains available as res://scenes/demo.tscn.
 ## Steam Deck setup (once)
 
 1. Switch to Desktop Mode.
-2. On GitHub, create a fine-grained token limited to this repo with **Contents: Read-only** and **Actions: Read-only** (the updater uses Actions artifacts for PR testing).
+2. On GitHub, create a fine-grained token limited to this repo with **Contents: Read-only**, **Pull requests: Read-only**, and **Actions: Read-only** (the PR updater reads the PR head and downloads its Actions artifact).
 3. In Konsole, save it (paste when prompted, then press Enter):
 
        mkdir -p ~/.config/deck-game
