@@ -25,6 +25,12 @@ func _run() -> void:
 	if terrain.assets == null or terrain.assets.get_texture_count() < 1:
 		_fail("Terrain3D has no configured texture assets")
 		return
+	if not terrain.ocean_enabled or terrain.ocean_material == null:
+		_fail("Terrain3D ocean mesh or water material is not configured")
+		return
+	if not terrain.ocean_material is StandardMaterial3D:
+		_fail("Terrain3D ocean does not have the expected lightweight prototype material")
+		return
 	if terrain.data_directory != "res://assets/terrain/island/data":
 		_fail("Terrain3D data directory is not configured")
 		return
