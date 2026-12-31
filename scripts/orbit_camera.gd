@@ -34,7 +34,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var orbit := Input.get_vector(&"camera_left", &"camera_right", &"camera_up", &"camera_down")
 	yaw -= orbit.x * orbit_speed * delta
-	pitch = clampf(pitch + orbit.y * orbit_speed * delta, min_pitch, max_pitch)
+	pitch = clampf(pitch - orbit.y * orbit_speed * delta, min_pitch, max_pitch)
 
 	var zoom := Input.get_action_strength(&"camera_zoom_in") - Input.get_action_strength(&"camera_zoom_out")
 	distance = clampf(distance - zoom * zoom_speed * delta, min_distance, max_distance)
@@ -45,7 +45,7 @@ func _update_camera() -> void:
 	global_position = target.global_position
 	var horizontal := cos(pitch) * distance
 	camera.position = Vector3(sin(yaw) * horizontal, sin(pitch) * distance, cos(yaw) * horizontal)
-	camera.look_at(Vector3.ZERO)
+	camera.look_at(global_position)
 
 
 func _add_axis_action(action: StringName, axis: JoyAxis, value: float) -> void:
