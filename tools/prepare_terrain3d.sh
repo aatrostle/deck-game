@@ -23,6 +23,30 @@ mkdir -p "$ROOT/addons"
 rm -rf "$ROOT/addons/terrain_3d"
 cp -a "$ADDON_SOURCE" "$ROOT/addons/terrain_3d"
 
+# The pinned upstream editor addon assumes a GUI editor setting and an active
+# Terrain3D node during export. Headless CI has neither; guard those accesses
+# so importing/exporting an unselected terrain remains clean.
+python3 - "$ROOT/addons/terrain_3d/src/double_slider.gd" "$ROOT/addons/terrain_3d/src/export_plugin.gd" <<'PY'
+from pathlib import Path
+import sys
+
+slider = Path(sys.argv[1])
+text = slider.read_text()
+old = 'var ds: int = es.get_setting("interface/editor/display_scale")'
+new = 'var ds: int = int(es.get_setting("interface/editor/display_scale", 2))'
+if old not in text:
+    raise SystemExit(f"Expected Terrain3D display-scale line not found in {slider}")
+slider.write_text(text.replace(old, new, 1))
+
+export_plugin = Path(sys.argv[2])
+text = export_plugin.read_text()
+old = '_hash = plugin.terrain.get_version()'
+new = '_hash = plugin.terrain.get_version() if is_instance_valid(plugin) and is_instance_valid(plugin.terrain) else "Terrain3D"'
+if old not in text:
+    raise SystemExit(f"Expected Terrain3D export hash line not found in {export_plugin}")
+export_plugin.write_text(text.replace(old, new, 1))
+PY
+
 # Upstream recommends source builds for Steam Deck. Build both editor/debug
 # and release Linux x86_64 libraries from the exact same pinned tag.
 if [[ "${BUILD_LINUX_FROM_SOURCE:-1}" == "1" ]]; then
