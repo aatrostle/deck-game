@@ -30,13 +30,15 @@ The owner has named three intended experiences. Their exact semantics and UI are
 
 ### Party mode
 
-A new party-mode start generates a **procedural overworld map** for that playthrough. The map contains a sequence of randomly selected mini-games. Players compete in those games and accumulate points toward an overall winner.
+Party mode uses the **existing, persistent island/world** rather than generating a new overworld for every session. The world is authored and built as a larger environment containing a catalogue of mini-game locations (the owner gave roughly 100 locations as an example of the intended scale, not a fixed requirement).
 
-The overworld is intended to add dynamism and replayability between playthroughs; it is more than a static menu or a simple loading transition. The exact way players move through, navigate, or interact with the map is not yet specified. Do not assume a board-game movement system, branching paths, player-controlled route selection, or a particular map topology until the owner decides.
+Each new party-mode start procedurally generates a **route or path through that existing catalogue of challenge locations**. The selected route determines which mini-games are played and in what progression. Players travel through the island along the route, compete in the selected mini-games, and accumulate points toward an overall winner.
 
-This combines two useful reference ideas: the varied short-game tournament structure of Fuzion Frenzy and the board/overworld framing associated with party-game series such as Mario Party. The project is not committed to copying either game's board rules.
+The procedural element is the session-specific route and challenge selection, not the terrain or the underlying world. This should make playthroughs feel different while allowing the island and its challenge locations to be authored, tested, and improved independently.
 
-Still open: map topology and navigation, how the random game sequence is assembled, whether all players follow one shared route, how many mini-games are in a party, how the sequence ends, whether there are special finale rounds, and how points/ties are handled.
+The exact route topology and interaction are still open: for example, whether the route is linear or branching, whether players can choose between available next locations, and how travel between locations works. Do not assume board-game dice/turn movement or a newly generated terrain map. The intended starting point is the island already in the project.
+
+Still open: route topology and navigation, how the random route is assembled and constrained for variety, whether all players follow one shared route, how many mini-games are in a party, how the sequence ends, whether there are special finale rounds, and how points/ties are handled.
 
 ### Individual challenge mode
 
