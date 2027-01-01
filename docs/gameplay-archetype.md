@@ -2,7 +2,7 @@
 
 _Status: working synthesis from owner direction and reference research; not a final theme or complete rules specification._
 
-See [party-game reference research](research/party-game-reference-research.md) for historical sources and examples. See [gameplay architecture](gameplay-architecture.md) for proposed system boundaries.
+See [party-game reference research](research/party-game-reference-research.md) for historical sources and examples. See [gameplay architecture](gameplay-architecture.md) for proposed system boundaries. The first representative activity is the [jetpack ring course](challenges/jetpack-ring-course.md), defined through Issue #27.
 
 ## Core concept
 
@@ -56,6 +56,10 @@ Select one mini-game and play it directly without committing to a multi-game tou
 
 A casual lobby experience is also intended, building on the lobby flow already implemented. The exact distinction between this and individual challenge mode is not yet defined. It may mean an open-ended shared space between selected challenges, a relaxed free-play activity, or simply the existing low-pressure lobby/session flow. Do not assume or implement one interpretation until clarified.
 
+## First representative challenge: jetpack ring course
+
+The owner has selected the existing ring-course prototype as the first representative mini-game, redesigned as a simultaneous competitive jetpack race. Players use the existing jetpack flight, can boost at the cost of turning responsiveness, and can punch opponents to slow and displace them. Players must pass every ring in sequence and finish the course; crashes respawn at the most recently passed ring. Points come from successful punches and race/course performance. Ties are allowed. Lives and elimination remain undecided. The [challenge definition](challenges/jetpack-ring-course.md) records the confirmed rules and open tuning details.
+
 ## Mini-game design space
 
 Organize candidate activities by several independent dimensions:
@@ -104,7 +108,7 @@ See [challenge flow](challenge-flow.md) for the current implemented session flow
 - Whether the game supports AI opponents and how they fill empty player slots.
 - How challenge difficulty scales with player count or skill.
 - How eliminated players remain engaged.
-- The first production-quality mini-game and its exact rules.
+- How the first defined mini-game should be tuned and polished for production.
 - Long-term content quantity, unlocks, progression, and online play.
 
 Do not treat any of these as settled by the reference games.
