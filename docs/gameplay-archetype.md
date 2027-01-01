@@ -36,7 +36,9 @@ Each new party-mode start procedurally generates a **route or path through that 
 
 The procedural element is the session-specific route and challenge selection, not the terrain or the underlying world. This should make playthroughs feel different while allowing the island and its challenge locations to be authored, tested, and improved independently.
 
-The exact route topology and interaction are still open: for example, whether the route is linear or branching, whether players can choose between available next locations, and how travel between locations works. Do not assume board-game dice/turn movement or a newly generated terrain map. The intended starting point is the island already in the project.
+Travel between mini-games is primarily a **presentation transition**, not continuous open-world exploration. The owner's visual concept is that the island can rotate/reorient, player icons jog across the terrain along the generated route, and the camera then zooms into the next mini-game location. After a challenge, the presentation can pull back to the island and continue to the next stop.
+
+This means the island map communicates the route and gives the party session a sense of place, while players do not need to manually pilot characters across the island between every activity. The exact route topology (linear or branching), whether players choose between destinations, and the detailed transition choreography remain open. Do not assume board-game dice/turn movement or continuous free-roaming travel.
 
 Still open: route topology and navigation, how the random route is assembled and constrained for variety, whether all players follow one shared route, how many mini-games are in a party, how the sequence ends, whether there are special finale rounds, and how points/ties are handled.
 
