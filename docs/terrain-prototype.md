@@ -28,22 +28,32 @@ The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisi
 
 The first Deck build showed Terrain3D's gray/hatched placeholder material. The scene had explicitly enabled `show_checkered`, and Terrain3D 1.1.0 also uses its checker pattern when the texture list is empty. The scene now references a small project-owned grass texture asset through `Terrain3DAssets`; the headless smoke test checks that at least one Terrain3D texture asset is loaded.
 
-The generated heightfield uses a winding ridgeline, branching spurs, several distinct summit profiles, rolling lowlands, and a shallow basin. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
+The island layout is described below. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
 
 The single orbit camera of the prototype has been replaced by one follow camera per player; current controls are in the [README](../README.md#controls).
 
-**Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean covers submerged terrain.
+**Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues to 10 m below sea level outside the island, so the ocean covers submerged terrain.
 
 ### Keeping terrain out of the ocean
 
 Two terrain settings once put grass-textured ground at sea level, on top of the water:
 
-- The 257-sample heightmap was one sample wider than a 256 region, so the import made four regions, three of them almost entirely flat at 0 m. The runtime heightmap is now 256 x 256 over 79.6875 m (0.3125 m spacing), and the importer fails unless it produces one region.
+- A 257-sample heightmap was one sample wider than a 256 region, so the import made extra, almost entirely flat regions. The heightmap must be an exact number of regions wide, and the importer fails otherwise.
 - Terrain3D's default flat world background drew ground at 0 m beyond the regions. The terrain material now sets `world_background` to None.
 
-`shore_blend` is 1.0 so that water over the 2.56 m deep sea floor is opaque and the edge of the terrain stays hidden.
+`shore_blend` is 1.0 so that water over the 10 m deep sea floor is opaque and the edge of the terrain stays hidden.
 
 The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
+
+## Island layout (2026-12-31)
+
+About 1 km square: 1024 x 1024 samples at 1 m spacing over four 512 m regions, centred on the world origin so that later growth does not move anchors. Heights span 96 m. The owner wants room for at least 30 challenges, which may overlap and turn on and off.
+
+The generator builds a plain base and then separate features (hills, water, flat-topped rock, race walls), each with a limited reach, so editing one leaves other ground unchanged. It also writes `color.png`, imported as the Terrain3D colour map (seabed, sand, grass, rock, peak); the ground texture is neutral grey detail. Only the ring race area is designed in detail; other areas are rough shapes.
+
+The race route is written both in the generator (`ROUTE`) and in the race scene. Change them together.
+
+All collision is built at load, because players spread out and dynamic collision follows one point. Terrain detail also follows one point; whether distant players see a difference is not yet checked on hardware.
 
 ## Steam Deck packaging and validation
 
@@ -76,4 +86,4 @@ Do not claim terrain rendering, controller movement on the island, or Deck perfo
 
 ## Deferred
 
-Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, final island dimensions, region partitioning/streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
+Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, region streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.

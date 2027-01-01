@@ -47,3 +47,7 @@ Steam Deck is the primary runtime target. Upstream documents Linux and Vulkan as
 See [terrain prototype](terrain-prototype.md) and [Issue #14](https://github.com/aatrostle/deck-game/issues/14).
 
 
+
+## 2026-12-31: A 1 km island built from separate features
+
+The island is about 1 km square (1024 samples at 1 m, four 512 m regions) centred on the world origin, with all collision built at load and no streaming. Approved by the owner so that one island can hold at least 30 challenges. Centring lets the world grow without moving anchors. Headless tests on a cloud machine built full collision in under 1 s at 1 km and over 3 s at 2 km; Steam Deck cost is not yet measured. See [terrain prototype](terrain-prototype.md#island-layout-2026-12-31).

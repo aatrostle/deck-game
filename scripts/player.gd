@@ -13,9 +13,10 @@ const ACCELERATION := 18.0
 const HALF_HEIGHT := 1.0
 const LANDING_HEIGHT := 1.2
 const WATER_LEVEL := 0.0
-const CEILING := 40.0
-const AREA_MIN := -25.0
-const AREA_MAX := 105.0
+const CEILING := 80.0
+## A little beyond the edge of the terrain, in both x and z.
+const AREA_MIN := -560.0
+const AREA_MAX := 560.0
 const CRASH_PAUSE := 1.0
 
 var index := 0

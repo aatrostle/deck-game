@@ -40,7 +40,7 @@ jobs:
         run: python tools/island_terrain/generate.py --output-dir build/island-terrain
 
       - name: Generate Godot prototype heightfield
-        run: python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 79.6875 --width 256 --height 256 --vertical-range 16
+        run: python tools/island_terrain/generate.py --output-dir assets/terrain/island
 
       - name: Install Terrain3D build dependencies
         run: |
@@ -69,6 +69,7 @@ jobs:
             assets/terrain/island/heightmap.r16
             assets/terrain/island/metadata.json
             assets/terrain/island/elevation.png
+            assets/terrain/island/color.png
             assets/terrain/island/island_preview.png
           if-no-files-found: error
           retention-days: 14

@@ -28,7 +28,8 @@ Choices made while implementing, where the rules above leave room. They are not 
 - A dash hits the first rival it comes within 1.5 m of, once. Finished and just-crashed players cannot be hit.
 - Players with the same time and the same bash points share a place and its points.
 - A crash is touching the water. Hitting terrain is not a crash.
-- The course is the earlier eight-ring placeholder, at `Locations/RingCourse` on the island.
+- The course is one 15-ring lap of about 680 m at `Locations/RingCourse`, south-west on the island. Rock walls, the bay, a summit and a canyon make the player climb and dive; seven straight legs are blocked by terrain.
+- The time limit is 180 s, provisional and deliberately generous. A scripted pilot that never boosts and stops to climb took about 87 s; that is not a human time.
 
 ## Course, world scale, checkpoints, and crashes
 

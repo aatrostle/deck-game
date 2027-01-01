@@ -2,6 +2,8 @@ extends SceneTree
 
 const HEIGHTMAP_PATH := "res://assets/terrain/island/heightmap.r16"
 const METADATA_PATH := "res://assets/terrain/island/metadata.json"
+const COLOR_PATH := "res://assets/terrain/island/color.png"
+const REGION_SIZE := 512
 const IMPORTER_SCENE := "res://addons/terrain_3d/tools/importer.tscn"
 const DATA_DIRECTORY := "res://assets/terrain/island/data"
 
@@ -11,8 +13,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if not FileAccess.file_exists(HEIGHTMAP_PATH) or not FileAccess.file_exists(METADATA_PATH):
-		_fail("Generated R16 heightmap or metadata is missing.")
+	if not FileAccess.file_exists(HEIGHTMAP_PATH) or not FileAccess.file_exists(METADATA_PATH) \
+			or not FileAccess.file_exists(COLOR_PATH):
+		_fail("Generated heightmap, colour map or metadata is missing.")
 		return
 
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(METADATA_PATH))
@@ -52,27 +55,34 @@ func _run() -> void:
 	root.add_child(importer)
 	await process_frame
 
+	var origin: Dictionary = metadata.get("origin_m", {})
+	var spacing := horizontal_size / float(width - 1)
+	importer.set("region_size", REGION_SIZE)
+	# Given in vertices.
+	importer.set("import_position", Vector2i(
+		roundi(float(origin.get("x", 0.0)) / spacing), roundi(float(origin.get("z", 0.0)) / spacing)))
+	importer.set("color_file_name", ProjectSettings.globalize_path(COLOR_PATH))
 	importer.set("height_file_name", ProjectSettings.globalize_path(HEIGHTMAP_PATH))
 	importer.set("r16_size", Vector2i(width, height))
 	importer.set("r16_range", Vector2(0.0, 1.0))
 	importer.set("height_scale", vertical_range)
 	importer.set("height_offset", -sea_level * vertical_range)
-	importer.set("vertex_spacing", horizontal_size / float(width - 1))
+	importer.set("vertex_spacing", spacing)
 	importer.set("destination_directory", DATA_DIRECTORY)
 
 	importer.call("start_import")
 	importer.call("save_data")
 
-	var region_file := absolute_data_path.path_join("terrain3d_00_00.res")
-	if not FileAccess.file_exists(region_file):
-		_fail("Terrain3D importer did not save the expected region file.")
-		return
-
-	# A heightmap even one sample wider than a region spills into extra regions,
-	# which fill with flat land at sea level and show up as a square around the island.
+	# A heightmap even one sample too wide spills into extra regions, which fill
+	# with flat land at sea level and show up as a square around the island.
+	var expected := ceili(width / float(REGION_SIZE)) * ceili(height / float(REGION_SIZE))
 	var region_count: int = importer.data.get_region_locations().size()
-	if region_count != 1:
-		_fail("Expected exactly one terrain region, got %d. Check the heightmap size." % region_count)
+	var saved := 0
+	for file_name in DirAccess.get_files_at(DATA_DIRECTORY):
+		if file_name.begins_with("terrain3d") and file_name.ends_with(".res"):
+			saved += 1
+	if region_count != expected or saved != expected:
+		_fail("Expected %d terrain regions, got %d with %d saved." % [expected, region_count, saved])
 		return
 
 	print("TERRAIN3D_IMPORT_PASSED")

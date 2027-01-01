@@ -15,7 +15,8 @@ func _ready() -> void:
 	var environment := get_node_or_null("Environment") as WorldEnvironment
 	if environment != null:
 		_default_environment = environment.environment
-	# The island is small, so build all of its collision: players can be anywhere.
+	# Build all collision: players spread over the island, and dynamic collision
+	# follows only one point.
 	terrain.collision_mode = Terrain3DCollision.FULL_GAME
 	terrain.clipmap_target = focus
 	terrain.collision_target = focus

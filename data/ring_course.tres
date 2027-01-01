@@ -12,4 +12,4 @@ world_scene = ExtResource("2")
 runtime_scene = ExtResource("3")
 location_path = NodePath("Locations/RingCourse")
 ring_radius = 3.0
-time_limit = 120.0
+time_limit = 180.0

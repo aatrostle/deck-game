@@ -7,7 +7,10 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from generate import generate, generate_samples, validate_outputs  # noqa: E402
+from generate import (  # noqa: E402
+    GRASS, ORIGIN_M, ROCK, ROUTE, SAND, WALLS, generate, generate_samples,
+    ground_colors, height_field, validate_outputs,
+)
 
 
 class IslandGeneratorTests(unittest.TestCase):
@@ -28,33 +31,27 @@ class IslandGeneratorTests(unittest.TestCase):
     def test_different_seed_changes_heightfield(self):
         self.assertNotEqual(generate_samples(65, 65, 1), generate_samples(65, 65, 2))
 
-    def test_ocean_floor_is_below_sea_level_around_island(self):
+    def test_ocean_surrounds_the_island(self):
         width = height = 65
         samples = generate_samples(width, height, 20261230)
         sea_level = int(0.20 * 65535)
-        corner_samples = [samples[0], samples[width - 1], samples[-width], samples[-1]]
-        self.assertTrue(all(sample < sea_level for sample in corner_samples))
+        corners = [samples[0], samples[width - 1], samples[-width], samples[-1]]
+        self.assertTrue(all(sample < sea_level for sample in corners))
         self.assertGreater(samples[(height // 2) * width + width // 2], sea_level)
 
-    def test_island_has_multiple_distinct_summits(self):
-        width = height = 65
-        samples = generate_samples(width, height, 20261230)
-        threshold = int(0.42 * 65535)
-        summits = 0
-        for row in range(1, height - 1):
-            for column in range(1, width - 1):
-                value = samples[row * width + column]
-                if value < threshold:
-                    continue
-                neighbors = [
-                    samples[(row + dy) * width + column + dx]
-                    for dy in (-1, 0, 1)
-                    for dx in (-1, 0, 1)
-                    if dx != 0 or dy != 0
-                ]
-                if all(value > neighbor for neighbor in neighbors):
-                    summits += 1
-        self.assertGreaterEqual(summits, 3, "island should have several distinct local summits")
+    def test_walls_cross_the_race_legs(self):
+        width = height = 1024
+        field = height_field(width, height, 20261230, 1023.0)
+        for (ring, crest, _half) in WALLS:
+            x = (ROUTE[ring - 1][0] + ROUTE[ring][0]) / 2
+            z = (ROUTE[ring - 1][1] + ROUTE[ring][1]) / 2
+            top = field[round(z - ORIGIN_M) * width + round(x - ORIGIN_M)]
+            self.assertGreater(top, crest - 2.5, f"wall before ring {ring}")
+
+    def test_colour_map_has_sand_grass_and_rock(self):
+        samples = generate_samples(257, 257, 20261230)
+        colors = set(ground_colors(samples, 257, 257, 1023.0, 96.0, 0.20))
+        self.assertTrue({SAND, GRASS, ROCK} <= colors)
 
     def test_outputs_have_consistent_dimensions_and_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
