@@ -4,7 +4,7 @@ This is the entry point for project context. The repository is the source of tru
 
 ## Current phase
 
-Building toward the first end-to-end play test, tracked in [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). Challenge rules are still undecided until [#27](https://github.com/aatrostle/deck-game/issues/27) is settled with the owner.
+Building toward the first end-to-end play test, tracked in [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). The owner has now identified a broader party-game direction inspired by Fuzion Frenzy; define its play modes and architecture before treating the current ring course as the production challenge. See [party-game archetype discovery #36](https://github.com/aatrostle/deck-game/issues/36).
 
 See [status](status.md) for verified milestones and current validation gaps.
 
@@ -13,9 +13,12 @@ See [status](status.md) for verified milestones and current validation gaps.
 | Domain | Canonical document | Use when working on |
 |---|---|---|
 | Game direction | [design.md](design.md) | Overall concept, scope, art direction, game-level constraints |
+| Party-game archetype | [gameplay-archetype.md](gameplay-archetype.md) | Experience pillars, play modes, mini-game design space and open design questions |
+| Historical game research | [research/party-game-reference-research.md](research/party-game-reference-research.md) | Fuzion Frenzy, Mario Party, Crash Bash, WarioWare, LEGO Party and design takeaways |
+| Gameplay architecture | [gameplay-architecture.md](gameplay-architecture.md) | Proposed separation of session, mode orchestration, challenge definitions, runtime and results |
 | Lobby and session lifecycle | [challenge-flow.md](challenge-flow.md) | Lobby creation, joining, challenge selection, round transitions, scores, leaving |
 | Engine and platform | [engine-requirements.md](engine-requirements.md) | Godot, platforms, performance targets, rendering, cameras, input, world and weather |
-| Technical decisions | [decisions.md](decisions.md) | Significant choices and their rationale |
+| Technical decisions | [decisions.md](decisions.md) | Significant technical choices and their rationale |
 | 3D asset pipeline | [asset-pipeline.md](asset-pipeline.md) | Agent-operated modeling, AI generation, formats, validation and storage |
 | Terrain prototype | [terrain-prototype.md](terrain-prototype.md) | Terrain3D integration, R16 import, packaging and Steam Deck validation |
 
@@ -27,7 +30,7 @@ These documents are intentionally linked rather than copied into this map. Follo
 
 ## Work tracking
 
-GitHub Issues are the canonical tracker for discovery questions, design tasks, implementation work, bugs and research. Search existing issues before creating a new one. Issues hold actionable questions, discussion, dependencies and acceptance criteria; domain documents hold confirmed knowledge.
+GitHub Issues are the canonical tracker for discovery questions, design tasks, implementation work, bugs and research. Search existing issues before creating new ones. Issues hold actionable questions, discussion, dependencies and acceptance criteria; domain documents hold confirmed knowledge.
 
 - [Open issues](https://github.com/aatrostle/deck-game/issues)
 - [Open pull requests](https://github.com/aatrostle/deck-game/pulls)
