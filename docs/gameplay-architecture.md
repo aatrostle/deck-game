@@ -67,11 +67,12 @@ Do not bake one universal scoring formula into the challenge base. Different min
 ### 6. Presentation and transitions
 
 Use a consistent outer flow for:
-1. Activity introduction / instructions.
-2. Short ready/countdown phase.
-3. Active play.
-4. Results.
-5. Mode-specific next step (next party round, retry, or return to lobby).
+1. For party mode, present the island route and transition to the next challenge location (map reorientation, player-marker travel animation, camera zoom).
+2. Activity introduction / instructions.
+3. Short ready/countdown phase.
+4. Active play.
+5. Results.
+6. For party mode, pull back to the island presentation and transition to the next route location; otherwise retry or return to the lobby.
 
 This is a proposed player-experience pattern. Not every challenge needs a separate bespoke scene for every phase; shared presentation can reduce repeated work.
 
@@ -108,7 +109,11 @@ At each party-mode start, party setup procedurally generates a **session-specifi
 
 This establishes a responsibility above individual challenge runtimes: party setup/route generation must produce a valid route through the authored catalogue, subject to constraints such as variety, availability, and player-count compatibility once those rules are defined. The party coordinator advances the session along that route and aggregates challenge results. Keep route generation and travel/progression rules separate from the mechanics of any one mini-game.
 
-The route topology and player interaction remain unresolved: linear versus branching, whether players choose between next destinations, and how travel between locations works. The procedural system should select and connect existing locations; it should not be treated as a terrain generator.
+The owner has clarified that travel between mini-games is primarily a **presentation transition**, not continuous open-world traversal. The intended visual sequence is: show the island map, rotate/reorient it toward the next destination, animate player icons jogging across the terrain along the generated route, then zoom the camera into the next mini-game location. After the challenge and results, the presentation can pull back to the island and repeat for the next stop.
+
+Architecturally, this suggests keeping route data separate from a map-presentation/transition layer. The route generator decides which authored locations are visited and their order (or branching options); the presentation layer visualizes movement between them and transitions into the selected challenge. Player icons moving across the map need not be the actual player-controlled gameplay characters, and should not imply that continuous island navigation is required.
+
+The route topology (linear or branching), whether players choose destinations, and exact transition choreography remain open. The procedural system should select and connect existing locations; it should not be treated as a terrain generator.
 
 The island is therefore the shared world and authored content container. Some challenge locations may still hand off to compact purpose-built arenas or reusable arena templates if their mechanics require it, but those activities are selected as part of the route rather than requiring a newly generated overworld. Activities that do not need the 3D island remain possible, but should be justified by their design.
 
@@ -127,7 +132,7 @@ Do not force every activity into the island solely because it exists. Conversely
 ## Decisions still required
 
 - Confirm what the three play experiences mean to the owner, especially casual lobby versus individual challenge.
-- Define party-mode route topology, navigation/progression through the existing island, route generation constraints, tournament length, and scoring.
+- Define party-mode route topology, destination choice, route generation constraints, tournament length, and scoring. The current direction is map-based presentation transitions rather than continuous manual travel.
 - Agree what counts as a challenge and what result data every challenge must return.
 - Decide whether a challenge can involve teams, uneven teams, solo play, or CPU opponents.
 - Decide which activities live in the party overworld versus separate arenas, and how the overworld hands off to them.
