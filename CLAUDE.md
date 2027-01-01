@@ -41,11 +41,12 @@ Read this file and `AGENTS.md` for workflow rules. For a fresh agent session, us
 
 ## Pull request discipline
 
-- Keep exactly one open pull request at a time.
-- Before starting a new task or creating a branch, check for open pull requests.
-- If a PR is open, continue on its branch; do not create another branch or PR.
-- Keep the existing PR current, address review feedback, and verify CI.
-- Create a new branch/PR only after the previous PR is merged or closed.
+- Before starting work, check the open pull requests.
+- Open a separate PR only for independent work: it branches from `main` and does not rely on or edit the same code as another open PR. Keep at most three open.
+- Work that builds on an open PR goes on that PR's branch. Do not stack PRs: a Deck test of a PR includes only that branch.
+- Only one open PR at a time may edit `docs/status.md`.
+- Each PR says whether it needs a Deck test, and what to look for.
+- Keep open PRs current, address review feedback, and verify CI.
 - Never merge unless the owner explicitly asks. The owner controls merging.
 
 ## Dev loop

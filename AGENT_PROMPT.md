@@ -8,7 +8,7 @@ The agent may be running outside a local repository checkout. Do not assume the 
 
 Repository: `https://github.com/aatrostle/deck-game` (`aatrostle/deck-game`).
 
-1. Use the connected GitHub integration/MCP tools to read repository files, list branches, inspect issues and PRs, and make changes. Start by checking the current open PR and its head branch; its branch contains the latest proposed work and should be treated as the working context while that PR is open. Compare with the default branch when necessary.
+1. Use the connected GitHub integration/MCP tools to read repository files, list branches, inspect issues and PRs, and make changes. Start by checking the open PRs and their head branches; when the task builds on one, its branch is the working context. Compare with the default branch when necessary.
 2. Fetch `CLAUDE.md`, `AGENTS.md`, `docs/index.md`, and `docs/status.md` directly from GitHub using the repository file API. Then fetch only the linked files needed for the task. Do not rely on a local copy, cached conversation summary, or a stale branch when a newer PR branch exists.
 3. Use GitHub issue and pull-request APIs for tracking and review. Use the exact repository and branch/commit references returned by GitHub; verify writes succeeded before reporting them.
 4. If GitHub tools are unavailable or access is denied, stop before making project assumptions or proposing repository edits. Tell the owner that this session needs GitHub repository access enabled (or a repository checkout supplied). A public web/raw URL may be used as a read-only fallback only if it actually resolves; it does not grant write access. Never claim to have read or changed files you could not access.
@@ -19,7 +19,7 @@ A prompt or URL does not itself grant repository permissions. The owner must con
 
 1. Read `CLAUDE.md` and `AGENTS.md` for the binding workflow and project conventions.
 2. Read `docs/index.md` and `docs/status.md`.
-3. Check the current open pull request(s) and the open GitHub issues relevant to the task.
+3. Check the open pull request(s) and the open GitHub issues relevant to the task.
 4. Follow the knowledge map only into the domain documents and decision records relevant to the task. Inspect source code/tests only when needed to establish implementation reality.
 5. Do not read every document or replay the project's history by default. Follow links across domains only when the task requires it.
 
@@ -52,7 +52,7 @@ Treat these as orientation only. Verify current requirements and project state i
 
 ## GitHub and change discipline
 
-- Keep exactly one open PR at a time. If one exists, use its branch and continue that PR; do not create another branch or PR. If none exists, create a branch/PR only when there is a coherent change ready for review.
+- Follow the pull request rules in `CLAUDE.md`: parallel PRs only for independent work, at most three open, no stacking. Continue an existing PR when the work builds on it.
 - Search for an existing issue before creating one. Keep issue acceptance criteria actionable and verifiable.
 - Update canonical documentation when a decision or research result is established. Update the relevant issue with a concise outcome and next steps; close it only when its acceptance criteria are met or the owner explicitly defers it.
 - Keep `docs/index.md` as a navigation map and `docs/status.md` as a short verified snapshot, not duplicate task trackers.
