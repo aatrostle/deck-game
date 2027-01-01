@@ -10,7 +10,7 @@ _Status: confirmed flow, first placeholder version built. See [roadmap #30](http
 2. Create a local lobby with one to four players.
 3. Players join the lobby using their assigned input devices. Player assignment follows join order.
 4. Select a challenge from the lobby/main-menu flow.
-5. Load the main island world, enable and configure the selected challenge, and spawn the lobby's players at the challenge's configured starting locations.
+5. Start the selected play experience. For an individual challenge, load its selected world for that activity. For party mode, load the authored island once for the whole run, then attach each selected challenge runtime at its authored location. Spawn players at that runtime's configured per-player markers.
 6. Complete the challenge and show a score screen displaying each player's score for the completed round and their updated cumulative session total.
 7. Return to the same lobby with its participants and accumulated scores intact.
 8. Allow the lobby to select another challenge and repeat the process; scores continue accumulating across as many rounds as the group chooses.
@@ -28,10 +28,12 @@ Players do not need to explore the island to discover or activate challenges. Th
 - Cumulative session scores belong to the lobby/session layer, not to an individual challenge instance. A challenge reports its result to the session; the session retains and aggregates results across rounds.
 - Keep per-challenge results distinguishable from cumulative session totals. The score screen must show both the completed round's score and the updated cumulative total for each player.
 - Challenge selection should identify a challenge definition/configuration, not hardcode a particular scene transition into menu UI.
-- Starting a challenge loads the main island world, enables/configures the selected challenge, then spawns the lobby's players at the spawn locations configured for that challenge.
-- Challenge enablement/configuration should own or expose the information needed to activate its area, apply its environment/weather settings, and select player spawn locations. The exact data model and activation mechanism are implementation decisions.
-- The challenge runtime should be able to initialize and cleanly tear down without coupling its lifecycle to menu UI.
-- After the score screen, return to the persistent lobby/session state rather than rebuilding the lobby or resetting cumulative scores.
+- Starting an individual challenge loads its selected world for that activity. Starting party mode loads the authored island once for the full route; each route stop attaches a new challenge runtime and removes the previous one without unloading the island.
+- A challenge definition's location path resolves relative to the instantiated world root. Runtime geometry/checkpoints/spawn markers are local to that anchor; player spawn markers are converted to world transforms only after the runtime is attached. Each player gets an explicit configured start; do not use one shared hard-coded world spawn for all players.
+- Challenge completion updates round/party results and standings. Party transitions keep the world alive; returning to the lobby ends the party run and releases it. Session roster and cumulative lobby totals survive until lobby closure/disband.
+- Challenge configuration identifies its runtime scene, optional location anchor, optional Environment override/effect scenes, and challenge-specific spawn markers. The coordinator owns activation/teardown; the runtime owns temporary gameplay nodes. Environment overrides are applied to the world's existing `WorldEnvironment`, restored on challenge teardown, and never mutate shared Environment resources in place. Challenge effects are freed with the runtime.
+- The challenge runtime should initialize and cleanly tear down without coupling its lifecycle to menu UI or the lifetime of the party world. A stop teardown removes its runtime/effects but leaves the party world and Session intact.
+- After an individual challenge's score screen, return to the persistent lobby/session. In party mode, show the stop result and transition to the next route stop while retaining the same world; return to the lobby only after the route/final boss ends. Do not rebuild the lobby or reset cumulative scores.
 - Returning to the main menu is a lobby-closing action that requires explicit confirmation. Confirming closure ends the session and resets its scores; cancelling leaves the lobby/session intact.
 - Any player leaving disbands the entire lobby, ends the session, and resets its scores. The implementation does not support a reduced lobby continuing after one participant leaves.
 - Local players participate in the selected challenge as one lobby. There is no current requirement for players to enter separate challenges independently.
@@ -43,7 +45,7 @@ Players do not need to explore the island to discover or activate challenges. Th
 - `Session` persists the roster and cumulative totals outside each round. It has four slots, join-order assignment, reserved disconnected slots, and deterministic reclaim when identical controller identities are ambiguous.
 - `ChallengeDef` is already a Godot `Resource` in `data/`. It currently holds display metadata plus ring positions/radius/time limit; the challenge list is hard-coded in `game.gd`.
 - `game.gd` currently hard-codes `scenes/world.tscn`, instantiates `Player` nodes, and creates `Course` directly in code. The island world is loaded at challenge start and freed at round end. This is a working placeholder lifecycle, not yet the final configurable scene contract.
-- The current ring prototype has eight ordered rings and a 120-second limit; its score and crash behavior are prototype behavior, not the approved jetpack race rules. See [the jetpack challenge definition](challenges/jetpack-ring-course.md).
+- The current ring prototype has eight ordered rings and a 120-second limit; its score and crash behavior are prototype behavior, not the approved jetpack race rules. Existing ring positions are currently world-space values; #28 must migrate them to anchor-local coordinates before parenting the runtime beneath a translated/rotated location anchor. See [the jetpack challenge definition](challenges/jetpack-ring-course.md).
 - Free flight is represented by a definition with no rings and uses the same player/world setup without a `Course` runtime.
 
 ## Still undecided
@@ -58,4 +60,4 @@ Players do not need to explore the island to discover or activate challenges. Th
 - Whether a future authored island needs region streaming or chunk loading; do not add it without measured need.
 - Whether a later challenge proves the need for a richer shared result type or challenge-specific config Resource; keep the first implementation narrow.
 
-The scene/resource direction is the recommended resolution for Issue #9. Remaining open questions are deliberately deferred; implement the narrow first-challenge contract and revisit only when a real second challenge requires it.
+The scene/resource direction and the lifetime/coordinate/result contracts above are the recommended resolution for Issue #9. The first implementation targets the Terrain3D island only. A compact arena is not supported by scene selection alone: current world consumers assume Terrain3D, island bounds, water level, and island spawn behavior. Defer arena implementation until a real challenge needs it and define the smallest explicit world-root contract then. Keep the first result payload challenge-specific; map awarded points into the existing Session API rather than introducing a generic result framework.
