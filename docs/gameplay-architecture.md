@@ -1,10 +1,47 @@
 # Gameplay architecture
 
-_Status: conceptual proposal for owner review. This document does not select concrete Godot classes or override the unresolved work in Issues #9 and #27._
+_Status: architecture recommendation derived from the current Godot implementation and requirements. Issue #9 records the owner review and remaining implementation details._
 
 The game is moving toward a catalogue of competitive mini-games with multiple ways to access them. The architecture should make it possible to add a challenge without rewriting the lobby, party-mode flow, score screen, or other challenges.
 
-See [gameplay archetype](gameplay-archetype.md) and [party-game reference research](research/party-game-reference-research.md).
+See [gameplay archetype](gameplay-archetype.md), [party-game reference research](research/party-game-reference-research.md), [lobby and challenge flow](challenge-flow.md), and [Issue #9](https://github.com/aatrostle/deck-game/issues/9).
+
+## World and challenge architecture (Issue #9)
+
+### World scenes
+
+- Treat a world as an authored Godot `PackedScene`. The initial island is one continuous world scene containing its Terrain3D terrain, ocean, lighting, sky/environment, and authored challenge-location anchors. Reusable scenery can be composed into that scene in the editor; do not split the island into runtime-loaded regions yet.
+- Keep challenge locations as lightweight `Node3D` anchors in the world scene. A challenge definition identifies its anchor with a `NodePath`; the runtime scene is instanced beneath that anchor. The anchor is a placement/activation point, not a second world or a gameplay framework.
+- Load the selected world's scene once when a round starts and free it when the round ends. This deliberately favors simple lifecycle and predictable memory use over keeping the world resident between rounds. The *authored island* is shared content across rounds; it does not imply one continuously resident world instance.
+- Additional worlds are additional authored scenes. Do not introduce a world registry, region streaming, terrain chunk manager, or procedural terrain system until content scale or measured Steam Deck memory/performance demonstrates a need.
+
+### Challenge definitions and runtime scenes
+
+- Keep the existing `ChallengeDef extends Resource` as the catalogue/configuration object. Extend it only with fields needed to select the world scene, optional location `NodePath`, challenge runtime `PackedScene`, and optional challenge `Environment` / effect scene. Keep display metadata and first-challenge tuning data in the resource for now.
+- A challenge runtime is an ordinary authored scene with a script on its root. It owns that round's rules, timers, checkpoints, hazards, scoring and completion signal. It receives the instantiated world and current player instances through a small `setup(...)` call; it does not create or own the lobby/session.
+- Do not create an abstract `MiniGame` base class, plugin registry, generic component system, or universal result framework now. Preserve the existing `Course` logic as the first runtime while moving its construction behind a scene reference. Let a second or third real challenge demonstrate which runtime methods/result fields genuinely need to be shared.
+- For the jetpack ring race, `ring_course.tres` remains its `ChallengeDef`; its runtime scene owns ordered rings, per-player checkpoint progress, crash respawn selection, boost/bash behavior, and race completion. Proposed tuning values remain provisional. The definition points to the island world and a named course location; it does not claim the entire island as the course.
+
+### Region challenges and compact arenas
+
+- Island-region challenge: select the island as `world_scene`, set `location_path` to the authored course anchor, then instance the challenge runtime beneath it. Its spawn markers and course geometry are local to that anchor and can be authored as children of the runtime scene.
+- Compact arena challenge: select the arena scene as `world_scene` and leave `location_path` empty; instance the same kind of challenge runtime at the world root. This avoids a separate arena-loading framework while allowing challenges that should not occupy the island.
+- The challenge definition therefore chooses a world scene plus an optional placement anchor. It does not force every activity into the island or require a unique world scene for every island mini-game.
+
+### Environment and weather
+
+- A challenge selects one Godot `Environment` resource through its definition. On world setup, the world/session coordinator assigns it to the world's `WorldEnvironment`; if omitted, the world scene's default environment remains active.
+- Optional weather effects (rain/snow particles, wind-driven vegetation or similar) are represented by reusable effect scenes/resources referenced by the definition and instanced for the round. The round teardown removes those instances with the world.
+- One challenge-wide environment is active for all local players because their SubViewports share the same `World3D`. Do not attempt per-player weather or dynamic transitions. Prefer built-in Environment settings and small effect scenes over a weather manager.
+
+### Round ownership and cleanup
+
+- `Session` remains alive above rounds and owns the player roster, controller assignments, and cumulative totals.
+- A round owns the instantiated world, challenge runtime, player character instances, split-screen viewports/cameras, HUDs, and temporary presentation/effect nodes. Recreate and free these between rounds; player identity and cumulative totals remain in `Session`.
+- At completion, the challenge emits its per-player round result/points. The session records round scores, the result screen displays round and cumulative values, and the round nodes are freed before returning to the existing lobby.
+- Closing/disbanding the lobby resets `Session`; ending a round must not reset it.
+
+This is a deliberately small first implementation contract, not a commitment to world streaming or a generalized mini-game framework.
 
 ## Proposed responsibility boundaries
 
@@ -40,7 +77,7 @@ A challenge definition describes what can be selected and what the runtime needs
 - Scoring/result policy.
 - Optional environment/audio presentation configuration.
 
-This is a candidate data contract, not an approved schema. Godot Resources, scenes, or a combination remain open under [Issue #9](https://github.com/aatrostle/deck-game/issues/9).
+For the first implementation, use the existing `ChallengeDef` Resource for catalogue metadata/configuration and a `PackedScene` for the runtime. The concrete fields and world/location behavior are defined in the World and challenge architecture section above.
 
 ### 4. Challenge runtime
 
@@ -121,9 +158,7 @@ The route is generated once for the whole party at the start of the run. Players
 
 The party route culminates in a **world-specific final boss challenge**. Each world defines its own boss as a normal configured challenge, with its own scene, controls, rules/objectives, completion condition, and scoring. It uses the regular challenge lifecycle and result contract rather than requiring a separate boss gameplay framework. Its special role is that it is the final challenge in that world's party-mode run: the party must satisfy its completion condition to beat the world, and the points it awards contribute to the same cumulative standings as all other challenges. Boss-specific mechanics and scoring belong to that challenge's definition. The procedural system should select and connect existing locations; it should not be treated as a terrain generator.
 
-The island is therefore the shared world and authored content container. Some challenge locations may still hand off to compact purpose-built arenas or reusable arena templates if their mechanics require it, but those activities are selected as part of the route rather than requiring a newly generated overworld. Activities that do not need the 3D island remain possible, but should be justified by their design.
-
-Do not force every activity into the island solely because it exists. Conversely, do not introduce a separate scene/world for every challenge without evidence. Decide per challenge based on camera, player interaction, spatial footprint, asset reuse, and loading cost. This needs to be reconciled with Issue #9 before implementation.
+The island is therefore the shared authored world and content container. Some challenge definitions may instead select a compact arena scene as their world. See the concrete world/location contract above; this is a per-challenge scene choice, not a second orchestration system.
 
 ## Practical implementation direction (proposal)
 
@@ -131,7 +166,7 @@ Do not force every activity into the island solely because it exists. Conversely
 - Treat party mode and individual challenge as different orchestration paths over the same challenge catalogue and runtime contract.
 - Keep challenge-specific rules inside the challenge, not in menu/lobby scripts.
 - Define a small result contract that can represent different win conditions without imposing a single scoring system.
-- Prefer simple Godot-native Resources/scenes after inspecting the existing implementation; avoid a generic minigame framework until two or three real challenges demonstrate what must be shared.
+- Use the existing `ChallengeDef` Resource plus ordinary `PackedScene` world/runtime scenes; avoid a generic mini-game framework until two or three real challenges demonstrate what must be shared.
 - Keep challenge metadata and mechanics separate enough that party mode can choose a varied sequence without hardcoding challenge scene paths in UI.
 - Add headless tests for mode progression, result aggregation, cancellation/return paths, and challenge lifecycle once the rules are agreed.
 
@@ -142,7 +177,7 @@ Do not force every activity into the island solely because it exists. Conversely
 - Agree what counts as a challenge and what result data every challenge must return.
 - Decide whether a challenge can involve teams, uneven teams, solo play, or CPU opponents.
 - Decide which activities live in the party overworld versus separate arenas, and how the overworld hands off to them.
-- Resolve challenge definition/runtime/world ownership in Issue #9.
+- Confirm the recommended scene/resource contract and any owner-specific exception in [Issue #9](https://github.com/aatrostle/deck-game/issues/9).
 - Define the remaining numerical scoring and tuning details for the first challenge in [Issue #27](https://github.com/aatrostle/deck-game/issues/27).
 - Decide how failure, elimination, disconnect, tie, and player drop-out work per mode.
 

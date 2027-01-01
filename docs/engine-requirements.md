@@ -119,7 +119,11 @@ Research references:
 - The architecture should allow additional distinct worlds later.
 - The island contains multiple geographical areas and challenge locations/configurations.
 - The intended session flow is lobby creation from the main menu, challenge selection, then loading/starting that challenge and spawning the lobby's players there. Players are not currently expected to explore the island to discover challenges.
-- The architecture should not assume every challenge requires loading a separate copy of the whole island. The runtime representation of the island and challenge areas remains an implementation decision.
+- Recommended architecture (Issue #9): represent each authored world as a Godot `PackedScene`. The initial island is one scene containing Terrain3D, ocean, lighting, sky/environment, and authored challenge-location anchors. Compose reusable scenery in the editor; do not split the island into runtime-loaded regions yet.
+- Challenge definitions use the existing `ChallengeDef` Resource and reference a world scene, an optional location `NodePath`, a challenge runtime `PackedScene`, and optional environment/effect resources. Keep first-challenge tuning fields in the existing Resource; introduce challenge-specific config Resources only when multiple real challenges demonstrate the need.
+- For an island-region challenge, instance its runtime scene beneath the configured location anchor. For a compact arena, use the arena scene as the selected world and omit the location path. Do not build a separate arena framework.
+- Load the selected world once per round and free it at round teardown. `Session` and its player roster/cumulative scores persist; player instances, challenge runtime, viewports/cameras, HUDs, and round effects are recreated per round.
+- Do not introduce world streaming, chunk management, or procedural terrain generation as part of challenge architecture. Revisit only after content scale or Steam Deck profiling demonstrates a need.
 - Initial environment types: mountains, hills, beaches, coastlines, forests, lakes, rivers, oceans, buildings, roads and paths.
 - No caves or underground areas are required.
 - Initial environmental presentation is exposed daytime. Nighttime is not currently required.
@@ -145,8 +149,8 @@ Research references:
 
 - Support clear/sunny conditions, cloud cover, fog/atmospheric haze, rain, wind (including vegetation movement), and snow.
 - Weather is selected/configured when a challenge loads. Weather does not transition dynamically during gameplay.
-- One weather configuration is selected per challenge. How this is applied to a shared island/world scene is an implementation question; do not assume simultaneous per-player weather.
-- Prefer reusable Godot Environment resources and reusable effect scenes/resources over a bespoke weather framework where built-in features suffice.
+- One challenge-wide Godot `Environment` resource is applied to the active world's `WorldEnvironment`; if no override is supplied, the world's authored default remains active. All local players see the same environment because their SubViewports share the world.
+- Optional weather effects (rain/snow particles, wind-driven vegetation, etc.) are reusable scenes/resources instanced for that round and freed with it. Do not build a bespoke weather framework or per-player weather.
 
 ## Architecture principles for implementing agents
 
@@ -161,9 +165,7 @@ Research references:
 ## Open questions (not implementation blockers for the initial documentation)
 
 - Whether fixed cameras are authored as world/area camera points, challenge-owned cameras, or both.
-- Whether the island is loaded as one world scene, assembled from reusable regions, or represented with challenge-specific scenes sharing assets.
-- Challenge definition format and exact load/unload lifecycle.
-- How challenge weather is applied if challenge scenes share a persistent world scene.
+- Whether future island scale or performance will justify runtime region streaming; this is deferred until measured need.
 - Which controller types and Steam Input behaviors require explicit testing.
 - Initial world scale, terrain authoring approach, and whether/when chunk streaming is needed.
 - Exact graphics settings and renderer choice after Steam Deck profiling.

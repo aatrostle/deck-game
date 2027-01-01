@@ -45,3 +45,15 @@ The generator's unsigned 16-bit little-endian R16 output remains the authoritati
 Steam Deck is the primary runtime target. Upstream documents Linux and Vulkan as supported and reports Steam Deck operation, but its Steam Deck note is based on an older version and recommends building from source. Therefore use a Linux source build for the first Deck-targeted validation unless direct testing proves the release binary works. This is a validation gate, not an assumption of Deck compatibility. Do not add a second terrain implementation as a fallback; if Terrain3D cannot meet the target, revisit the architecture explicitly.
 
 See [terrain prototype](terrain-prototype.md) and [Issue #14](https://github.com/aatrostle/deck-game/issues/14).
+
+## 2026-12-31: Authored world scenes and Resource-backed challenge definitions (recommended in Issue #9)
+
+Use one authored Godot `PackedScene` per world. The initial island is one continuous scene with Terrain3D, water, lighting/environment, and lightweight authored challenge-location anchors. Do not introduce runtime region streaming or procedural terrain generation as part of the challenge lifecycle.
+
+Keep `ChallengeDef` as the existing Godot `Resource` catalogue entry. It should reference the selected world scene, an optional location `NodePath`, a challenge runtime `PackedScene`, and optional `Environment` / effect-scene overrides. A world-region challenge instances its runtime beneath the location anchor; a compact-arena challenge selects its arena scene as the world and omits the anchor. The runtime scene owns round mechanics and emits per-player results; it does not own the lobby/session.
+
+Load the world and challenge runtime for each round and free them at teardown. Keep the `Session` roster and cumulative scores alive between rounds; recreate player instances, viewports/cameras, HUDs, and round effects. Apply one challenge-wide `Environment` to the active world's `WorldEnvironment`; all local players share it. Use the world's authored default when no override is supplied.
+
+Rationale: the project already has a `ChallengeDef` Resource, a world scene, and a working load/free round lifecycle. Extending these Godot-native pieces is smaller and easier to author than introducing a registry, base-class framework, world manager, or streaming system. The optional location anchor and world-scene reference cover both island-region and compact-arena challenges without multiplying abstractions. This is the recommended implementation contract for owner review in [Issue #9](https://github.com/aatrostle/deck-game/issues/9); it does not pre-approve large terrain or art-production work.
+
+See [gameplay architecture](gameplay-architecture.md#world-and-challenge-architecture-issue-9), [engine requirements](engine-requirements.md#world-and-environment), and [Issue #28](https://github.com/aatrostle/deck-game/issues/28).
