@@ -1,29 +1,27 @@
 # Game design
 
-This document captures high-level game direction. Engine and platform requirements are maintained separately in [engine-requirements.md](engine-requirements.md). The initial lobby-to-challenge session flow is in [challenge-flow.md](challenge-flow.md).
+This document captures high-level game direction. The emerging party-game concept is documented in [gameplay-archetype.md](gameplay-archetype.md), historical references in [party-game research](research/party-game-reference-research.md), and proposed system boundaries in [gameplay-architecture.md](gameplay-architecture.md). Engine and platform requirements are maintained separately in [engine-requirements.md](engine-requirements.md). The current lobby/session flow is in [challenge-flow.md](challenge-flow.md).
 
 ## Current priority
 
 Get a first end-to-end play test working (menu, lobby, free flight for testing, one challenge, scores, back to lobby), then refine individual details. Owner direction, 2026-12-31. Order and progress: [roadmap (#30)](https://github.com/aatrostle/deck-game/issues/30).
 
+The owner has since identified a broader party-game direction inspired especially by Fuzion Frenzy. Research and mode definition should inform the next production challenge rather than assuming the current ring course defines the game's genre. See [party-game archetype discovery (#36)](https://github.com/aatrostle/deck-game/issues/36).
+
 ## Current direction
 
 - 3D game targeting Steam Deck first, Windows PC second; macOS is a low-priority future target.
 - Local couch co-op for 1–4 players.
-- Players form a lobby from the main menu, choose a challenge, and are spawned into it.
-- Starting a challenge loads the main island world, enables/configures that challenge, and spawns players at its configured starting locations.
-- Completing a challenge shows a score screen, then returns the group to the persistent lobby.
-- The score screen shows both each player's round score and cumulative session total; totals accumulate across challenges.
-- Returning to the main menu prompts for confirmation to close the lobby; confirming closes it and resets session scores.
-- If any player leaves, the entire lobby is disbanded and session scores are reset; remaining players do not continue alone.
-- Large island world containing multiple challenge locations/configurations; players are not currently expected to explore the island to discover challenges.
-- Stylized, low-poly visual direction inspired by Pilotwings 64, modestly modernized.
+- **Emerging genre direction (owner, 2026-12-31):** a multiplayer party game built around a varied collection of short competitive mini-games, inspired by Fuzion Frenzy and similar games. The game should support party mode, individual challenge mode, and a casual lobby experience. The exact rules and distinction between these modes are not yet defined.
+- Players form a lobby from the main menu and can choose an activity/experience.
+- The lobby/player-session flow and current prototype are described in [challenge-flow.md](challenge-flow.md); the three new play experiences need to be reconciled with that flow.
+- The current main island world and stylized, low-poly visual direction inspired by Pilotwings 64 remain part of the project, but their role across a broader mini-game catalogue is open.
+- The owner wants the eventual theme to inform and reinforce the mechanics. Final theme, setting, characters, and tone are not yet supplied.
 - Initial island environments include exposed daytime terrain, water, vegetation, buildings, roads and paths; no caves or underground areas.
 - A player who hits the water crashes. For now they respawn at the starting spot ([#20](https://github.com/aatrostle/deck-game/issues/20)).
 - Tentative, not final: in multiplayer a crashed player may be out for the rest of the round; playing solo, a crash may restart the round.
-- A free flight mode will be used for testing before challenges exist.
-- Players fly with a jetpack that can hover. Pushing the left stick forward leans and moves them forward (owner, 2026-12-31).
-- The first placeholder challenge is a timed ring course: rings in order, a faster finish scores more (owner, 2026-12-31).
-- Gameplay genre, further challenges and final scoring rules remain open.
+- A free flight mode currently exists as a testing activity.
+- The current first placeholder challenge is a timed ring course: rings in order, a faster finish scores more (owner, 2026-12-31). It is a prototype, not a confirmed definition of the game's core content.
+- Exact mini-game rules, party scoring, elimination, and session progression remain open.
 
 See [engine-requirements.md](engine-requirements.md) for confirmed engine capabilities, platform targets, rendering constraints, input, split-screen, world and weather requirements.
