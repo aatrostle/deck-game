@@ -143,7 +143,7 @@ Do not force every activity into the island solely because it exists. Conversely
 - Decide whether a challenge can involve teams, uneven teams, solo play, or CPU opponents.
 - Decide which activities live in the party overworld versus separate arenas, and how the overworld hands off to them.
 - Resolve challenge definition/runtime/world ownership in Issue #9.
-- Update the existing ring-course placeholder: retain it as a first challenge, redesign it, or replace it.
+- Define the remaining numerical scoring and tuning details for the first challenge in [Issue #27](https://github.com/aatrostle/deck-game/issues/27).
 - Decide how failure, elimination, disconnect, tie, and player drop-out work per mode.
 
 No architecture decision is final until these questions are reviewed with the owner and the relevant issues are resolved.
