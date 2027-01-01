@@ -17,6 +17,8 @@ class Slot:
 
 
 var slots: Array[Slot] = []
+## Returned controllers that match more than one empty slot: device -> identity.
+var waiting := {}
 
 
 func slot_for_device(device: int) -> int:
@@ -38,6 +40,7 @@ func join(device: int, identity: String) -> int:
 
 
 func disconnect_device(device: int) -> int:
+	waiting.erase(device)
 	var index := slot_for_device(device)
 	if index != -1:
 		slots[index].connected = false
@@ -45,18 +48,53 @@ func disconnect_device(device: int) -> int:
 	return index
 
 
-## Gives a returning controller its old slot. Does nothing when more than one
-## empty slot matches, rather than guessing which player it is.
+## Gives a returning controller its old slot. When more than one empty slot
+## matches, it waits for a button press instead of guessing; see reclaim().
 func reconnect(device: int, identity: String) -> int:
+	if slot_for_device(device) != -1:
+		return -1
+	var matches := _empty_slots(identity)
+	if matches.size() > 1:
+		waiting[device] = identity
+	if matches.size() != 1:
+		return -1
+	return _restore(matches[0], device)
+
+
+## A button press on a waiting controller takes the lowest-numbered matching
+## slot, so players with identical controllers press in player order.
+func reclaim(device: int) -> int:
+	if not waiting.has(device):
+		return -1
+	var matches := _empty_slots(waiting[device])
+	if matches.is_empty():
+		return -1
+	return _restore(matches[0], device)
+
+
+## The slot the next press from a waiting controller would take, or -1.
+func next_reclaim() -> int:
+	var lowest := -1
+	for identity: String in waiting.values():
+		var matches := _empty_slots(identity)
+		if not matches.is_empty() and (lowest == -1 or matches[0] < lowest):
+			lowest = matches[0]
+	return lowest
+
+
+func _empty_slots(identity: String) -> Array[int]:
 	var matches: Array[int] = []
 	for i in slots.size():
 		if not slots[i].connected and slots[i].identity == identity:
 			matches.append(i)
-	if matches.size() != 1 or slot_for_device(device) != -1:
-		return -1
-	slots[matches[0]].device = device
-	slots[matches[0]].connected = true
-	return matches[0]
+	return matches
+
+
+func _restore(index: int, device: int) -> int:
+	waiting.erase(device)
+	slots[index].device = device
+	slots[index].connected = true
+	return index
 
 
 func has_connected_player() -> bool:
@@ -74,3 +112,4 @@ func record_round(scores: Array[int]) -> void:
 
 func reset() -> void:
 	slots.clear()
+	waiting.clear()

@@ -40,6 +40,20 @@ func _run() -> void:
 	await _press(1, JOY_BUTTON_A)
 	_expect(game.state == game.State.LOBBY and game.session.slots.size() == 4, "cancel must keep the lobby")
 
+	# Two identical controllers drop; one returns and presses a button.
+	game._on_joy_connection_changed(2, false)
+	game._on_joy_connection_changed(3, false)
+	game.session.slots[2].identity = "device-2"
+	game.session.slots[3].identity = "device-2"
+	game._on_joy_connection_changed(2, true)
+	_expect(not game.session.slots[2].connected, "an ambiguous return must wait for a press")
+	await _press(2, JOY_BUTTON_A)
+	_expect(game.session.slots[2].connected and InputMap.has_action(&"p3_rise"), "the press must restore player 3")
+	# The other one is now the only match, so it returns by itself.
+	game.session.slots[3].identity = "device-3"
+	game._on_joy_connection_changed(3, true)
+	_expect(game.session.slots[3].connected, "a single match must reconnect")
+
 	await _press(0, JOY_BUTTON_START)
 	_expect(game.state == game.State.SELECT, "Start must open challenge select")
 	await _press(0, JOY_BUTTON_DPAD_DOWN)
@@ -85,6 +99,11 @@ func _check_session_rules() -> void:
 	session.disconnect_device(1)
 	session.slots[1].identity = "pad-a"
 	_expect(session.reconnect(8, "pad-a") == -1, "identical controllers must not be guessed")
+	_expect(session.reconnect(9, "pad-a") == -1, "the second identical controller waits too")
+	_expect(session.reclaim(5) == -1, "only a returned controller can reclaim")
+	_expect(session.next_reclaim() == 0, "the lowest slot is asked for first")
+	_expect(session.reclaim(9) == 0 and session.reclaim(8) == 1, "presses restore slots in player order")
+	_expect(session.next_reclaim() == -1 and session.waiting.is_empty(), "nobody is left waiting")
 
 
 func _check_layouts() -> void:

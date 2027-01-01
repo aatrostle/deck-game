@@ -70,6 +70,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_button(device: int, button: JoyButton) -> void:
+	# A returned controller takes its place back; that press does nothing else.
+	var reclaimed := session.reclaim(device)
+	if reclaimed != -1:
+		PlayerInput.bind(reclaimed, device)
+		_render()
+		return
 	# A new controller's first button joins. B in an empty lobby still goes back.
 	var leaving := button == JOY_BUTTON_B and session.slots.is_empty()
 	if state == State.LOBBY and not leaving and session.slot_for_device(device) == -1 and _join(device):
@@ -291,12 +297,18 @@ func _render() -> void:
 			title = "Close the lobby?"
 		State.PAUSED:
 			title = "Paused"
+			for i in session.slots.size():
+				if not session.slots[i].connected:
+					lines.append("Player %d: controller disconnected" % (i + 1))
 		State.RESULTS:
 			title = "Scores"
 			for i in session.slots.size():
 				var slot := session.slots[i]
 				lines.append("Player %d: round %d, total %d" % [i + 1, slot.round_score, slot.total])
 			hint = "A: back to the lobby"
+	var next := session.next_reclaim()
+	if next != -1 and state != State.PLAYING:
+		lines.append("Player %d: press a button on your controller" % (next + 1))
 	var choices := options()
 	if not choices.is_empty():
 		lines.append("")

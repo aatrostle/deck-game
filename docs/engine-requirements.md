@@ -104,7 +104,7 @@ Research references:
 
 **Owner-approved support boundary:** Steam-launched builds use Steam Input/Gamepad Emulation and the associated Steam controller handle as the supported identity path for automatic same-controller reconnect. For non-Steam launches, restoration is best-effort when a unique serial is available; universal physical-controller identity is not guaranteed. See [the recorded decision](decisions.md#2026-12-29-steam-first-controller-identity-and-reconnect).
 
-**Implemented so far:** per-player actions bound to each controller, join order, reserved slots and reconnect by serial number or model id (never guessed when two match). The Steam controller handle (GodotSteam) is not implemented yet.
+**Implemented so far:** per-player actions bound to each controller, join order, reserved slots and reconnect by serial number or model id (never guessed when two match). When two do match, each returned controller presses a button to take back a slot (owner-approved 2026-12-31); presses fill the lowest-numbered slot first, and the screen names that player. The Steam controller handle (GodotSteam) is not implemented yet.
 
 Research references:
 - [Godot 4.8 Input](https://docs.godotengine.org/en/4.8/classes/class_input.html) and [InputMap](https://docs.godotengine.org/en/4.8/classes/class_inputmap.html)

@@ -45,6 +45,7 @@ Made by the implementing agent so the loop could be played. They are not owner d
 - Any joined player can choose the challenge, pause, or close the lobby.
 - A challenge is a `ChallengeDef` resource in `data/`; the island is loaded for each round and freed afterwards ([#9](https://github.com/aatrostle/deck-game/issues/9)).
 - A controller disconnecting during play pauses the game.
+- With identical controllers, slots are reclaimed in player-number order.
 - Ring course: 8 rings, 120 s limit. A finish scores 1000 minus 5 per second (at least 100); otherwise 10 per ring.
 - A crash returns the player to their start. Ring progress is kept and the clock keeps running.
 
