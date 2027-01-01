@@ -45,3 +45,5 @@ The generator's unsigned 16-bit little-endian R16 output remains the authoritati
 Steam Deck is the primary runtime target. Upstream documents Linux and Vulkan as supported and reports Steam Deck operation, but its Steam Deck note is based on an older version and recommends building from source. Therefore use a Linux source build for the first Deck-targeted validation unless direct testing proves the release binary works. This is a validation gate, not an assumption of Deck compatibility. Do not add a second terrain implementation as a fallback; if Terrain3D cannot meet the target, revisit the architecture explicitly.
 
 See [terrain prototype](terrain-prototype.md) and [Issue #14](https://github.com/aatrostle/deck-game/issues/14).
+
+

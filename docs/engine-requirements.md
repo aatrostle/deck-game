@@ -119,7 +119,11 @@ Research references:
 - The architecture should allow additional distinct worlds later.
 - The island contains multiple geographical areas and challenge locations/configurations.
 - The intended session flow is lobby creation from the main menu, challenge selection, then loading/starting that challenge and spawning the lobby's players there. Players are not currently expected to explore the island to discover challenges.
-- The architecture should not assume every challenge requires loading a separate copy of the whole island. The runtime representation of the island and challenge areas remains an implementation decision.
+- Recommended architecture (Issue #9): represent each authored world as a Godot `PackedScene`. The initial island is one scene containing Terrain3D, ocean, lighting, sky/environment, and authored challenge-location anchors. Compose reusable scenery in the editor; do not split the island into runtime-loaded regions yet.
+- Challenge definitions use the existing `ChallengeDef` Resource and reference a world scene, an optional location `NodePath`, a challenge runtime `PackedScene`, and optional environment/effect resources. Keep first-challenge tuning fields in the existing Resource; introduce challenge-specific config Resources only when multiple real challenges demonstrate the need.
+- For the first production challenge, target an island-region challenge: instance its runtime scene beneath the configured location anchor. A compact arena is a future option, not an immediately supported interchangeable scene; the current `World`, camera, and player code assume Terrain3D, island bounds, water level, and island spawn behavior. When an arena is actually needed, define a minimal world-root contract (root `Node3D`, explicit spawn transforms, optional ground-height query/collision, and explicit bounds/fall policy) and isolate Terrain3D access behind the island implementation. Do not build a registry or generalized world framework now.
+- Lifetime is mode-specific. In party mode, load the selected authored world once for the entire route and keep it resident while challenge runtimes are attached/detached at each stop. Free the world when the party run ends. Individual challenge mode may load/free a world around the selected activity. `Session` and its roster/cumulative totals outlive both. Player instances, viewports/cameras, and HUDs may be reused or recreated, but their input identity must remain stable.
+- Do not introduce world streaming, chunk management, or procedural terrain generation as part of challenge architecture. Revisit only after content scale or Steam Deck profiling demonstrates a need.
 - Initial environment types: mountains, hills, beaches, coastlines, forests, lakes, rivers, oceans, buildings, roads and paths.
 - No caves or underground areas are required.
 - Initial environmental presentation is exposed daytime. Nighttime is not currently required.
@@ -130,7 +134,7 @@ Research references:
 - A local lobby of 1–4 players is established from the main menu before challenge selection.
 - Players join the lobby using their assigned input devices; player identity and device assignment persist across rounds.
 - The lobby's player presentation is expected to use character-select scenes to render each player's character; exact scene structure and selection behavior remain to be designed.
-- Starting a selected challenge loads the main island world, enables/configures that challenge, and spawns the lobby's players at challenge-configured starting locations.
+- Starting an individual challenge loads its world for that activity. Starting party mode loads the authored island once for the whole run; each stop attaches a challenge runtime and removes it before the next stop without reloading the world. Spawn each player from an explicit marker configured by the challenge runtime, converting the marker to a world transform after the runtime is attached.
 - Completing a challenge leads to a score screen that displays both the round score and updated cumulative session total for each player, then returns the group to the same persistent lobby.
 - Session scores accumulate across multiple challenge rounds. The session/lobby layer retains cumulative results; an individual challenge instance must not own or reset the session total.
 - The lobby can select and start another challenge after viewing the score screen; scores continue accumulating across rounds.
@@ -145,8 +149,17 @@ Research references:
 
 - Support clear/sunny conditions, cloud cover, fog/atmospheric haze, rain, wind (including vegetation movement), and snow.
 - Weather is selected/configured when a challenge loads. Weather does not transition dynamically during gameplay.
-- One weather configuration is selected per challenge. How this is applied to a shared island/world scene is an implementation question; do not assume simultaneous per-player weather.
-- Prefer reusable Godot Environment resources and reusable effect scenes/resources over a bespoke weather framework where built-in features suffice.
+- One challenge-wide Godot `Environment` resource is applied to the active world's existing `WorldEnvironment`; if no override is supplied, the world's authored default remains active. Restore the default after each challenge stop. Do not mutate a shared Environment resource in place; duplicate before runtime modification. If an override is configured but the world has no `WorldEnvironment`, report an authoring error.
+- Optional weather effects (rain/snow particles, wind-driven vegetation, etc.) are reusable scenes/resources instanced beneath the challenge runtime and freed when that stop ends. Do not build a bespoke weather framework or per-player weather.
+- All local players must render the same `World3D` through independent SubViewports. Verify and test that each `SplitScreen.add_view()` SubViewport is explicitly bound to the active world's `World3D`; do not rely on default inheritance as an untested assumption.
+
+## World/runtime contract and validation
+
+- `ChallengeDef.location_path` is resolved from the instantiated world root. Challenge runtime geometry, ring/checkpoint coordinates, and spawn markers are anchor-local. A runtime with no location anchor is attached to the world root and uses root-local coordinates.
+- Each player spawn marker is resolved to a global/world transform after the runtime is attached. Do not assume one `World.spawn_point()` is correct for every challenge/player. Terrain height queries, where required by the island implementation, receive world-space positions.
+- Challenge-specific results remain challenge-specific. For the jetpack race, report per-player awarded points and the race details needed by its result screen (finish state/time, checkpoint progress, and bash count as applicable). The coordinator converts awarded points to the roster-ordered `Array[int]` expected by the current `Session.record_round()` API. The runtime must not mutate Session or cumulative totals.
+- The world remains resident across party route stops; challenge runtime, temporary geometry, weather/effect nodes, and per-stop result data are torn down between stops. The party world is released only when the run ends. Session roster and cumulative totals are never cleared by challenge teardown.
+- Headless tests must cover anchor path resolution, local-to-world spawn transforms, runtime attach/detach while preserving world instance identity, environment restoration, and result-to-Session score mapping. Add a split-screen test proving all player SubViewports share the active world's `World3D`.
 
 ## Architecture principles for implementing agents
 
@@ -161,9 +174,7 @@ Research references:
 ## Open questions (not implementation blockers for the initial documentation)
 
 - Whether fixed cameras are authored as world/area camera points, challenge-owned cameras, or both.
-- Whether the island is loaded as one world scene, assembled from reusable regions, or represented with challenge-specific scenes sharing assets.
-- Challenge definition format and exact load/unload lifecycle.
-- How challenge weather is applied if challenge scenes share a persistent world scene.
+- Whether future island scale or performance will justify runtime region streaming; this is deferred until measured need.
 - Which controller types and Steam Input behaviors require explicit testing.
 - Initial world scale, terrain authoring approach, and whether/when chunk streaming is needed.
 - Exact graphics settings and renderer choice after Steam Deck profiling.
