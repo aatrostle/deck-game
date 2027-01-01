@@ -22,7 +22,7 @@ This builds on the existing confirmed behavior in [challenge-flow.md](challenge-
 ### 2. Mode coordinator
 
 Owns the rules for how a set of activities is selected and sequenced:
-- **Party mode:** select or generate a sequence of mini-games, start each one, collect its result, update standings, and decide when the party session ends.
+- **Party mode:** generate a procedural overworld for the new party session; populate it with a sequence of randomly selected mini-games; coordinate progression through that sequence; collect each challenge result; update cumulative party standings; and decide when the party session ends. The precise map navigation and progression rules remain open.
 - **Individual challenge:** launch one selected mini-game, present its result, and offer an appropriate retry/return path.
 - **Casual lobby:** exact behavior is open; should reuse session/player state rather than invent a separate player-lifecycle system.
 
@@ -100,10 +100,16 @@ Lobby / Session
 
 The mode coordinator hands off to a challenge runtime and receives a result. It does not reach inside challenge-specific nodes to drive their mechanics.
 
-## World / arena strategy
+## Party overworld and challenge arenas
+
+The owner has confirmed that each new party-mode start should generate a procedural overworld map for that playthrough. It contains a sequence of randomly selected mini-games, with results contributing to cumulative points and an overall winner. The procedural map is intended to make each party run feel dynamic and replayable.
+
+This establishes a new responsibility above individual challenge runtimes: party setup/map generation must produce a session-specific ordered (or otherwise navigable) set of challenge opportunities. The party coordinator then advances the session through that map and aggregates challenge results. Keep map generation and traversal rules separate from the mechanics of any one mini-game.
+
+The exact map representation and player interaction are unresolved. A sequence could be represented as a linear route, branching route, or another structure; do not choose one yet. It is also not yet decided whether players move an avatar around the map, select destinations through UI, or transition automatically.
 
 The existing project direction has one large island with challenge locations, and the current placeholder loop loads the island and activates a selected challenge. The new catalogue may include:
-- Activities embedded in the island.
+- Activities embedded in the generated party overworld.
 - Compact purpose-built arenas.
 - Reusable arena templates with different rules.
 - Activities that do not need the 3D island at all.
@@ -123,10 +129,10 @@ Do not force every activity into the island solely because it exists. Conversely
 ## Decisions still required
 
 - Confirm what the three play experiences mean to the owner, especially casual lobby versus individual challenge.
-- Define party-mode tournament structure and scoring.
+- Define party-mode overworld topology, navigation/progression, sequence generation, tournament length, and scoring.
 - Agree what counts as a challenge and what result data every challenge must return.
 - Decide whether a challenge can involve teams, uneven teams, solo play, or CPU opponents.
-- Decide which activities live on the island versus in separate arenas.
+- Decide which activities live in the party overworld versus separate arenas, and how the overworld hands off to them.
 - Resolve challenge definition/runtime/world ownership in Issue #9.
 - Update the existing ring-course placeholder: retain it as a first challenge, redesign it, or replace it.
 - Decide how failure, elimination, disconnect, tie, and player drop-out work per mode.
