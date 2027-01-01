@@ -38,9 +38,11 @@ The procedural element is the session-specific route and challenge selection, no
 
 Travel between mini-games is primarily a **presentation transition**, not continuous open-world exploration. The owner's visual concept is that the island can rotate/reorient, player icons jog across the terrain along the generated route, and the camera then zooms into the next mini-game location. After a challenge, the presentation can pull back to the island and continue to the next stop.
 
-This means the island map communicates the route and gives the party session a sense of place, while players do not need to manually pilot characters across the island between every activity. The exact route topology (linear or branching), whether players choose between destinations, and the detailed transition choreography remain open. Do not assume board-game dice/turn movement or continuous free-roaming travel.
+This means the island map communicates the route and gives the party session a sense of place, while players do not need to manually pilot characters across the island between every activity. The party/lobby does not choose between destinations during a run. At the start, the game randomly selects the route for the whole group; the party then follows that route and completes every challenge on it in sequence. The excitement comes from not knowing which challenges will appear or in what order on a given run. The route is therefore a fixed, shared itinerary once generated, rather than a set of player-voted branches. Do not assume board-game dice/turn movement or continuous free-roaming travel.
 
-Still open: route topology and navigation, how the random route is assembled and constrained for variety, whether all players follow one shared route, how many mini-games are in a party, how the sequence ends, whether there are special finale rounds, and how points/ties are handled.
+A party run is intended to end with a **final boss challenge**. This is a special concluding challenge that serves as the capstone and gives the group a clear sense that they have beaten the world. The boss challenge is part of the overall party experience, after the route's regular challenges.
+
+Still open: how many regular mini-games are in a party, whether the route visits every catalogue location or selects a subset, how the random route is assembled and constrained for variety, the final boss's mechanics and whether it is competitive or cooperative, and how points/ties and the overall winner interact with the boss result.
 
 ### Individual challenge mode
 
