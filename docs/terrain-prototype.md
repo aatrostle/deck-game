@@ -87,3 +87,24 @@ Do not claim terrain rendering, controller movement on the island, or Deck perfo
 ## Deferred
 
 Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, region streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
+
+## Handoff: making the island natural (2026-12-31)
+
+Work continues on [PR #41](https://github.com/aatrostle/deck-game/pull/41) (branch `feature/island-1km`, not merged), tracked in [Issue #40](https://github.com/aatrostle/deck-game/issues/40).
+
+**Owner feedback:** the course and generation are great examples of the challenges wanted, but transitions are not natural: nearly sheer hills, large flat spaces, then sudden drop-offs. The owner may make a reference to work from.
+
+**Likely causes in `tools/island_terrain/generate.py` (from reading the code, not yet tested):**
+- Most land is a 3.5 m base with about 2 m of variation, so it reads as flat.
+- Race walls rise 13-21 m over about 6 m; mesas rise up to about 30 m over 10-14 m (`WALLS`, `MESAS`).
+- Features are separate shapes with no foothills joining them.
+
+**Ideas to try (proposals):** broad elevation from coast to interior; several scales of noise; foothills and wider slopes; a slope limit or erosion pass, with cliffs only where chosen; ridges that grow out of hills in place of straight walls. Boulders and trees after the land shape works.
+
+**Keep:** deterministic output, features with limited reach, `ROUTE` matching the race scene, the climbing and pilot checks in `tests/challenge_test.gd`. Gentler slopes widen features, so re-check ring clearance.
+
+**Useful reference from the owner:** photos or game screenshots of terrain he likes (with what he likes about each), a hand-drawn map, or a grayscale height image.
+
+**Still unchecked:** water under the Deck's renderer, frame rate, load time, human clean time. Local screenshots used software OpenGL and are no evidence for water.
+
+**Local testing:** Godot 4.8 from GitHub releases; `BUILD_LINUX_FROM_SOURCE=0 bash tools/prepare_terrain3d.sh`, then the generate, import and test steps in `.github/workflows/build.yml`. Do not commit the generated `.uid` files.
