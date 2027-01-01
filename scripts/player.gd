@@ -19,10 +19,20 @@ const AREA_MAX := 105.0
 const CRASH_PAUSE := 1.0
 
 var index := 0
+## Where the player starts, and where a crash sends them back to.
 var spawn_point := Vector3.ZERO
 var camera_yaw := 0.0
 var frozen := false
 var crash_timer := 0.0
+## Movement changes a challenge can apply; 1 is normal flight.
+var speed_scale := 1.0
+var acceleration_scale := 1.0
+var turn_scale := 1.0
+
+var dash_left := 0.0
+var _dash_velocity := Vector3.ZERO
+## Flat velocity from before the dash, which the dash returns to.
+var _cruise := Vector3.ZERO
 
 @onready var body: Node3D = $Body
 
@@ -56,8 +66,13 @@ func _physics_process(delta: float) -> void:
 
 	var grounded := is_on_floor()
 	var direction := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera_yaw)
-	var speed := WALK_SPEED if grounded else FLY_SPEED
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(direction * speed, ACCELERATION * delta)
+	var speed := (WALK_SPEED if grounded else FLY_SPEED) * speed_scale
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	if dash_left > 0.0:
+		dash_left -= delta
+		horizontal = _cruise + _dash_velocity if dash_left > 0.0 else _cruise
+	else:
+		horizontal = _steer(horizontal, direction * speed, delta)
 
 	var climb := (rise - sink) * CLIMB_SPEED
 	if grounded and climb <= 0.0:
@@ -85,6 +100,40 @@ func _physics_process(delta: float) -> void:
 		crash()
 
 
+## Speeding up uses acceleration_scale; turning and braking use turn_scale.
+func _steer(from: Vector3, to: Vector3, delta: float) -> Vector3:
+	var step := ACCELERATION * delta
+	if (acceleration_scale == 1.0 and turn_scale == 1.0) or from.length() < 0.1:
+		return from.move_toward(to, step * acceleration_scale)
+	var ahead := from.normalized()
+	var change := to - from
+	var along := ahead * change.dot(ahead)
+	var across := change - along
+	var along_scale := acceleration_scale if change.dot(ahead) > 0.0 else turn_scale
+	return from + along.limit_length(step * along_scale) + across.limit_length(step * turn_scale)
+
+
+## The flat direction the player's body points.
+func facing() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, body.rotation.y)
+
+
+## A sudden burst in a flat direction; steering resumes when it ends.
+func dash(direction: Vector3, dash_speed: float, duration: float) -> void:
+	_cruise = Vector3(velocity.x, 0.0, velocity.z)
+	_dash_velocity = direction * dash_speed
+	dash_left = duration
+	velocity.x = _cruise.x + _dash_velocity.x
+	velocity.z = _cruise.z + _dash_velocity.z
+
+
+## Knocks the player sideways and takes some of their speed.
+func shove(impulse: Vector3, keep: float) -> void:
+	dash_left = 0.0
+	velocity.x = velocity.x * keep + impulse.x
+	velocity.z = velocity.z * keep + impulse.z
+
+
 func _dry_ground_below() -> bool:
 	var hit := KinematicCollision3D.new()
 	if not test_move(global_transform, Vector3.DOWN * LANDING_HEIGHT, hit):
@@ -95,6 +144,7 @@ func _dry_ground_below() -> bool:
 func crash() -> void:
 	position = spawn_point
 	velocity = Vector3.ZERO
+	dash_left = 0.0
 	crash_timer = CRASH_PAUSE
 	reset_physics_interpolation()
 	crashed.emit()

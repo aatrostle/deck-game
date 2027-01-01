@@ -5,8 +5,6 @@ extends Node
 
 enum State { MENU, LOBBY, SELECT, CONFIRM_CLOSE, PLAYING, PAUSED, RESULTS }
 
-const WORLD := preload("res://scenes/world.tscn")
-const PLAYER := preload("res://scenes/player.tscn")
 const CHALLENGES: Array[ChallengeDef] = [
 	preload("res://data/free_flight.tres"), preload("res://data/ring_course.tres")]
 const RESULTS_INPUT_DELAY := 1.0
@@ -14,11 +12,8 @@ const RESULTS_INPUT_DELAY := 1.0
 var session := Session.new()
 var state := State.MENU
 var selected := 0
-var world: World
-var split: SplitScreen
-var course: Course
-var players: Array[Player] = []
-var challenge: ChallengeDef
+## Owns the world, the running challenge, its players and views.
+var run := ChallengeCoordinator.new()
 
 var _return_state := State.LOBBY
 var _results_wait := 0.0
@@ -31,6 +26,9 @@ var _stick_held := {}
 
 
 func _ready() -> void:
+	run.setup(session, views)
+	run.stop_finished.connect(_on_stop_finished)
+	add_child(run)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_show(State.MENU)
 
@@ -134,7 +132,7 @@ func _confirm() -> void:
 			if selected == 0:
 				_set_paused(false)
 			else:
-				_end_round()
+				run.end_run()
 				_show(State.LOBBY)
 		State.RESULTS:
 			if _results_wait <= 0.0:
@@ -187,82 +185,27 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	_render()
 
 
+## A challenge chosen from the menu is a run of one stop.
 func start_challenge(definition: ChallengeDef) -> void:
-	challenge = definition
-	world = WORLD.instantiate()
-	add_child(world)
-	split = SplitScreen.new()
-	views.add_child(split)
-	for i in session.slots.size():
-		var player: Player = PLAYER.instantiate()
-		player.setup(i, world.spawn_point(i), Session.COLORS[i])
-		world.add_child(player)
-		players.append(player)
-	world.players = players
-
-	if not definition.rings.is_empty():
-		course = Course.new()
-		world.add_child(course)
-		course.setup(definition, world, players)
-		course.finished.connect(_on_course_finished)
-
-	for player in players:
-		var viewport := split.add_view()
-		var camera := FollowCamera.new()
-		camera.player = player
-		camera.world = world
-		camera.fov = 70.0
-		for other in Session.MAX_PLAYERS:
-			if other != player.index:
-				camera.set_cull_mask_value(Course.FIRST_MARKER_LAYER + 1 + other, false)
-		if course != null:
-			# Start out looking toward the first ring.
-			var ahead := course.centers[0] - player.position
-			camera.yaw = atan2(-ahead.x, -ahead.z)
-		viewport.add_child(camera)
-		camera.current = true
-		camera.update()
-		var hud := Hud.new()
-		hud.player = player
-		hud.camera = camera
-		hud.course = course
-		viewport.add_child(hud)
-		if player.index == 0:
-			world.terrain.set_camera(camera)
-	_show(State.PLAYING)
+	if run.start_stop(definition):
+		_show(State.PLAYING)
+	else:
+		run.end_run()
 
 
-func _on_course_finished() -> void:
-	session.record_round(course.scores())
-	# Deferred: this arrives in the middle of the course's own physics step.
-	_finish_round.call_deferred()
+func _on_stop_finished() -> void:
+	# Deferred: this arrives in the middle of the challenge's own physics step.
+	_finish_run.call_deferred()
 
 
-func _finish_round() -> void:
-	_end_round()
+func _finish_run() -> void:
+	run.end_run()
 	_results_wait = RESULTS_INPUT_DELAY
 	_show(State.RESULTS)
 
 
-func _end_round() -> void:
-	if world == null:
-		return
-	remove_child(world)
-	world.queue_free()
-	views.remove_child(split)
-	split.queue_free()
-	world = null
-	split = null
-	course = null
-	players = []
-
-
 func _set_paused(paused: bool) -> void:
-	var mode := Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
-	for player in players:
-		player.process_mode = mode
-	if course != null:
-		course.process_mode = mode
+	run.set_paused(paused)
 	_show(State.PAUSED if paused else State.PLAYING)
 
 
@@ -304,7 +247,7 @@ func _render() -> void:
 			title = "Scores"
 			for i in session.slots.size():
 				var slot := session.slots[i]
-				lines.append("Player %d: round %d, total %d" % [i + 1, slot.round_score, slot.total])
+				lines.append("Player %d: %sround %d, total %d" % [i + 1, _race_summary(i), slot.round_score, slot.total])
 			hint = "A: back to the lobby"
 	var next := session.next_reclaim()
 	if next != -1 and state != State.PLAYING:
@@ -321,3 +264,15 @@ func _render() -> void:
 	$UI/Panel.visible = state != State.PLAYING
 	backdrop.visible = state != State.PLAYING
 	backdrop.color.a = 0.6 if state == State.PAUSED else 1.0
+
+
+func _race_summary(slot: int) -> String:
+	for result in run.results:
+		if result.slot != slot:
+			continue
+		var outcome := "%d rings" % result.rings_passed
+		if result.finished:
+			var places := ["1st", "2nd", "3rd", "4th"]
+			outcome = "%s in %.1f s" % [places[result.place - 1], result.time]
+		return "%s, %d bashes, " % [outcome, result.bashes]
+	return ""
