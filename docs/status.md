@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-31_
+_Last updated: 2027-01-01_
 
 ## Where the project is
 
@@ -10,7 +10,7 @@ _Last updated: 2026-12-31_
 
 - Owner play test of the ring race (PR #39, 2026-12-31, before bash became a dash): feels good, boost is noticeable but will likely need tuning, checkpoint respawn works.
 
-- The island is now about 1 km square with sand, grass and rock colours, and the ring race is a 15-ring, 680 m lap over varied ground ([Issue #40](https://github.com/aatrostle/deck-game/issues/40)). Checked headless and with software rendering only.
+- The island is about 1 km square with a central mountain, gentler hills, lakes, a river and coves, and the ring race is a 15-ring, 680 m lap ([Issue #40](https://github.com/aatrostle/deck-game/issues/40)). Checked headless and with software rendering only.
 
 ## Next
 
@@ -18,7 +18,7 @@ Multiplayer and frame rate play test on the Deck, then refinement: see the roadm
 
 ## Not yet verified
 
-- The 1 km island on the Deck: looks, water, course feel, clean time and load time.
+- The reshaped 1 km island on the Deck: looks, water, course feel, clean time and load time.
 - The ring race with several players, the dash bash, points and the time limit.
 - Split-screen with more than one player on real hardware.
 - Reconnect with real controllers. Steam controller identity is not implemented.

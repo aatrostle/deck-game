@@ -8,7 +8,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generate import (  # noqa: E402
-    GRASS, ORIGIN_M, ROCK, ROUTE, SAND, WALLS, generate, generate_samples,
+    GRASS, ORIGIN_M, RIDGES, ROCK, ROUTE, SAND, generate, generate_samples,
     ground_colors, height_field, validate_outputs,
 )
 
@@ -39,14 +39,14 @@ class IslandGeneratorTests(unittest.TestCase):
         self.assertTrue(all(sample < sea_level for sample in corners))
         self.assertGreater(samples[(height // 2) * width + width // 2], sea_level)
 
-    def test_walls_cross_the_race_legs(self):
+    def test_ridges_cross_the_race_legs(self):
         width = height = 1024
         field = height_field(width, height, 20261230, 1023.0)
-        for (ring, crest, _half) in WALLS:
+        for (ring, crest, _half) in RIDGES:
             x = (ROUTE[ring - 1][0] + ROUTE[ring][0]) / 2
             z = (ROUTE[ring - 1][1] + ROUTE[ring][1]) / 2
             top = field[round(z - ORIGIN_M) * width + round(x - ORIGIN_M)]
-            self.assertGreater(top, crest - 2.5, f"wall before ring {ring}")
+            self.assertGreater(top, crest - 2.5, f"ridge before ring {ring}")
 
     def test_colour_map_has_sand_grass_and_rock(self):
         samples = generate_samples(257, 257, 20261230)
