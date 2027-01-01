@@ -44,7 +44,7 @@ A useful per-player challenge result should preserve at least:
 
 The challenge reports its per-player results; the session/mode layer can then add the awarded points to cumulative standings. This challenge does not define a universal scoring formula for other mini-games.
 
-Ties are allowed. Do not invent a sudden-death round or hidden tie-breaker. The scoreboard presents the resulting standings; equal totals may remain tied.
+If players tie on race finish time, use the final challenge scoreboard (including punch and course-performance points) to determine their standings rather than inventing a separate race tie-breaker. If players are still tied on the final scoreboard, the tie is allowed; do not add sudden death or a hidden tie-breaker.
 
 ## Elimination
 
