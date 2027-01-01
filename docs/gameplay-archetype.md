@@ -30,9 +30,13 @@ The owner has named three intended experiences. Their exact semantics and UI are
 
 ### Party mode
 
-A structured sequence of multiple mini-games for the current lobby, with an overall winner or standings at the end. Fuzion Frenzy's Tournament and Crash Bash's Tournament are useful references.
+A new party-mode start generates a **procedural overworld map** for that playthrough. The map contains a sequence of randomly selected mini-games. Players compete in those games and accumulate points toward an overall winner.
 
-Open decisions include number of games, how games are selected, whether the sequence is themed/grouped, scoring across games, tie handling, and whether special finale rounds exist.
+The overworld is intended to add dynamism and replayability between playthroughs; it is more than a static menu or a simple loading transition. The exact way players move through, navigate, or interact with the map is not yet specified. Do not assume a board-game movement system, branching paths, player-controlled route selection, or a particular map topology until the owner decides.
+
+This combines two useful reference ideas: the varied short-game tournament structure of Fuzion Frenzy and the board/overworld framing associated with party-game series such as Mario Party. The project is not committed to copying either game's board rules.
+
+Still open: map topology and navigation, how the random game sequence is assembled, whether all players follow one shared route, how many mini-games are in a party, how the sequence ends, whether there are special finale rounds, and how points/ties are handled.
 
 ### Individual challenge mode
 
