@@ -13,6 +13,7 @@ See [status](status.md) for verified milestones and current validation gaps.
 | Domain | Canonical document | Use when working on |
 |---|---|---|
 | Game direction | [design.md](design.md) | Overall concept, scope, art direction, game-level constraints |
+| Island world concept | [island-concept.md](island-concept.md) | Island layout, geographic composition, landmarks and low-poly art direction |
 | Party-game archetype | [gameplay-archetype.md](gameplay-archetype.md) | Experience pillars, play modes, mini-game design space and open design questions |
 | Historical game research | [research/party-game-reference-research.md](research/party-game-reference-research.md) | Fuzion Frenzy, Mario Party, Crash Bash, WarioWare, LEGO Party and design takeaways |
 | Gameplay architecture | [gameplay-architecture.md](gameplay-architecture.md) | Proposed separation of session, mode orchestration, challenge definitions, runtime and results |
@@ -37,7 +38,7 @@ GitHub Issues are the canonical tracker for discovery questions, design tasks, i
 
 ## Session startup
 
-1. Read [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md) for workflow instructions.
+1. Read [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md) for agent instructions.
 2. Read [status](status.md) and check the open issues and pull requests.
 3. Identify the next agreed issue or discovery question.
 4. Read the relevant domain document(s) and any linked decisions only.
