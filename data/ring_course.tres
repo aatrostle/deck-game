@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 title = "Jetpack ring race"
-description = "Race through the rings in order. R1 boosts, X or L1 bashes."
+description = "Race through the rings in order. R1 boosts, X or L1 dash-bashes."
 world_scene = ExtResource("2")
 runtime_scene = ExtResource("3")
 location_path = NodePath("Locations/RingCourse")

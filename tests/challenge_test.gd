@@ -153,29 +153,54 @@ func _check_bash() -> void:
 	var high := one.position + Vector3.UP * 10.0
 	for i in 4:
 		run.players[i].position = high + Vector3(0, 0, 20 * i)
-	# Behind: out of reach of the arc. Players face -Z.
-	two.position = high + Vector3(0, 0, 2)
-	_expect(not race.try_bash(0), "cannot bash behind")
-	_expect(not race.try_bash(0), "a miss still uses the swing")
-	race.racers[0].bash_wait = 0.0
-	two.position = high + Vector3(3, 0, 0)
-	_expect(not race.try_bash(0), "cannot bash out of range")
-	race.racers[0].bash_wait = 0.0
-	two.position = high + Vector3(2, 0, 0)
-	two.velocity = Vector3(0, 0, -10)
-	_expect(race.try_bash(0), "a rival alongside must be hit")
-	_expect(two.velocity.x > 9.0 and is_equal_approx(two.velocity.z, -8.0), "a hit pushes aside and slows")
-	_expect(race.racers[0].bashes == 1 and is_equal_approx(two.speed_scale, 0.8), "a hit counts and slows")
-	var from := two.position.x
-	await _step(60)
-	_expect(two.position.x > from + 1.5, "the target must be knocked sideways")
-	_expect(two.speed_scale == 1.0, "the slowdown must wear off")
-	await _step(40)
-	two.position = one.position + Vector3(2, 0, 0)
-	Input.action_press(&"p1_bash")
+		# The camera sets the player's camera_yaw every frame.
+		(run.split.views[i].get_child(0).get_child(0) as FollowCamera).yaw = 0.0
 	await _step(2)
+
+	# The dash follows the stick every way; a centred stick goes forward.
+	var ways := {Vector2(-1, 0): Vector2(-1, 0), Vector2(1, 0): Vector2(1, 0),
+		Vector2(0, -1): Vector2(0, -1), Vector2.ZERO: Vector2(0, -1), Vector2(0, 1): Vector2(0, 1), Vector2(0.7, 0.7): Vector2(0.707, 0.707)}
+	for stick: Vector2 in ways:
+		one.velocity = Vector3.ZERO
+		race.racers[0].bash_wait = 0.0
+		var from := _flat(one.position)
+		_expect(race.try_bash(0, stick), "a dash must start for stick %s" % stick)
+		await _step(20)
+		var moved := _flat(one.position) - from
+		_expect(moved.length() > 2.0 and moved.normalized().dot(ways[stick]) > 0.99, "wrong dash for stick %s" % stick)
+		_expect(one.velocity.length() < 0.5, "a dash must not leave speed behind")
+	_expect(race.racers[0].bashes == 0, "dashing at nobody scores nothing")
+
+	# Dashing away from a close rival misses; dashing into one hits once.
+	one.position = high
+	two.position = high + Vector3(1.2, 0, 0)
+	race.try_bash(0, Vector2(-1, 0))
+	await _step(20)
+	_expect(race.racers[0].bashes == 0, "dashing away must not hit")
+	one.position = high
+	one.velocity = Vector3.ZERO
+	two.position = high + Vector3(3, 0, 0)
+	two.velocity = Vector3.ZERO
+	race.racers[0].bash_wait = 0.0
+	race.try_bash(0, Vector2(1, 0))
+	_expect(not race.try_bash(0, Vector2(1, 0)), "the dash must cool down")
+	await _step(8)
+	_expect(race.racers[0].bashes == 1 and two.velocity.x > 5.0, "dashing into a rival pushes them that way")
+	_expect(is_equal_approx(two.speed_scale, 0.8), "a hit slows")
+	await _step(90)
+	_expect(race.racers[0].bashes == 1 and two.position.x > high.x + 4.0, "one hit, knocked sideways")
+	_expect(two.speed_scale == 1.0, "the slowdown must wear off")
+
+	# The button, with the stick held left.
+	race.racers[0].bash_wait = 0.0
+	one.velocity = Vector3.ZERO
+	var x := one.position.x
+	Input.action_press(&"p1_left")
+	Input.action_press(&"p1_bash")
+	await _step(6)
 	Input.action_release(&"p1_bash")
-	_expect(race.racers[0].bashes == 2, "the bash button must work")
+	Input.action_release(&"p1_left")
+	_expect(one.position.x < x - 1.0, "the bash button must dash where the stick points")
 
 
 func _check_checkpoints_and_finish() -> void:

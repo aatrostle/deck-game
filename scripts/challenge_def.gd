@@ -30,7 +30,11 @@ extends Resource
 @export var boost_turn_scale := 0.65
 
 @export_group("Bash")
-@export var bash_range := 2.5
+## How close a dashing player must get to a rival to hit them.
+@export var bash_range := 1.5
+## Speed added by the dash, on top of the speed already flown, for this long.
+@export var bash_dash_speed := 16.0
+@export var bash_dash_duration := 0.2
 @export var bash_cooldown := 1.5
 ## Sideways speed given to the player who is hit, in metres per second.
 @export var bash_knockback := 10.0

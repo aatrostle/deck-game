@@ -8,13 +8,15 @@ _Last updated: 2026-12-31_
 - Owner-verified on Steam Deck (build 178): the island renders, the player moves and jumps on it, and the water looks right.
 - Owner play test of the loop (PR #32, 2026-12-31): works fine on first testing. Multiple players and frame rate were not tested.
 
+- Owner play test of the ring race (PR #39, 2026-12-31, before bash became a dash): feels good, boost is noticeable but will likely need tuning, checkpoint respawn works.
+
 ## Next
 
 Multiplayer and frame rate play test on the Deck, then refinement: see the roadmap, Issue #30.
 
 ## Not yet verified
 
-- The jetpack ring race on a Deck: boost and bash feel, points, and the time limit.
+- The ring race with several players, the dash bash, points and the time limit.
 - Split-screen with more than one player on real hardware.
 - Reconnect with real controllers. Steam controller identity is not implemented.
 - Windows and macOS builds at runtime.

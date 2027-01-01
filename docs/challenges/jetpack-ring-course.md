@@ -14,7 +14,7 @@ The challenge is a race, not simply an individual time trial: all participating 
 
 - **Jetpack flight:** Use the existing jetpack movement as the baseline.
 - **Boost (proposed first pass):** A burst lasting **2 seconds**, with approximately **35% more acceleration** and **35% less turning responsiveness** while active. Start with a **5-second cooldown** after the burst. These are tuning starting points, not final balance; make the boost feel like a deliberate commitment to a line rather than a free speed button.
-- **Bash / punch (proposed first pass):** A short-range directional melee hit against a nearby rival. Start with a range of about **2.5 metres** and a **1.5-second cooldown**. A successful hit should apply a noticeable lateral knockback and briefly reduce the target's speed (initial target: about **20% for 0.8 seconds**). The impact should spoil the target's flight line and cost them time, but should not normally launch them so far that recovery becomes impossible. The attacker should have a brief, readable attack/recovery animation or window so repeated button-mashing is not optimal.
+- **Bash (owner decision, 2026-12-31, replaces the short-range punch):** bashing is a dash. The player moves suddenly in the direction they are pointing: left, right, forward or backward (it is a jetpack). A rival in the way is knocked sideways and briefly slowed (initial target: about **20% for 0.8 seconds**), which should cost them time without making recovery impossible. Start with a **1.5-second cooldown**; this and the dash's speed and length are tuning values.
 - **Combat inspiration:** The intended feel is arcade brawling during a race, drawing from **Road Rash** and **Road Redemption**: close positioning, choosing when to commit to an attack, and the risk/reward of disrupting a rival while still controlling your own route. Translate that spirit to jetpack flight; do not copy motorcycle-specific weapons, violence, or systems. A bash is primarily a positional/speed disruption, not a health or elimination mechanic.
 
 The numeric values above are initial implementation hypotheses. Tune range, cooldown, knockback, slowdown, and boost handling together in multiplayer playtests. The hit should be readable and consistent across split-screen players.
@@ -24,7 +24,8 @@ The numeric values above are initial implementation hypotheses. Tune range, cool
 Choices made while implementing, where the rules above leave room. They are not owner decisions; change any of them after playtesting. Values are in `data/ring_course.tres`.
 
 - Boost (R1) raises top speed as well as acceleration by 35%, because acceleration alone would not make a straight line faster. Turning and braking are 35% weaker.
-- Bash (X or L1) reaches 2.5 m ahead and to the sides (not behind) and hits the nearest rival. The push is 10 m/s sideways. Finished and just-crashed players cannot be hit.
+- Bash (X or L1) adds 16 m/s for 0.2 s (about 3 m) along the left stick, relative to the camera. A centred stick dashes forward.
+- A dash hits the first rival it comes within 1.5 m of, once. Finished and just-crashed players cannot be hit.
 - Players with the same time and the same bash points share a place and its points.
 - A crash is touching the water. Hitting terrain is not a crash.
 - The course is the earlier eight-ring placeholder, at `Locations/RingCourse` on the island.

@@ -2,15 +2,12 @@ class_name JetpackRace
 extends Node3D
 
 ## The jetpack ring race. Everyone flies the same rings at once, in order, and
-## can boost and bash. Rings are the markers under Rings, in the location's
+## can boost and bash (a sudden dash that hits rivals in its way). Rings are the markers under Rings, in the location's
 ## space: x and z place them, y is the height above the ground or sea.
 
 signal finished(results: Array[JetpackResult])
 
 const COUNTDOWN := 3.0
-## How far from straight ahead a bash reaches: ahead and to the sides.
-const BASH_ANGLE := deg_to_rad(100.0)
-const SWING_TIME := 0.25
 
 
 class Racer:
@@ -20,11 +17,15 @@ class Racer:
 	var boost_wait := 0.0
 	var bash_wait := 0.0
 	var slow_left := 0.0
-	var swing_left := 0.0
+	## Direction of the dash under way, and whether it has hit anyone yet.
+	var dash := Vector3.ZERO
+	var dash_hit := false
+	## The way the camera faced when the dash began.
+	var dash_heading := Vector3.FORWARD
 	var bashes := 0
 	var previous := Vector3.ZERO
 	var marker: MeshInstance3D
-	var swing: MeshInstance3D
+	var flash: MeshInstance3D
 
 
 var definition: ChallengeDef
@@ -63,7 +64,7 @@ func setup(challenge: ChallengeDef, world: World, flyers: Array[Player]) -> void
 		racer.marker = _add_torus(definition.ring_radius + 0.45, 0.3,
 			Session.COLORS[player.index], 1 << (ChallengeCoordinator.FIRST_PRIVATE_LAYER - 1 + player.index))
 		_place(racer.marker, 0)
-		racer.swing = _add_swing(Session.COLORS[player.index])
+		racer.flash = _add_flash(Session.COLORS[player.index])
 		racers.append(racer)
 		player.frozen = true
 		player.crashed.connect(_on_crashed.bind(player.index))
@@ -88,9 +89,10 @@ func _physics_process(delta: float) -> void:
 		if _pressed(id, "boost"):
 			try_boost(i)
 		if _pressed(id, "bash"):
-			try_bash(i)
+			try_bash(i, _stick(id))
+		_check_bash_hit(i)
 		_apply_scales(i)
-		_update_swing(i)
+		_update_flash(i)
 
 	if elapsed >= definition.time_limit or racers.all(func(r: Racer) -> bool: return r.time >= 0.0):
 		_finish()
@@ -105,39 +107,49 @@ func try_boost(i: int) -> bool:
 	return true
 
 
-## Swings at the nearest rival in reach ahead or to the side. Returns true on a hit.
-func try_bash(i: int) -> bool:
+## Dashes where the stick points, relative to the camera: x is right and y is
+## back. A centred stick dashes forward.
+func try_bash(i: int, stick := Vector2.ZERO) -> bool:
 	var racer := racers[i]
 	if not _can_act(i) or racer.bash_wait > 0.0:
 		return false
+	if stick.length() < PlayerInput.DEADZONE:
+		stick = Vector2(0.0, -1.0)
+	var player := players[i]
+	racer.dash = Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, player.camera_yaw)
+	racer.dash_heading = Vector3.FORWARD.rotated(Vector3.UP, player.camera_yaw)
+	racer.dash_hit = false
 	racer.bash_wait = definition.bash_cooldown
-	racer.swing_left = SWING_TIME
+	player.dash(racer.dash, definition.bash_dash_speed, definition.bash_dash_duration)
+	return true
+
+
+## A dash hits the first rival it reaches, once.
+func _check_bash_hit(i: int) -> void:
+	var racer := racers[i]
 	var attacker := players[i]
-	var facing := attacker.facing()
-	var target := -1
-	var nearest := definition.bash_range
+	if attacker.dash_left <= 0.0 or racer.dash_hit or not _can_act(i):
+		return
 	for other in players.size():
 		if other == i or not _can_act(other):
 			continue
 		var offset := players[other].position - attacker.position
-		var flat := Vector3(offset.x, 0.0, offset.z)
-		var in_front := flat.length() < 0.01 or facing.angle_to(flat) <= BASH_ANGLE
-		if in_front and offset.length() <= nearest:
-			nearest = offset.length()
-			target = other
-	if target == -1:
-		return false
-	# Push across the attacker's line, toward the side the target is on.
-	var side := players[target].position - attacker.position
-	side.y = 0.0
-	side -= facing * side.dot(facing)
-	if side.length() < 0.01:
-		side = facing.cross(Vector3.UP)
-	players[target].shove(side.normalized() * definition.bash_knockback, definition.bash_slow_scale)
-	racers[target].slow_left = definition.bash_slow_duration
-	_apply_scales(target)
-	racer.bashes += 1
-	return true
+		# Not someone the dash is moving away from.
+		if offset.length() > definition.bash_range or offset.dot(racer.dash) < 0.0:
+			continue
+		# Push across the course: the way of a sideways dash, or for a forward or
+		# backward one, toward the side the rival is on.
+		var right := racer.dash_heading.cross(Vector3.UP)
+		var lean := racer.dash.dot(right)
+		if absf(lean) < 0.3:
+			lean = offset.dot(right)
+		var push := right if lean >= 0.0 else -right
+		players[other].shove(push * definition.bash_knockback, definition.bash_slow_scale)
+		racers[other].slow_left = definition.bash_slow_duration
+		_apply_scales(other)
+		racer.dash_hit = true
+		racer.bashes += 1
+		return
 
 
 ## True when moving from one point to the other goes forward or back through the ring.
@@ -182,7 +194,7 @@ func _finish() -> void:
 	for i in racers.size():
 		racers[i].boost_left = 0.0
 		racers[i].slow_left = 0.0
-		racers[i].swing.visible = false
+		racers[i].flash.visible = false
 		_apply_scales(i)
 	finished.emit(results())
 
@@ -207,7 +219,6 @@ func _tick(i: int, delta: float) -> void:
 		racer.boost_wait = maxf(racer.boost_wait - delta, 0.0)
 	racer.bash_wait = maxf(racer.bash_wait - delta, 0.0)
 	racer.slow_left = maxf(racer.slow_left - delta, 0.0)
-	racer.swing_left = maxf(racer.swing_left - delta, 0.0)
 
 
 func _check_ring(i: int) -> void:
@@ -236,11 +247,16 @@ func _apply_scales(i: int) -> void:
 	player.turn_scale = definition.boost_turn_scale if boosting else 1.0
 
 
-func _update_swing(i: int) -> void:
+func _update_flash(i: int) -> void:
 	var racer := racers[i]
-	racer.swing.visible = racer.swing_left > 0.0
-	if racer.swing.visible:
-		racer.swing.global_position = players[i].global_position + players[i].facing() * 1.2
+	racer.flash.visible = players[i].dash_left > 0.0
+	if racer.flash.visible:
+		racer.flash.global_position = players[i].global_position + racer.dash * 1.0
+
+
+func _stick(id: int) -> Vector2:
+	return Input.get_vector(PlayerInput.action(id, "left"), PlayerInput.action(id, "right"),
+		PlayerInput.action(id, "forward"), PlayerInput.action(id, "back"))
 
 
 func _on_crashed(i: int) -> void:
@@ -263,8 +279,8 @@ func _add_torus(radius: float, thickness: float, color: Color, layers: int) -> M
 	return _add_mesh(mesh, color, layers)
 
 
-## The flash that shows a bash, seen by everyone.
-func _add_swing(color: Color) -> MeshInstance3D:
+## The flash that leads a dash, seen by everyone.
+func _add_flash(color: Color) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.45
 	mesh.height = 0.9

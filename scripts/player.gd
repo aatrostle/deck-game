@@ -29,6 +29,11 @@ var speed_scale := 1.0
 var acceleration_scale := 1.0
 var turn_scale := 1.0
 
+var dash_left := 0.0
+var _dash_velocity := Vector3.ZERO
+## Flat velocity from before the dash, which the dash returns to.
+var _cruise := Vector3.ZERO
+
 @onready var body: Node3D = $Body
 
 
@@ -62,7 +67,12 @@ func _physics_process(delta: float) -> void:
 	var grounded := is_on_floor()
 	var direction := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera_yaw)
 	var speed := (WALK_SPEED if grounded else FLY_SPEED) * speed_scale
-	var horizontal := _steer(Vector3(velocity.x, 0.0, velocity.z), direction * speed, delta)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	if dash_left > 0.0:
+		dash_left -= delta
+		horizontal = _cruise + _dash_velocity if dash_left > 0.0 else _cruise
+	else:
+		horizontal = _steer(horizontal, direction * speed, delta)
 
 	var climb := (rise - sink) * CLIMB_SPEED
 	if grounded and climb <= 0.0:
@@ -108,8 +118,18 @@ func facing() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, body.rotation.y)
 
 
+## A sudden burst in a flat direction; steering resumes when it ends.
+func dash(direction: Vector3, dash_speed: float, duration: float) -> void:
+	_cruise = Vector3(velocity.x, 0.0, velocity.z)
+	_dash_velocity = direction * dash_speed
+	dash_left = duration
+	velocity.x = _cruise.x + _dash_velocity.x
+	velocity.z = _cruise.z + _dash_velocity.z
+
+
 ## Knocks the player sideways and takes some of their speed.
 func shove(impulse: Vector3, keep: float) -> void:
+	dash_left = 0.0
 	velocity.x = velocity.x * keep + impulse.x
 	velocity.z = velocity.z * keep + impulse.z
 
@@ -124,6 +144,7 @@ func _dry_ground_below() -> bool:
 func crash() -> void:
 	position = spawn_point
 	velocity = Vector3.ZERO
+	dash_left = 0.0
 	crash_timer = CRASH_PAUSE
 	reset_physics_interpolation()
 	crashed.emit()
