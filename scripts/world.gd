@@ -3,15 +3,18 @@ extends Node3D
 
 ## The island: terrain, sea, sun and sky. Challenges and players are added to it.
 
-const CENTER := Vector3(40, 0, 40)
-
 @onready var terrain: Terrain3D = $Terrain
 @onready var focus: Node3D = $Focus
 
 var players: Array[Player] = []
 
+var _default_environment: Environment
+
 
 func _ready() -> void:
+	var environment := get_node_or_null("Environment") as WorldEnvironment
+	if environment != null:
+		_default_environment = environment.environment
 	# The island is small, so build all of its collision: players can be anywhere.
 	terrain.collision_mode = Terrain3DCollision.FULL_GAME
 	terrain.clipmap_target = focus
@@ -34,7 +37,16 @@ func height_at(point: Vector3) -> float:
 	return height if is_finite(height) else -10.0
 
 
-func spawn_point(index: int) -> Vector3:
-	var point := CENTER + Vector3((index % 2) * 3.0 - 1.5, 0.0, (index / 2) * 3.0 - 1.5)
-	point.y = maxf(height_at(point), 0.0) + Player.HALF_HEIGHT + 0.3
-	return point
+## The height to stand or measure from: the terrain, or the sea where it is lower.
+func ground_at(point: Vector3) -> float:
+	return maxf(height_at(point), Player.WATER_LEVEL)
+
+
+## Shows a challenge's environment, or the authored one again when given null.
+func set_challenge_environment(override: Environment) -> void:
+	var environment := get_node_or_null("Environment") as WorldEnvironment
+	if environment == null:
+		if override != null:
+			push_error("This world has no WorldEnvironment for a challenge to override.")
+		return
+	environment.environment = override if override != null else _default_environment

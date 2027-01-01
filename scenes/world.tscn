@@ -35,6 +35,11 @@ ocean_material = ExtResource("6_ocean")
 ocean_mesh_size = 32
 ocean_mesh_lods = 7
 
+[node name="Locations" type="Node3D" parent="."]
+
+[node name="RingCourse" type="Node3D" parent="Locations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 40)
+
 [node name="Focus" type="Node3D" parent="."]
 position = Vector3(40, 10, 40)
 

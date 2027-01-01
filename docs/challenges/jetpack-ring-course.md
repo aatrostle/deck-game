@@ -1,6 +1,6 @@
 # Jetpack ring course
 
-_Status: first representative challenge design confirmed by the owner on 2026-12-31. The values below are proposed first-pass tuning defaults, not validated balance. This is a gameplay definition, not proof that the current prototype implements these rules._
+_Status: first representative challenge design confirmed by the owner on 2026-12-31. The values below are proposed first-pass tuning defaults, not validated balance. A first playable version is implemented ([Issue #28](https://github.com/aatrostle/deck-game/issues/28)) but not yet played on a Steam Deck._
 
 This is the first representative mini-game selected under [Issue #27](https://github.com/aatrostle/deck-game/issues/27). It builds on the existing jetpack flight prototype and turns the ring course into a simultaneous, player-versus-player race with direct interference.
 
@@ -18,6 +18,16 @@ The challenge is a race, not simply an individual time trial: all participating 
 - **Combat inspiration:** The intended feel is arcade brawling during a race, drawing from **Road Rash** and **Road Redemption**: close positioning, choosing when to commit to an attack, and the risk/reward of disrupting a rival while still controlling your own route. Translate that spirit to jetpack flight; do not copy motorcycle-specific weapons, violence, or systems. A bash is primarily a positional/speed disruption, not a health or elimination mechanic.
 
 The numeric values above are initial implementation hypotheses. Tune range, cooldown, knockback, slowdown, and boost handling together in multiplayer playtests. The hit should be readable and consistent across split-screen players.
+
+## How the first version reads these rules
+
+Choices made while implementing, where the rules above leave room. They are not owner decisions; change any of them after playtesting. Values are in `data/ring_course.tres`.
+
+- Boost (R1) raises top speed as well as acceleration by 35%, because acceleration alone would not make a straight line faster. Turning and braking are 35% weaker.
+- Bash (X or L1) reaches 2.5 m ahead and to the sides (not behind) and hits the nearest rival. The push is 10 m/s sideways. Finished and just-crashed players cannot be hit.
+- Players with the same time and the same bash points share a place and its points.
+- A crash is touching the water. Hitting terrain is not a crash.
+- The course is the earlier eight-ring placeholder, at `Locations/RingCourse` on the island.
 
 ## Course, world scale, checkpoints, and crashes
 

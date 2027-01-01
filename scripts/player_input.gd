@@ -18,9 +18,11 @@ const AXES := {
 	"sink": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 }
 const BUTTONS := {
-	"rise": JOY_BUTTON_A,
-	"sink": JOY_BUTTON_B,
-	"zoom": JOY_BUTTON_Y,
+	"rise": [JOY_BUTTON_A],
+	"sink": [JOY_BUTTON_B],
+	"zoom": [JOY_BUTTON_Y],
+	"boost": [JOY_BUTTON_RIGHT_SHOULDER],
+	"bash": [JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER],
 }
 
 
@@ -37,10 +39,11 @@ static func bind(player: int, device: int) -> void:
 		event.axis_value = AXES[name][1]
 		_add(action(player, name), event)
 	for name: String in BUTTONS:
-		var event := InputEventJoypadButton.new()
-		event.device = device
-		event.button_index = BUTTONS[name]
-		_add(action(player, name), event)
+		for button: JoyButton in BUTTONS[name]:
+			var event := InputEventJoypadButton.new()
+			event.device = device
+			event.button_index = button
+			_add(action(player, name), event)
 
 
 static func unbind(player: int) -> void:

@@ -1,11 +1,44 @@
 class_name ChallengeDef
 extends Resource
 
-## Data for one challenge. An empty ring list means free flight.
+## Data for one challenge: where it happens, what runs it, and its tuning.
 
 @export var title := ""
 @export var description := ""
-## x and z are world positions, y is the height above the ground or sea.
-@export var rings: Array[Vector3] = []
+
+@export_group("Scenes")
+@export var world_scene: PackedScene
+## Resolved from the world's root. Empty means the world root itself.
+@export var location_path: NodePath
+## Placed under the location. It must have Spawns/Player1 to Spawns/Player4.
+@export var runtime_scene: PackedScene
+## Replaces the world's environment during this challenge. Never modified.
+@export var environment: Environment
+## Weather or similar, added under the runtime and freed with it.
+@export var effect_scene: PackedScene
+
+# Jetpack ring race tuning. All provisional: see docs/challenges.
+@export_group("Race")
 @export var ring_radius := 3.0
 @export var time_limit := 120.0
+
+@export_group("Boost")
+@export var boost_duration := 2.0
+@export var boost_cooldown := 5.0
+@export var boost_speed_scale := 1.35
+@export var boost_acceleration_scale := 1.35
+@export var boost_turn_scale := 0.65
+
+@export_group("Bash")
+@export var bash_range := 2.5
+@export var bash_cooldown := 1.5
+## Sideways speed given to the player who is hit, in metres per second.
+@export var bash_knockback := 10.0
+@export var bash_slow_scale := 0.8
+@export var bash_slow_duration := 0.8
+
+@export_group("Points")
+@export var place_points: Array[int] = [50, 35, 20, 10]
+@export var finish_points := 20
+@export var bash_points := 5
+@export var scored_bashes := 4

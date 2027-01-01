@@ -58,7 +58,7 @@ func _run() -> void:
 	_expect(game.state == game.State.SELECT, "Start must open challenge select")
 	await _press(0, JOY_BUTTON_DPAD_DOWN)
 	await _press(0, JOY_BUTTON_A)
-	_expect(game.state == game.State.PLAYING and game.course != null, "ring course must start")
+	_expect(game.state == game.State.PLAYING and game.run.runtime is JetpackRace, "ring race must start")
 	if failed:
 		return
 	await _check_island()
@@ -66,8 +66,9 @@ func _run() -> void:
 
 	_expect(game.state == game.State.RESULTS, "finishing the course must show scores")
 	var first_total: int = game.session.slots[0].total
-	_expect(first_total > 100, "a finisher must score")
-	_expect(game.session.slots[1].total == 10, "one ring without finishing scores 10")
+	_expect(first_total == 70, "first to finish scores 50 plus 20")
+	_expect(game.session.slots[1].total == 0, "not finishing and not bashing scores nothing")
+	_expect(game.run.world == null and game.run.split == null, "a single challenge must free its world")
 	await _press(0, JOY_BUTTON_A)
 	_expect(game.state == game.State.RESULTS, "scores must not be skipped by a held button")
 	await _step(90)
@@ -116,67 +117,65 @@ func _check_layouts() -> void:
 
 
 func _check_island() -> void:
-	var world: World = game.world
+	var world: World = game.run.world
 	var terrain := world.terrain
 	_expect(terrain.ocean_enabled and terrain.ocean_material is ShaderMaterial, "ocean must be on")
 	_expect(terrain.material.world_background == Terrain3DMaterial.NONE, "flat world background must stay off")
 	_expect(terrain.data.get_region_locations().size() == 1, "island must be one terrain region")
-	_expect(game.players.size() == 4 and game.split.views.size() == 4, "four players and four views")
-	var start: Vector3 = game.players[0].position
+	_expect(game.run.players.size() == 4 and game.run.split.views.size() == 4, "four players and four views")
+	var start: Vector3 = game.run.players[0].position
 	Input.action_press(&"p1_forward")
 	await _step(30)
-	_expect(game.players[0].position.distance_to(start) < 0.1, "players must wait for the countdown")
+	_expect(game.run.players[0].position.distance_to(start) < 0.1, "players must wait for the countdown")
 	Input.action_release(&"p1_forward")
 	await _step(240)
-	for player: Player in game.players:
+	for player: Player in game.run.players:
 		_expect(player.is_on_floor(), "player %d must stand on the terrain" % (player.index + 1))
 
 
 func _check_course() -> void:
-	var course: Course = game.course
-	var one: Player = game.players[0]
-	var two: Player = game.players[1]
+	var race: JetpackRace = game.run.runtime
+	var one: Player = game.run.players[0]
+	var two: Player = game.run.players[1]
 
 	# Pause freezes the clock.
 	await _press(0, JOY_BUTTON_START)
-	var clock := course.elapsed
+	var clock := race.elapsed
 	await _step(30)
-	_expect(game.state == game.State.PAUSED and course.elapsed == clock, "pause must stop the round")
+	_expect(game.state == game.State.PAUSED and race.elapsed == clock, "pause must stop the round")
 	await _press(0, JOY_BUTTON_START)
 	_expect(game.state == game.State.PLAYING, "Start must resume")
 
-	await _fly_through(course, two)
-	_expect(course.next_ring[1] == 1 and course.next_ring[0] == 0, "rings count per player")
-	for ring in course.centers.size():
+	await _fly_through(race, two)
+	_expect(race.racers[1].next_ring == 1 and race.racers[0].next_ring == 0, "rings count per player")
+	for ring in race.centers.size():
 		if game.state != game.State.PLAYING:
 			break
-		await _fly_through(course, one)
-	_expect(course.times[0] >= 0.0, "flying every ring must finish")
-	for i in range(1, 4):
-		course.times[i] = -1.0
-	course.elapsed = course.definition.time_limit
+		await _fly_through(race, one)
+	_expect(race.racers[0].time >= 0.0, "flying every ring must finish")
+	race.elapsed = race.definition.time_limit
 	await _step(5)
 
 
 # Puts the player just before their next ring and lets the game move them on.
-func _fly_through(course: Course, player: Player) -> void:
-	var ring := course.next_ring[player.index]
-	var normal := course.normals[ring]
-	player.position = course.centers[ring] - normal
+func _fly_through(race: JetpackRace, player: Player) -> void:
+	var ring := race.racers[player.index].next_ring
+	var normal := race.normals[ring]
+	player.position = race.centers[ring] - normal
 	player.velocity = normal * Player.FLY_SPEED
-	course._previous[player.index] = player.position
+	race.racers[player.index].previous = player.position
 	await _step(20)
 
 
 func _check_free_flight() -> void:
 	await _press(0, JOY_BUTTON_START)
 	await _press(0, JOY_BUTTON_A)
-	_expect(game.state == game.State.PLAYING and game.course == null, "free flight must start")
+	_expect(game.state == game.State.PLAYING and not game.run.runtime is JetpackRace, "free flight must start")
 	if failed:
 		return
 	await _step(120)
-	var one: Player = game.players[0]
-	var two: Player = game.players[1]
+	var one: Player = game.run.players[0]
+	var two: Player = game.run.players[1]
 
 	# Real stick events move only their own player.
 	var start_one := one.position
@@ -188,7 +187,7 @@ func _check_free_flight() -> void:
 	_expect(one.position.distance_to(start_one) < 0.2, "one controller must not move another player")
 
 	# With the camera turned a quarter, forward follows it.
-	var camera := game.split.views[0].get_child(0).get_child(0) as FollowCamera
+	var camera := game.run.split.views[0].get_child(0).get_child(0) as FollowCamera
 	camera.yaw = PI / 2.0
 	await _step(2)
 	start_one = one.position
@@ -228,14 +227,14 @@ func _check_free_flight() -> void:
 	await _press(0, JOY_BUTTON_START)
 	await _press(0, JOY_BUTTON_DPAD_DOWN)
 	await _press(0, JOY_BUTTON_A)
-	_expect(game.state == game.State.LOBBY and game.world == null, "pause menu must return to the lobby")
+	_expect(game.state == game.State.LOBBY and game.run.world == null, "pause menu must return to the lobby")
 
 
 # A point just above sea that is 0.2 to 0.4 deep, with the feet 0.5 above it.
 func _find_shallows() -> Vector3:
 	for x in range(1, 79):
 		for z in range(1, 79):
-			var depth: float = -game.world.height_at(Vector3(x, 0, z))
+			var depth: float = -game.run.world.height_at(Vector3(x, 0, z))
 			if depth > 0.2 and depth < 0.4:
 				return Vector3(x, Player.HALF_HEIGHT + 0.5, z)
 	return Vector3.ZERO

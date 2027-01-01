@@ -41,12 +41,12 @@ Players do not need to explore the island to discover or activate challenges. Th
 
 ## Current implementation (verified in code)
 
-- The menu/lobby/selection/round/results flow is coordinated by `scripts/game.gd`; screens are placeholders.
+- The menu/lobby/selection/round/results flow is in `scripts/game.gd`; screens are placeholders.
 - `Session` persists the roster and cumulative totals outside each round. It has four slots, join-order assignment, reserved disconnected slots, and deterministic reclaim when identical controller identities are ambiguous.
-- `ChallengeDef` is already a Godot `Resource` in `data/`. It currently holds display metadata plus ring positions/radius/time limit; the challenge list is hard-coded in `game.gd`.
-- `game.gd` currently hard-codes `scenes/world.tscn`, instantiates `Player` nodes, and creates `Course` directly in code. The island world is loaded at challenge start and freed at round end. This is a working placeholder lifecycle, not yet the final configurable scene contract.
-- The current ring prototype has eight ordered rings and a 120-second limit; its score and crash behavior are prototype behavior, not the approved jetpack race rules. Existing ring positions are currently world-space values; #28 must migrate them to anchor-local coordinates before parenting the runtime beneath a translated/rotated location anchor. See [the jetpack challenge definition](challenges/jetpack-ring-course.md).
-- Free flight is represented by a definition with no rings and uses the same player/world setup without a `Course` runtime.
+- `ChallengeDef` resources in `data/` name a world scene, optional location, runtime scene, optional environment and effect scene, and tuning. The challenge list is hard-coded in `game.gd`.
+- `scripts/challenge_coordinator.gd` owns the world, the current stop's runtime, players and views, and records points into `Session`. A run can hold several stops in one world; this is covered by `tests/challenge_test.gd`.
+- The menu only offers single challenges, each a one-stop run. There is no party mode or route yet.
+- The jetpack ring race is `scenes/challenges/jetpack_ring_race.tscn`; free flight is `scenes/challenges/free_flight.tscn`, which only holds spawn markers. Neither uses a challenge environment or effect yet.
 
 ## Still undecided
 
@@ -56,7 +56,6 @@ Players do not need to explore the island to discover or activate challenges. Th
 - Exact scoring formula and aggregation rules remain open; the required score-screen information is confirmed as round score plus cumulative session total.
 - What happens when a controller disconnects during a challenge or between rounds.
 - Whether a player can navigate to the main menu through any path that does not request lobby closure.
-- The implementation work to extend `ChallengeDef` with world/runtime scene references, optional location anchor, and environment/effect references is tracked by [Issue #28](https://github.com/aatrostle/deck-game/issues/28), following the architecture recommendation in [Issue #9](https://github.com/aatrostle/deck-game/issues/9).
 - Whether a future authored island needs region streaming or chunk loading; do not add it without measured need.
 - Whether a later challenge proves the need for a richer shared result type or challenge-specific config Resource; keep the first implementation narrow.
 

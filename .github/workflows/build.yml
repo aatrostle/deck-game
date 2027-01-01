@@ -120,6 +120,13 @@ jobs:
           if grep -q "SCRIPT ERROR" test.log; then exit 1; fi
           grep -q "SMOKE TEST PASSED" test.log
 
+      - name: Run headless challenge test
+        run: |
+          set -euo pipefail
+          timeout 180 godot --headless --fixed-fps 60 --script tests/challenge_test.gd 2>&1 | tee challenge.log
+          if grep -q "SCRIPT ERROR" challenge.log; then exit 1; fi
+          grep -q "CHALLENGE TEST PASSED" challenge.log
+
       - name: Check imported assets
         run: |
           set -euo pipefail

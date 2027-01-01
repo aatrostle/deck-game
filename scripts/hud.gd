@@ -5,7 +5,7 @@ extends Control
 
 var player: Player
 var camera: FollowCamera
-var course: Course
+var race: JetpackRace
 
 var _label := Label.new()
 var _message := Label.new()
@@ -37,18 +37,27 @@ func _process(_delta: float) -> void:
 	var lines: PackedStringArray = ["Player %d" % (player.index + 1)]
 	var message := "Splash!" if player.crash_timer > 0.0 else ""
 	_arrow.visible = false
-	if course != null:
+	if race != null:
 		var i := player.index
-		var total := course.centers.size()
-		lines.append("Ring %d / %d" % [course.next_ring[i], total])
-		var time := course.times[i] if course.times[i] >= 0.0 else clampf(course.elapsed, 0.0, course.definition.time_limit)
-		lines.append("Time %.1f / %d" % [time, int(course.definition.time_limit)])
-		if course.elapsed < 0.0:
-			message = str(ceili(-course.elapsed))
-		elif course.times[i] >= 0.0:
+		var racer := race.racers[i]
+		var total := race.centers.size()
+		lines.append("Ring %d / %d" % [racer.next_ring, total])
+		var time := racer.time if racer.time >= 0.0 else clampf(race.elapsed, 0.0, race.definition.time_limit)
+		lines.append("Time %.1f / %d" % [time, int(race.definition.time_limit)])
+		if race.elapsed < 0.0:
+			message = str(ceili(-race.elapsed))
+		elif racer.time >= 0.0:
 			message = "Finished!"
 		else:
-			var to_ring := course.centers[course.next_ring[i]] - player.position
+			var boost := "ready"
+			if racer.boost_left > 0.0:
+				boost = "ON"
+			elif racer.boost_wait > 0.0:
+				boost = "%d s" % ceili(racer.boost_wait)
+			lines.append("Boost %s    Bashes %d" % [boost, racer.bashes])
+			if racer.slow_left > 0.0 and message.is_empty():
+				message = "Bashed!"
+			var to_ring := race.centers[racer.next_ring] - player.position
 			var relative := to_ring.rotated(Vector3.UP, -camera.yaw)
 			_arrow.visible = true
 			_arrow.position = Vector2(size.x / 2.0, 36)

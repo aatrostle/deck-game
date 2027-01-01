@@ -18,8 +18,9 @@ Controller only.
 | Menus | D-pad or left stick up/down, A to confirm, B to go back |
 | Lobby | Any button to join, then Start to choose a challenge, B to close the lobby |
 | Playing | Left stick to move (relative to your camera), A or R2 to rise, B or L2 to sink, right stick to orbit, Y to change zoom, Start to pause |
+| Ring race | R1 to boost, X or L1 to bash a rival |
 
-Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start.
+Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start, or in the ring race to the last ring you passed.
 
 The game runs full screen and keeps the mouse pointer to itself. To quit from anywhere, hold View and Menu together for two seconds, or press Ctrl+Q on a keyboard.
 

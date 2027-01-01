@@ -4,7 +4,7 @@ This is the entry point for project context. The repository is the source of tru
 
 ## Current phase
 
-Building toward the first end-to-end play test, tracked in [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). The owner has now identified a broader party-game direction inspired by Fuzion Frenzy; define its play modes and architecture before treating the current ring course as the production challenge. See [party-game archetype discovery #36](https://github.com/aatrostle/deck-game/issues/36).
+Building toward the first end-to-end play test, tracked in [roadmap #30](https://github.com/aatrostle/deck-game/issues/30). The owner has now identified a broader party-game direction inspired by Fuzion Frenzy; the jetpack ring race is its first mini-game, and the play modes are still being defined. See [party-game archetype discovery #36](https://github.com/aatrostle/deck-game/issues/36).
 
 See [status](status.md) for verified milestones and current validation gaps.
 
