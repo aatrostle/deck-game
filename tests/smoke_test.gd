@@ -76,6 +76,7 @@ func _run() -> void:
 	_expect(game.session.slots.size() == 4 and game.session.slots[0].total == first_total, "lobby must keep players and totals")
 
 	await _check_free_flight()
+	await _check_quit_hold()
 
 	await _press(0, JOY_BUTTON_B)
 	await _press(0, JOY_BUTTON_DPAD_DOWN)
@@ -238,6 +239,33 @@ func _find_shallows() -> Vector3:
 			if depth > 0.2 and depth < 0.4:
 				return Vector3(x, Player.HALF_HEIGHT + 0.5, z)
 	return Vector3.ZERO
+
+
+func _check_quit_hold() -> void:
+	var guard := game.get_node("WindowGuard")
+	var quits := [0]
+	guard.quit_action = func() -> void: quits[0] += 1
+	guard.extra_devices = [6] as Array[int]
+	await _hold(6, JOY_BUTTON_BACK, true)
+	await _step(180)
+	_expect(quits[0] == 0, "View alone must not quit")
+	await _hold(6, JOY_BUTTON_START, true)
+	await _step(60)
+	_expect(quits[0] == 0, "a short hold must not quit")
+	await _step(90)
+	_expect(quits[0] == 1, "holding View and Menu must quit once")
+	await _hold(6, JOY_BUTTON_BACK, false)
+	await _hold(6, JOY_BUTTON_START, false)
+
+
+func _hold(device: int, button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = device
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await process_frame
 
 
 func _press(device: int, button: JoyButton) -> void:

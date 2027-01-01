@@ -21,6 +21,8 @@ Controller only.
 
 Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start.
 
+The game runs full screen and keeps the mouse pointer to itself. To quit from anywhere, hold View and Menu together for two seconds, or press Ctrl+Q on a keyboard.
+
 ## Terrain prototype (local setup)
 
 Terrain3D v1.1.0-stable is pinned and provisioned by the setup script. On Linux/SteamOS, the script builds its GDExtension from source for the target runtime; it requires git, a C++ build toolchain, Python and SCons. The Windows/macOS binaries come from the pinned upstream release archive.
