@@ -58,7 +58,8 @@ It should not own the lobby roster or cumulative session score. A challenge shou
 Separate **round outcome** from **session standings**:
 - The challenge reports a result for each participant (for example placement, score, completion state, or elimination state as applicable).
 - The mode coordinator interprets that result according to the active mode.
-- Party mode may aggregate results across several challenges.
+- Party mode uses straightforward cumulative point accumulation across regular challenges and the final boss. Ties are allowed; no tie-breaker or more elaborate scoring system is currently specified.
+- The final boss result must separately communicate whether the party passed and provide performance information that can affect each player's cumulative standings.
 - Individual challenge mode may display a standalone score or best result.
 - The session retains any cumulative values that the owner decides should persist in the lobby.
 
@@ -88,8 +89,9 @@ Lobby / Session
             |       +-- generate shared random route
             |       +-- for each required route stop: transition -> run challenge -> result
             |       +-- update party standings
-            |       +-- final boss challenge -> final result
-            |       +-- final standings / world beaten
+            |       +-- final boss scene -> pass/fail + performance result
+            |       +-- add boss points -> final standings
+            |       +-- world beaten only if boss passed
             |
             +-- Individual Challenge
             |       |
@@ -115,9 +117,9 @@ The owner has clarified that travel between mini-games is primarily a **presenta
 
 Architecturally, this suggests keeping route data separate from a map-presentation/transition layer. The route generator decides which authored locations are visited and their order (or branching options); the presentation layer visualizes movement between them and transitions into the selected challenge. Player icons moving across the map need not be the actual player-controlled gameplay characters, and should not imply that continuous island navigation is required.
 
-The route is generated once for the whole party at the start of the run. Players do not choose among branches during the run: the generated itinerary is shared, and the group completes every regular challenge on that route in sequence. The random selection/order creates replayability and anticipation. Keep open whether a run's route covers every catalogue location or a curated subset; the illustrative catalogue size does not imply that every location must be played in one session.
+The route is generated once for the whole party at the start of the run. Players do not choose among branches during the run: the generated itinerary is shared, and the group completes every regular challenge on that route in sequence. The random selection/order creates replayability and anticipation. Each generated route visits a configurable subset of the catalogue, not every location by default. The number of regular challenge stops is intentionally configurable rather than fixed; party progression requires completing every stop selected for that route.
 
-The party route culminates in a **final boss challenge**, a special end-of-run capstone intended to communicate that the group has beaten the world. Its mechanics, player topology (competitive/cooperative), and scoring relationship to the party standings are not yet defined. The procedural system should select and connect existing locations; it should not be treated as a terrain generator.
+The party route culminates in a **final boss challenge** implemented as a dedicated, controlled scene that the party fights through. It has two roles: a pass/fail gate for world completion (failure means the party has not beaten the world) and a scored challenge that contributes to cumulative party standings. A narrow pass should score differently from a strong performance, although the exact performance measures and point mapping remain open. The boss is therefore not merely a ceremonial cutscene or a separate score-free bonus round. The procedural system should select and connect existing locations; it should not be treated as a terrain generator.
 
 The island is therefore the shared world and authored content container. Some challenge locations may still hand off to compact purpose-built arenas or reusable arena templates if their mechanics require it, but those activities are selected as part of the route rather than requiring a newly generated overworld. Activities that do not need the 3D island remain possible, but should be justified by their design.
 
@@ -136,7 +138,7 @@ Do not force every activity into the island solely because it exists. Conversely
 ## Decisions still required
 
 - Confirm what the three play experiences mean to the owner, especially casual lobby versus individual challenge.
-- Define party-mode route length and catalogue coverage, route generation constraints, tournament scoring/ties, and final boss rules. Current direction is one randomly generated shared route with every challenge on that route mandatory (no player destination choices), followed by a final boss challenge; travel is shown through map-based presentation transitions rather than continuous manual travel.
+- Define route-generation constraints and how configurable route length is exposed. The current direction is a shared random route through a configurable subset of the catalogue; every selected regular challenge is mandatory, followed by a controlled final boss scene. Simple cumulative points are used across regular challenges and the boss, ties are allowed, and boss success is a separate world-completion gate. Boss mechanics and the points awarded for different levels of boss performance remain open.
 - Agree what counts as a challenge and what result data every challenge must return.
 - Decide whether a challenge can involve teams, uneven teams, solo play, or CPU opponents.
 - Decide which activities live in the party overworld versus separate arenas, and how the overworld hands off to them.
