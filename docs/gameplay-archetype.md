@@ -42,7 +42,11 @@ This means the island map communicates the route and gives the party session a s
 
 A party run is intended to end with a **final boss challenge**. This is a special concluding challenge that serves as the capstone and gives the group a clear sense that they have beaten the world. The boss challenge is part of the overall party experience, after the route's regular challenges.
 
-Still open: how many regular mini-games are in a party, whether the route visits every catalogue location or selects a subset, how the random route is assembled and constrained for variety, the final boss's mechanics and whether it is competitive or cooperative, and how points/ties and the overall winner interact with the boss result.
+Regular challenge count is configurable and intentionally not fixed at this stage. A generated route visits a subset of the authored catalogue; the number of stops can be adjusted through configuration. The party completes every regular challenge selected for that route.
+
+The final boss is a dedicated, controlled challenge scene that the party must fight through. It is both a pass/fail gate for completing the world and a scored challenge: failing means the party does not beat the world, while passing contributes to cumulative standings (including distinguishing a narrow pass from a strong performance). The exact boss mechanics and performance-to-points mapping remain open.
+
+Party scoring is currently simple cumulative point accumulation across regular challenges and the boss. Ties are allowed. More elaborate or interesting scoring systems are deliberately deferred; do not invent tie-breakers or bonus systems.
 
 ### Individual challenge mode
 
@@ -96,7 +100,7 @@ See [challenge flow](challenge-flow.md) for the current implemented session flow
 - Final theme, setting, characters, tone, and fiction.
 - Whether all mini-games use the island world or some use separate compact arenas/scenes.
 - Exact meaning and lifecycle of casual lobby mode.
-- Party-mode tournament length, selection, scoring, and finale.
+- Final theme, setting, characters, tone, and fiction.
 - Whether individual challenge mode is solo, group quick-play, or both.
 - Whether the game supports AI opponents and how they fill empty player slots.
 - How challenge difficulty scales with player count or skill.
