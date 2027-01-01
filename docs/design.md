@@ -21,7 +21,7 @@ The owner has since identified a broader party-game direction inspired especiall
 - A player who hits the water crashes. For now they respawn at the starting spot ([#20](https://github.com/aatrostle/deck-game/issues/20)).
 - Tentative, not final: in multiplayer a crashed player may be out for the rest of the round; playing solo, a crash may restart the round.
 - A free flight mode currently exists as a testing activity.
-- The current first placeholder challenge is a timed ring course: rings in order, a faster finish scores more (owner, 2026-12-31). It is a prototype, not a confirmed definition of the game's core content.
-- Exact mini-game rules, elimination, and session progression remain open. Party scoring currently uses simple cumulative points; ties are allowed.
+- The first representative mini-game is the jetpack ring course: simultaneous competition, sequential rings, jetpack boost with reduced turning responsiveness, punches that slow/displace opponents, checkpoint respawns, and points for successful hits and race/course performance. Lives and elimination remain undecided. See [the challenge definition](gameplay-archetype.md#first-representative-challenge-jetpack-ring-course) and [detailed rules](challenges/jetpack-ring-course.md).
+- Exact numeric scoring values and handling/punch tuning for the first challenge remain open. Elimination is undecided. Party scoring currently uses simple cumulative points; ties are allowed.
 
 See [engine-requirements.md](engine-requirements.md) for confirmed engine capabilities, platform targets, rendering constraints, input, split-screen, world and weather requirements.
