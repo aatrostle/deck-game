@@ -34,6 +34,8 @@ func _run() -> void:
 		_check_spawns(count)
 	if failed:
 		return
+	await _check_course_shape()
+	await _check_course_is_flyable()
 	await _check_stops()
 	await _check_moved_location()
 	await _check_boost()
@@ -69,6 +71,67 @@ func _check_spawns(count: int) -> void:
 			_expect(player.position.distance_to(run.players[other].position) > 2.0, "spawns must differ")
 		var viewport := run.split.views[i].get_child(0) as SubViewport
 		_expect(viewport.find_world_3d() == run.world.get_world_3d(), "views must share the world")
+
+
+# The terrain must make players climb, without burying a ring.
+func _check_course_shape() -> void:
+	var race := await _start_race()
+	var from := run.players[0].spawn_point
+	var climbs := 0
+	var length := 0.0
+	for i in race.centers.size():
+		var to := race.centers[i]
+		_expect(to.y - run.world.ground_at(to) >= race.definition.ring_radius, "ring %d is in the ground" % (i + 1))
+		_expect(to.y + race.definition.ring_radius < Player.CEILING, "ring %d is above the ceiling" % (i + 1))
+		var blocked := false
+		for step in 101:
+			var point := from.lerp(to, step / 100.0)
+			var ground := run.world.height_at(point)
+			_expect(ground + 2.0 * Player.HALF_HEIGHT + 2.0 < Player.CEILING, "leg %d cannot be flown over" % (i + 1))
+			blocked = blocked or ground > point.y
+		if blocked:
+			climbs += 1
+		length += _flat(from).distance_to(_flat(to))
+		from = to
+	print("Course: %d rings, %.0f m, %d legs blocked by terrain" % [race.centers.size(), length, climbs])
+	_expect(climbs >= 7, "the terrain must get in the way on at least seven legs")
+	_expect(length > 600.0 and length < 800.0, "the course should be about 680 m")
+
+
+# A simple pilot flies the whole course with the normal controls, without boost.
+func _check_course_is_flyable() -> void:
+	var race := await _start_race()
+	var one := run.players[0]
+	var camera := run.split.views[0].get_child(0).get_child(0) as FollowCamera
+	var crashes := [0]
+	one.crashed.connect(func() -> void: crashes[0] += 1)
+	var began := race.elapsed
+	Input.action_press(&"p1_forward")
+	for frame in 180 * 60:
+		if race.racers[0].next_ring >= race.centers.size():
+			break
+		var to := race.centers[race.racers[0].next_ring] - one.position
+		var flat := Vector3(to.x, 0.0, to.z)
+		camera.yaw = atan2(-flat.x, -flat.z)
+		var height := race.centers[race.racers[0].next_ring].y
+		for ahead in range(0, int(minf(flat.length(), 20.0)) + 1, 2):
+			height = maxf(height, run.world.ground_at(one.position + flat.normalized() * ahead) + 3.0)
+		Input.action_release(&"p1_rise")
+		Input.action_release(&"p1_sink")
+		if one.position.y < height - 0.3:
+			Input.action_press(&"p1_rise")
+		elif one.position.y > height + 0.5:
+			Input.action_press(&"p1_sink")
+		# Wait for height in front of a cliff rather than fly into it.
+		if height - one.position.y > 3.0:
+			Input.action_release(&"p1_forward")
+		else:
+			Input.action_press(&"p1_forward")
+		await physics_frame
+	for action: StringName in [&"p1_forward", &"p1_rise", &"p1_sink"]:
+		Input.action_release(action)
+	print("Pilot: %d of %d rings in %.1f s, %d crashes" % [race.racers[0].next_ring, race.centers.size(), race.elapsed - began, crashes[0]])
+	_expect(race.racers[0].time >= 0.0 and crashes[0] == 0, "the course must be flyable")
 
 
 func _check_stops() -> void:
@@ -110,14 +173,14 @@ func _check_stops() -> void:
 func _check_moved_location() -> void:
 	var anchor: Node3D = run.world.get_node("Locations/RingCourse")
 	var original := anchor.transform
-	anchor.transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(38, 3, 42))
+	anchor.transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-145, 3, 301))
 	_expect(run.start_stop(RACE), "the race must start at a moved location")
 	_check_spawns(4)
 	var race: JetpackRace = run.runtime
 	# A quarter turn takes local (x, z) to (z, -x).
-	_expect(_flat(run.players[0].position).distance_to(Vector2(38, 46.5)) < 0.01, "spawns must turn with the location")
-	_expect(_flat(race.centers[0]).distance_to(Vector2(22, 42)) < 0.01, "rings must turn with the location")
-	_expect(is_equal_approx(race.centers[0].y, run.world.ground_at(race.centers[0]) + 4.0), "ring height is above ground")
+	_expect(_flat(run.players[0].position).distance_to(Vector2(-149.5, 301)) < 0.01, "spawns must turn with the location")
+	_expect(_flat(race.centers[0]).distance_to(Vector2(-146, 353)) < 0.01, "rings must turn with the location")
+	_expect(is_equal_approx(race.centers[0].y, run.world.ground_at(race.centers[0]) + 5.0), "ring height is above ground")
 	_expect(race.passes(race.centers[0] - race.normals[0], race.centers[0] + race.normals[0], 0), "turned rings must register")
 	run.end_stop()
 	anchor.transform = original
@@ -130,7 +193,7 @@ func _check_boost() -> void:
 	_expect(race.try_boost(0), "boost must start")
 	_expect(one.speed_scale > 1.3 and one.acceleration_scale > 1.3 and one.turn_scale < 0.7, "boost trades turning for speed")
 	_expect(not race.try_boost(0), "boost cannot be restarted while on")
-	one.position.y += 15.0
+	one.position.y += 40.0
 	await _step(2)
 	Input.action_press(&"p1_forward")
 	await _step(60)
@@ -150,7 +213,7 @@ func _check_bash() -> void:
 	var race := await _start_race()
 	var one := run.players[0]
 	var two := run.players[1]
-	var high := one.position + Vector3.UP * 10.0
+	var high := one.position + Vector3.UP * 40.0
 	for i in 4:
 		run.players[i].position = high + Vector3(0, 0, 20 * i)
 		# The camera sets the player's camera_yaw every frame.

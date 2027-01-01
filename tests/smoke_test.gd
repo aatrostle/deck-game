@@ -121,7 +121,7 @@ func _check_island() -> void:
 	var terrain := world.terrain
 	_expect(terrain.ocean_enabled and terrain.ocean_material is ShaderMaterial, "ocean must be on")
 	_expect(terrain.material.world_background == Terrain3DMaterial.NONE, "flat world background must stay off")
-	_expect(terrain.data.get_region_locations().size() == 1, "island must be one terrain region")
+	_expect(terrain.data.get_region_locations().size() == 4, "island must be four terrain regions")
 	_expect(game.run.players.size() == 4 and game.run.split.views.size() == 4, "four players and four views")
 	var start: Vector3 = game.run.players[0].position
 	Input.action_press(&"p1_forward")
@@ -217,7 +217,7 @@ func _check_free_flight() -> void:
 	# Water: crash and respawn.
 	var crashes := [0]
 	one.crashed.connect(func() -> void: crashes[0] += 1)
-	one.position = Vector3(-10, 3, 40)
+	one.position = Vector3(-350, 3, 250)
 	Input.action_press(&"p1_sink")
 	await _step(120)
 	Input.action_release(&"p1_sink")
@@ -232,8 +232,8 @@ func _check_free_flight() -> void:
 
 # A point just above sea that is 0.2 to 0.4 deep, with the feet 0.5 above it.
 func _find_shallows() -> Vector3:
-	for x in range(1, 79):
-		for z in range(1, 79):
+	for x in range(-160, -130):
+		for z in range(380, 500):
 			var depth: float = -game.run.world.height_at(Vector3(x, 0, z))
 			if depth > 0.2 and depth < 0.4:
 				return Vector3(x, Player.HALF_HEIGHT + 0.5, z)

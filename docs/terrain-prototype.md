@@ -28,22 +28,32 @@ The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisi
 
 The first Deck build showed Terrain3D's gray/hatched placeholder material. The scene had explicitly enabled `show_checkered`, and Terrain3D 1.1.0 also uses its checker pattern when the texture list is empty. The scene now references a small project-owned grass texture asset through `Terrain3DAssets`; the headless smoke test checks that at least one Terrain3D texture asset is loaded.
 
-The generated heightfield uses a winding ridgeline, branching spurs, several distinct summit profiles, rolling lowlands, and a shallow basin. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
+The island layout is described below. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
 
 The single orbit camera of the prototype has been replaced by one follow camera per player; current controls are in the [README](../README.md#controls).
 
-**Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean covers submerged terrain.
+**Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues to 10 m below sea level outside the island, so the ocean covers submerged terrain.
 
 ### Keeping terrain out of the ocean
 
 Two terrain settings once put grass-textured ground at sea level, on top of the water:
 
-- The 257-sample heightmap was one sample wider than a 256 region, so the import made four regions, three of them almost entirely flat at 0 m. The runtime heightmap is now 256 x 256 over 79.6875 m (0.3125 m spacing), and the importer fails unless it produces one region.
+- A 257-sample heightmap was one sample wider than a 256 region, so the import made extra, almost entirely flat regions. The heightmap must be an exact number of regions wide, and the importer fails otherwise.
 - Terrain3D's default flat world background drew ground at 0 m beyond the regions. The terrain material now sets `world_background` to None.
 
-`shore_blend` is 1.0 so that water over the 2.56 m deep sea floor is opaque and the edge of the terrain stays hidden.
+`shore_blend` is 1.0 so that water over the 10 m deep sea floor is opaque and the edge of the terrain stays hidden.
 
 The initial water is intentionally calm; waves, reflections, refraction, shoreline foam, buoyancy, lakes, and rivers are later refinements.
+
+## Island layout (2026-12-31)
+
+About 1 km square: 1024 x 1024 samples at 1 m spacing over four 512 m regions, centred on the world origin so that later growth does not move anchors. Heights span 96 m. The owner wants room for at least 30 challenges, which may overlap and turn on and off.
+
+The generator builds a plain base and then separate features (hills, water, flat-topped rock, race walls), each with a limited reach, so editing one leaves other ground unchanged. It also writes `color.png`, imported as the Terrain3D colour map (seabed, sand, grass, rock, peak); the ground texture is neutral grey detail. Only the ring race area is designed in detail; other areas are rough shapes.
+
+The race route is written both in the generator (`ROUTE`) and in the race scene. Change them together.
+
+All collision is built at load, because players spread out and dynamic collision follows one point. Terrain detail also follows one point; whether distant players see a difference is not yet checked on hardware.
 
 ## Steam Deck packaging and validation
 
@@ -76,4 +86,25 @@ Do not claim terrain rendering, controller movement on the island, or Deck perfo
 
 ## Deferred
 
-Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, final island dimensions, region partitioning/streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
+Water waves/reflections/shoreline effects, buoyancy, lakes/rivers, vegetation, terrain painting/sculpting workflow, structures, region streaming, four-player terrain performance, and performance budgets remain follow-up work informed by the first playable terrain build.
+
+## Handoff: making the island natural (2026-12-31)
+
+Work continues on [PR #41](https://github.com/aatrostle/deck-game/pull/41) (branch `feature/island-1km`, not merged), tracked in [Issue #40](https://github.com/aatrostle/deck-game/issues/40).
+
+**Owner feedback:** the course and generation are great examples of the challenges wanted, but transitions are not natural: nearly sheer hills, large flat spaces, then sudden drop-offs. The owner may make a reference to work from.
+
+**Likely causes in `tools/island_terrain/generate.py` (from reading the code, not yet tested):**
+- Most land is a 3.5 m base with about 2 m of variation, so it reads as flat.
+- Race walls rise 13-21 m over about 6 m; mesas rise up to about 30 m over 10-14 m (`WALLS`, `MESAS`).
+- Features are separate shapes with no foothills joining them.
+
+**Ideas to try (proposals):** broad elevation from coast to interior; several scales of noise; foothills and wider slopes; a slope limit or erosion pass, with cliffs only where chosen; ridges that grow out of hills in place of straight walls. Boulders and trees after the land shape works.
+
+**Keep:** deterministic output, features with limited reach, `ROUTE` matching the race scene, the climbing and pilot checks in `tests/challenge_test.gd`. Gentler slopes widen features, so re-check ring clearance.
+
+**Useful reference from the owner:** photos or game screenshots of terrain he likes (with what he likes about each), a hand-drawn map, or a grayscale height image.
+
+**Still unchecked:** water under the Deck's renderer, frame rate, load time, human clean time. Local screenshots used software OpenGL and are no evidence for water.
+
+**Local testing:** Godot 4.8 from GitHub releases; `BUILD_LINUX_FROM_SOURCE=0 bash tools/prepare_terrain3d.sh`, then the generate, import and test steps in `.github/workflows/build.yml`. Do not commit the generated `.uid` files.

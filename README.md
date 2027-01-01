@@ -34,14 +34,14 @@ Generate the runtime heightmap and import it into Terrain3D before opening the p
 sudo apt-get install build-essential scons
 bash tools/prepare_terrain3d.sh
 python -m pip install -r tools/island_terrain/requirements.txt
-python tools/island_terrain/generate.py --output-dir assets/terrain/island --world-size 79.6875 --width 256 --height 256 --vertical-range 16
+python tools/island_terrain/generate.py --output-dir assets/terrain/island
 godot --headless --editor --import
 godot --headless --path . --script tools/import_terrain.gd
 godot --headless --editor --import
 godot --path .
 ~~~
 
-Generated source and Terrain3D data are intentionally not committed; reproduce them from the scripts above. The 80 m × 80 m / 16 m vertical dataset is a prototype scale only, not the final island size.
+Generated source and Terrain3D data are intentionally not committed; reproduce them from the scripts above. The island is about 1 km square (1024 samples at 1 m, four 512 m regions, centred on the world origin).
 
 ## Steam Deck setup (once)
 

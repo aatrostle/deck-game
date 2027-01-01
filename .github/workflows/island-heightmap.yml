@@ -11,12 +11,13 @@ on:
       resolution:
         description: Heightmap width and height in samples
         required: true
-        default: "257"
+        default: "1024"
         type: choice
         options:
           - "129"
           - "257"
           - "513"
+          - "1024"
 
 permissions:
   contents: read
