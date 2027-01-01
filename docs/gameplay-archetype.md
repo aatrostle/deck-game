@@ -100,7 +100,6 @@ See [challenge flow](challenge-flow.md) for the current implemented session flow
 - Final theme, setting, characters, tone, and fiction.
 - Whether all mini-games use the island world or some use separate compact arenas/scenes.
 - Exact meaning and lifecycle of casual lobby mode.
-- Final theme, setting, characters, tone, and fiction.
 - Whether individual challenge mode is solo, group quick-play, or both.
 - Whether the game supports AI opponents and how they fill empty player slots.
 - How challenge difficulty scales with player count or skill.
