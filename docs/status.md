@@ -4,20 +4,17 @@ _Last updated: 2026-12-31_
 
 ## Where the project is
 
-- Released: build 178, the Terrain3D island with ocean, player movement, jumping and an orbit camera (PR #17).
-- Owner-verified on Steam Deck: the island renders, the player moves and jumps on it, and the water looks right.
-- Platform, split-screen, input and lobby/session requirements are documented, but no menu, lobby or challenge is built.
+- The end-to-end loop is built with placeholder screens: menu, lobby for 1-4, split-screen, free flight, a timed ring course, scores and back to the lobby.
+- Owner-verified on Steam Deck (build 178): the island renders, the player moves and jumps on it, and the water looks right.
+- Owner play test of the loop (PR #32, 2026-12-31): works fine on first testing. Multiple players and frame rate were not tested.
 
 ## Next
 
-The first end-to-end play test: see the roadmap, Issue #30.
-
-## Known problems
-
-- Walking into the sea drops the player out of the world (#20).
-- The movement stick ignores the camera direction after orbiting (#21).
+Multiplayer and frame rate play test on the Deck, then refinement: see the roadmap, Issue #30.
 
 ## Not yet verified
 
+- Split-screen with more than one player on real hardware.
+- Reconnect with real controllers. Steam controller identity is not implemented.
 - Windows and macOS builds at runtime.
 - Steam Deck performance, including four players.

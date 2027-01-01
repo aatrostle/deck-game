@@ -22,7 +22,7 @@ The deterministic Python generator from PR #16 remains authoritative:
 
 Terrain3D accepts R16/raw heightmaps. The import process must supply dimensions and the height range/scale because those are not stored in the raw file. Preserve the generator's metadata and derive import settings from it; do not duplicate height decoding or create a second mesh/collision representation in GDScript.
 
-The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene remains at scenes/demo.tscn.
+The prototype now has a scripted import path: tools/prepare_terrain3d.sh provisions the pinned addon, then tools/import_terrain.gd configures the upstream importer from metadata and saves the Terrain3D data directory. Keep generated terrain data out of Git initially unless the resulting resource size and reproducibility review justify committing it. The original starter scene was removed when the game got its menu and lobby (2026-12-31).
 
 ## Visual prototype iteration
 
@@ -30,7 +30,7 @@ The first Deck build showed Terrain3D's gray/hatched placeholder material. The s
 
 The generated heightfield uses a winding ridgeline, branching spurs, several distinct summit profiles, rolling lowlands, and a shallow basin. The output remains deterministic R16 data and the existing Terrain3D importer remains authoritative for rendering and collision.
 
-The orbit camera is centered on the player. Right stick controls orbit; L2/R2 control zoom. Left-stick movement and A-button jumping remain unchanged. Camera framing and movement feel are tracked separately in [Issue #18](https://github.com/aatrostle/deck-game/issues/18).
+The single orbit camera of the prototype has been replaced by one follow camera per player; current controls are in the [README](../README.md#controls).
 
 **Ocean water is part of the main scene.** Terrain3D v1.1.0 provides a separate ocean clipmap mesh; the scene assigns Terrain3D's clipmap-compatible ocean `ShaderMaterial` through a project-owned resource. The shader is tuned for calm blue water and depth-based shoreline fading. The generated metadata defines sea level at normalized `0.20`; the importer maps that to world Y = 0 m, matching the Terrain3D node origin and ocean surface. The heightfield continues below sea level outside the island (`ocean_floor_normalized = 0.04`), so the ocean covers submerged terrain.
 
@@ -49,7 +49,6 @@ The initial water is intentionally calm; waves, reflections, refraction, shoreli
 
 Terrain3D's Linux/Vulkan support aligns with the Godot Forward+ project renderer. The CI/export workflow provisions the pinned v1.1.0 addon and builds Linux debug/release GDExtension libraries from the matching source tag. CI must fail on any `SCRIPT ERROR` during editor import, terrain import, or exported Linux runtime launch. A successful export alone does not establish Steam Deck compatibility.
 
-The original demo scene is a fallback for project development, not a second terrain implementation.
 
 ## Visual iteration validation
 

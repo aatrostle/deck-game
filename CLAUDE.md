@@ -33,6 +33,7 @@ Read this file and `AGENTS.md` for workflow rules. For a fresh agent session, us
 ## Repository layout
 
 - `scenes/` scenes, `scripts/` GDScript, `tests/` headless tests
+- `data/` challenge definitions
 - `assets/` project art and materials, `tools/` terrain generation, import and dependency setup
 - `export_presets.cfg` platform exports
 - `deck/update.sh` installs the latest release on the Deck

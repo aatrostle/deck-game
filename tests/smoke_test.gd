@@ -1,8 +1,10 @@
 extends SceneTree
 
-# Loads the Terrain3D island scene and independently checks terrain data,
-# generated physics collision, CharacterBody3D grounding, movement, and the
-# orbit camera setup. The original starter demo remains a guarded fallback.
+# Plays the whole loop with simulated controllers: menu, lobby, ring course,
+# scores, back to lobby, then free flight, plus the island and water checks.
+
+var game: Node
+var failed := false
 
 
 func _initialize() -> void:
@@ -10,104 +12,253 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
-	var player: CharacterBody3D = main.get_node("Player")
-	var terrain := main.get_node("Terrain") as Terrain3D
-	var camera_rig := main.get_node_or_null("CameraRig") as Node3D
-
-	if terrain == null:
-		_fail("main scene does not contain a Terrain3D node")
-		return
-	if camera_rig == null or camera_rig.get_node_or_null("Camera") == null:
-		_fail("main scene does not contain the orbit camera")
-		return
-	if terrain.assets == null or terrain.assets.get_texture_count() < 1:
-		_fail("Terrain3D has no configured texture assets")
-		return
-	if not terrain.ocean_enabled or terrain.ocean_material == null:
-		_fail("ocean must be enabled with its material assigned")
-		return
-	if not terrain.ocean_material is ShaderMaterial:
-		_fail("Terrain3D ocean must use the clipmap-compatible ShaderMaterial")
-		return
-	if (terrain.ocean_material as ShaderMaterial).shader == null:
-		_fail("Terrain3D ocean ShaderMaterial has no shader")
-		return
-	if terrain.data_directory != "res://assets/terrain/island/data":
-		_fail("Terrain3D data directory is not configured")
-		return
-
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
 	await process_frame
-	if terrain.material.world_background != Terrain3DMaterial.NONE:
-		_fail("Terrain3D world background must be off, or flat ground covers the ocean")
-		return
-	if terrain.data.get_region_locations().size() != 1:
-		_fail("island must import as exactly one terrain region")
-		return
-	if terrain.get_collision_target() != player:
-		_fail("Terrain3D collision_target is not bound to Player")
-		return
-	if terrain.get_clipmap_target() != player:
-		_fail("Terrain3D clipmap_target is not bound to Player")
-		return
 
-	terrain.snap()
-	await _step(300)
+	# Read before any terrain uses it: headless Terrain3D empties the list after a frame.
+	var assets: Terrain3DAssets = load("res://assets/terrain/terrain_assets.tres")
+	_expect(assets.get_texture_count() >= 1, "terrain needs its texture")
 
-	var position := player.global_position
-	var has_region := terrain.data.has_regionp(position)
-	var surface_height := terrain.data.get_surface_height(position)
-	var ray_result: Dictionary = {}
-	if is_finite(surface_height):
-		var ray_origin := Vector3(position.x, surface_height + 5.0, position.z)
-		ray_result = terrain.get_raycast_result(ray_origin, Vector3(0.0, -64.0, 0.0))
+	_check_session_rules()
+	_check_layouts()
 
-	if not has_region:
-		_fail("player is outside imported Terrain3D regions; " + _diagnostics(player, terrain, surface_height, ray_result))
-		return
-	if not is_finite(surface_height):
-		_fail("Terrain3D region exists but has no finite surface height; " + _diagnostics(player, terrain, surface_height, ray_result))
-		return
-	if ray_result.is_empty():
-		_fail("Terrain3D surface exists but generated physics collision is missing; " + _diagnostics(player, terrain, surface_height, ray_result))
-		return
-	if not player.is_on_floor():
-		_fail("Terrain3D raycast hits but CharacterBody3D did not ground; " + _diagnostics(player, terrain, surface_height, ray_result))
-		return
+	_expect(game.state == game.State.MENU, "game must open on the main menu")
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.LOBBY, "Play must open the lobby")
+	_expect(game.session.slots.is_empty(), "the press that opened the lobby must not also join")
+	for device in 4:
+		# Any button joins, not only A.
+		await _press(device, JOY_BUTTON_START if device == 2 else JOY_BUTTON_A)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.session.slots.size() == 4, "four controllers must take four slots")
+	await _press(5, JOY_BUTTON_A)
+	_expect(game.session.slots.size() == 4, "a fifth controller must not join")
 
-	var start_z := player.position.z
-	Input.action_press(&"move_forward")
+	await _press(1, JOY_BUTTON_B)
+	_expect(game.state == game.State.CONFIRM_CLOSE, "leaving must ask first")
+	await _press(1, JOY_BUTTON_A)
+	_expect(game.state == game.State.LOBBY and game.session.slots.size() == 4, "cancel must keep the lobby")
+
+	# Two identical controllers drop; one returns and presses a button.
+	game._on_joy_connection_changed(2, false)
+	game._on_joy_connection_changed(3, false)
+	game.session.slots[2].identity = "device-2"
+	game.session.slots[3].identity = "device-2"
+	game._on_joy_connection_changed(2, true)
+	_expect(not game.session.slots[2].connected, "an ambiguous return must wait for a press")
+	await _press(2, JOY_BUTTON_A)
+	_expect(game.session.slots[2].connected and InputMap.has_action(&"p3_rise"), "the press must restore player 3")
+	# The other one is now the only match, so it returns by itself.
+	game.session.slots[3].identity = "device-3"
+	game._on_joy_connection_changed(3, true)
+	_expect(game.session.slots[3].connected, "a single match must reconnect")
+
+	await _press(0, JOY_BUTTON_START)
+	_expect(game.state == game.State.SELECT, "Start must open challenge select")
+	await _press(0, JOY_BUTTON_DPAD_DOWN)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.PLAYING and game.course != null, "ring course must start")
+	if failed:
+		return
+	await _check_island()
+	await _check_course()
+
+	_expect(game.state == game.State.RESULTS, "finishing the course must show scores")
+	var first_total: int = game.session.slots[0].total
+	_expect(first_total > 100, "a finisher must score")
+	_expect(game.session.slots[1].total == 10, "one ring without finishing scores 10")
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.RESULTS, "scores must not be skipped by a held button")
+	await _step(90)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.LOBBY, "scores must return to the lobby")
+	_expect(game.session.slots.size() == 4 and game.session.slots[0].total == first_total, "lobby must keep players and totals")
+
+	await _check_free_flight()
+
+	await _press(0, JOY_BUTTON_B)
+	await _press(0, JOY_BUTTON_DPAD_DOWN)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.MENU and game.session.slots.is_empty(), "closing must reset the session")
+	_expect(not InputMap.has_action(&"p1_rise"), "closing must release player controls")
+
+	if not failed:
+		print("SMOKE TEST PASSED")
+		quit(0)
+
+
+func _check_session_rules() -> void:
+	var session := Session.new()
+	session.join(0, "pad-a")
+	session.join(1, "pad-b")
+	session.disconnect_device(0)
+	_expect(session.join(0, "new") == 2, "a new controller must not take a reserved slot")
+	_expect(session.reconnect(7, "pad-a") == 0, "a returning controller must get its slot back")
+	session.disconnect_device(7)
+	session.disconnect_device(1)
+	session.slots[1].identity = "pad-a"
+	_expect(session.reconnect(8, "pad-a") == -1, "identical controllers must not be guessed")
+	_expect(session.reconnect(9, "pad-a") == -1, "the second identical controller waits too")
+	_expect(session.reclaim(5) == -1, "only a returned controller can reclaim")
+	_expect(session.next_reclaim() == 0, "the lowest slot is asked for first")
+	_expect(session.reclaim(9) == 0 and session.reclaim(8) == 1, "presses restore slots in player order")
+	_expect(session.next_reclaim() == -1 and session.waiting.is_empty(), "nobody is left waiting")
+
+
+func _check_layouts() -> void:
+	var area := Vector2(1280, 800)
+	for count in range(1, 5):
+		_expect(SplitScreen.layout(count, area).size() == count, "one view per player")
+	var three := SplitScreen.layout(3, area)
+	_expect(three[0] == Rect2(0, 0, 1280, 400) and three[2] == Rect2(640, 400, 640, 400), "three player layout")
+
+
+func _check_island() -> void:
+	var world: World = game.world
+	var terrain := world.terrain
+	_expect(terrain.ocean_enabled and terrain.ocean_material is ShaderMaterial, "ocean must be on")
+	_expect(terrain.material.world_background == Terrain3DMaterial.NONE, "flat world background must stay off")
+	_expect(terrain.data.get_region_locations().size() == 1, "island must be one terrain region")
+	_expect(game.players.size() == 4 and game.split.views.size() == 4, "four players and four views")
+	var start: Vector3 = game.players[0].position
+	Input.action_press(&"p1_forward")
 	await _step(30)
-	Input.action_release(&"move_forward")
-	if player.position.z >= start_z - 1.0:
-		_fail("player did not move forward on the Terrain3D island")
-		return
+	_expect(game.players[0].position.distance_to(start) < 0.1, "players must wait for the countdown")
+	Input.action_release(&"p1_forward")
+	await _step(240)
+	for player: Player in game.players:
+		_expect(player.is_on_floor(), "player %d must stand on the terrain" % (player.index + 1))
 
-	main.queue_free()
+
+func _check_course() -> void:
+	var course: Course = game.course
+	var one: Player = game.players[0]
+	var two: Player = game.players[1]
+
+	# Pause freezes the clock.
+	await _press(0, JOY_BUTTON_START)
+	var clock := course.elapsed
+	await _step(30)
+	_expect(game.state == game.State.PAUSED and course.elapsed == clock, "pause must stop the round")
+	await _press(0, JOY_BUTTON_START)
+	_expect(game.state == game.State.PLAYING, "Start must resume")
+
+	await _fly_through(course, two)
+	_expect(course.next_ring[1] == 1 and course.next_ring[0] == 0, "rings count per player")
+	for ring in course.centers.size():
+		if game.state != game.State.PLAYING:
+			break
+		await _fly_through(course, one)
+	_expect(course.times[0] >= 0.0, "flying every ring must finish")
+	for i in range(1, 4):
+		course.times[i] = -1.0
+	course.elapsed = course.definition.time_limit
+	await _step(5)
+
+
+# Puts the player just before their next ring and lets the game move them on.
+func _fly_through(course: Course, player: Player) -> void:
+	var ring := course.next_ring[player.index]
+	var normal := course.normals[ring]
+	player.position = course.centers[ring] - normal
+	player.velocity = normal * Player.FLY_SPEED
+	course._previous[player.index] = player.position
+	await _step(20)
+
+
+func _check_free_flight() -> void:
+	await _press(0, JOY_BUTTON_START)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.PLAYING and game.course == null, "free flight must start")
+	if failed:
+		return
+	await _step(120)
+	var one: Player = game.players[0]
+	var two: Player = game.players[1]
+
+	# Real stick events move only their own player.
+	var start_one := one.position
+	var start_two := two.position
+	await _stick(1, JOY_AXIS_LEFT_Y, -1.0)
+	await _step(30)
+	await _stick(1, JOY_AXIS_LEFT_Y, 0.0)
+	_expect(two.position.z < start_two.z - 1.0, "stick up must move away from the camera")
+	_expect(one.position.distance_to(start_one) < 0.2, "one controller must not move another player")
+
+	# With the camera turned a quarter, forward follows it.
+	var camera := game.split.views[0].get_child(0).get_child(0) as FollowCamera
+	camera.yaw = PI / 2.0
+	await _step(2)
+	start_one = one.position
+	Input.action_press(&"p1_forward")
+	await _step(30)
+	Input.action_release(&"p1_forward")
+	_expect(one.position.x < start_one.x - 1.0 and absf(one.position.z - start_one.z) < 0.5,
+		"movement must be relative to the camera")
+
+	# Rise, then hover.
+	Input.action_press(&"p1_rise")
+	await _step(60)
+	Input.action_release(&"p1_rise")
+	await _step(60)
+	var height := one.position.y
+	await _step(60)
+	_expect(height > start_one.y + 3.0 and absf(one.position.y - height) < 0.1, "jetpack must rise and hold")
+
+	# Hovering low over shallow water holds; it must not set the player down in it.
+	var shallow := _find_shallows()
+	_expect(shallow != Vector3.ZERO, "test needs a shallow spot")
+	one.position = shallow
+	one.velocity = Vector3.ZERO
+	await _step(90)
+	_expect(one.position.distance_to(shallow) < 0.1, "hover over shallow water must hold")
+
+	# Water: crash and respawn.
+	var crashes := [0]
+	one.crashed.connect(func() -> void: crashes[0] += 1)
+	one.position = Vector3(-10, 3, 40)
+	Input.action_press(&"p1_sink")
+	await _step(120)
+	Input.action_release(&"p1_sink")
+	_expect(crashes[0] == 1, "touching the water must crash once")
+	_expect(one.position.distance_to(one.spawn_point) < 2.0, "crash must respawn at the start")
+
+	await _press(0, JOY_BUTTON_START)
+	await _press(0, JOY_BUTTON_DPAD_DOWN)
+	await _press(0, JOY_BUTTON_A)
+	_expect(game.state == game.State.LOBBY and game.world == null, "pause menu must return to the lobby")
+
+
+# A point just above sea that is 0.2 to 0.4 deep, with the feet 0.5 above it.
+func _find_shallows() -> Vector3:
+	for x in range(1, 79):
+		for z in range(1, 79):
+			var depth: float = -game.world.height_at(Vector3(x, 0, z))
+			if depth > 0.2 and depth < 0.4:
+				return Vector3(x, Player.HALF_HEIGHT + 0.5, z)
+	return Vector3.ZERO
+
+
+func _press(device: int, button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.device = device
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await process_frame
+
+
+func _stick(device: int, axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = device
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 	await process_frame
-	var demo: Node = load("res://scenes/demo.tscn").instantiate()
-	root.add_child(demo)
-	if demo.get_node_or_null("Player") == null:
-		_fail("original demo fallback is missing its player")
-		return
-
-	print("SMOKE TEST PASSED")
-	quit(0)
-
-
-func _diagnostics(player: CharacterBody3D, terrain: Terrain3D, surface_height: float, ray_result: Dictionary) -> String:
-	return "player_position=%s velocity=%s surface_height=%s collision_mode=%s collision_target=%s collision_target_position=%s clipmap_target=%s ray_hit=%s ray_collider=%s" % [
-		player.global_position,
-		player.velocity,
-		surface_height,
-		terrain.collision_mode,
-		terrain.get_collision_target(),
-		terrain.get_collision_target_position(),
-		terrain.get_clipmap_target(),
-		not ray_result.is_empty(),
-		str(ray_result.get("collider", "none")),
-	]
 
 
 func _step(frames: int) -> void:
@@ -115,6 +266,8 @@ func _step(frames: int) -> void:
 		await physics_frame
 
 
-func _fail(message: String) -> void:
-	printerr("SMOKE TEST FAILED: " + message)
-	quit(1)
+func _expect(condition: bool, message: String) -> void:
+	if not condition and not failed:
+		failed = true
+		printerr("SMOKE TEST FAILED: " + message)
+		quit(1)

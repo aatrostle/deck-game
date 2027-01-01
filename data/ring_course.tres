@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenge_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Ring course"
+description = "Fly through the rings in order. Fastest time scores most."
+rings = Array[Vector3]([Vector3(40, 4, 24), Vector3(56, 6, 28), Vector3(64, 8, 42), Vector3(55, 5, 58), Vector3(40, 9, 64), Vector3(24, 6, 56), Vector3(18, 4, 40), Vector3(28, 7, 27)])
+ring_radius = 3.0
+time_limit = 120.0
