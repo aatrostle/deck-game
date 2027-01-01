@@ -44,7 +44,7 @@ A party run is intended to end with a **final boss challenge**. This is a specia
 
 Regular challenge count is configurable and intentionally not fixed at this stage. A generated route visits a subset of the authored catalogue; the number of stops can be adjusted through configuration. The party completes every regular challenge selected for that route.
 
-The final boss is a dedicated, controlled challenge scene that the party must fight through. It is both a pass/fail gate for completing the world and a scored challenge: failing means the party does not beat the world, while passing contributes to cumulative standings (including distinguishing a narrow pass from a strong performance). The exact boss mechanics and performance-to-points mapping remain open.
+The final boss is unique to its world and is configured as a challenge, using the same general challenge model as the other activities: its own scene, controls, rules/objectives, completion condition, and scoring. It is simply the final challenge in that world's party-mode run, not a separate gameplay framework. The party must meet its completion condition to beat the world; its earned points are added to the same cumulative standings as the other challenges. The boss's specific mechanics and scoring rules are defined by that challenge.
 
 Party scoring is currently simple cumulative point accumulation across regular challenges and the boss. Ties are allowed. More elaborate or interesting scoring systems are deliberately deferred; do not invent tie-breakers or bonus systems.
 
