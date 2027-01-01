@@ -1,6 +1,6 @@
 # Game design
 
-This document captures high-level game direction. The emerging party-game concept is documented in [gameplay-archetype.md](gameplay-archetype.md), historical references in [party-game research](research/party-game-reference-research.md), and proposed system boundaries in [gameplay-architecture.md](gameplay-architecture.md). Engine and platform requirements are maintained separately in [engine-requirements.md](engine-requirements.md). The current lobby/session flow is in [challenge-flow.md](challenge-flow.md).
+This document captures high-level game direction. The emerging party-game concept is documented in [gameplay-archetype.md](gameplay-archetype.md), historical references in [party-game research](research/party-game-reference-research.md), and proposed system boundaries in [gameplay-architecture.md](gameplay-architecture.md). The island's composition and visual target are captured in [island concept and art direction](island-concept.md). Engine and platform requirements are maintained separately in [engine-requirements.md](engine-requirements.md). The current lobby/session flow is in [challenge-flow.md](challenge-flow.md).
 
 ## Current priority
 
