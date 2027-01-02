@@ -47,6 +47,7 @@ Players do not need to explore the island to discover or activate challenges. Th
 - `ChallengeDef` resources in `data/` name a world scene, optional location, runtime scene, optional environment and effect scene, and tuning. The challenge list is hard-coded in `game.gd`.
 - `scripts/challenge_coordinator.gd` owns the world, the current stop's runtime, players and views, and records points into `Session`. A run can hold several stops in one world; this is covered by `tests/challenge_test.gd`.
 - The menu only offers single challenges, each a one-stop run. There is no party mode or route yet.
+- Campaign/party route selection is not implemented yet; when it is added, it must filter candidate stops with `ChallengeDef.is_available_for_player_count()` before building the route.
 - The jetpack ring race is `scenes/challenges/jetpack_ring_race.tscn`; free flight is `scenes/challenges/free_flight.tscn`, which only holds spawn markers. The lake knock-off is `scenes/challenges/lake_knockoff.tscn`, a 2–4 player last-standing round on a warning-and-drop tile platform at the lower lake. Knock-off tuning lives in `data/lake_knockoff_config.tres`. The challenge opts into water-fall elimination; ordinary player crashes retain their existing checkpoint-respawn behavior.
 
 ## Still undecided
