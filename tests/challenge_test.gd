@@ -283,6 +283,9 @@ func _check_scoring() -> void:
 	race.free()
 
 func _check_knockoff() -> void:
+	_expect(not KNOCKOFF.is_available_for_player_count(1), "lake knock-off is unavailable to a solo lobby")
+	_expect(KNOCKOFF.is_available_for_player_count(2) and KNOCKOFF.is_available_for_player_count(4), "lake knock-off supports two through four players")
+	_expect(not KNOCKOFF.is_available_for_player_count(5), "lake knock-off rejects more than four players")
 	session.reset()
 	session.join(0, "solo")
 	PlayerInput.bind(0, 0)
