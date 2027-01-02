@@ -8,6 +8,8 @@
 script = ExtResource("1")
 title = "Lake knock-off"
 description = "Stay on the shrinking platform and bash rivals into the lake. 2–4 players."
+min_players = 2
+max_players = 4
 world_scene = ExtResource("2")
 runtime_scene = ExtResource("3")
 location_path = NodePath("Locations/LakeKnockoff")
