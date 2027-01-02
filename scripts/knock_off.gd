@@ -34,6 +34,8 @@ class Piece:
 	## Seconds into the round when it stops holding anyone.
 	var drop_at := 0.0
 	var dropped := false
+	## Flashing, about to drop.
+	var warning := false
 
 
 var definition: KnockOffDef
@@ -80,6 +82,22 @@ func setup(challenge: ChallengeDef, _world: World, flyers: Array[Player]) -> voi
 ## Where each view faces at the start.
 func look_target() -> Vector3:
 	return global_position + Vector3.UP * definition.ground_height
+
+
+## The banner for one player's view, or nothing while no ground is about to drop.
+func warning_for(player: Player) -> String:
+	var i := players.find(player)
+	var local := to_local(player.global_position)
+	var half := definition.piece_size / 2.0
+	var text := ""
+	for piece in pieces:
+		if not piece.warning:
+			continue
+		text = "GROUND WARNING"
+		if fighters[i].alive and absf(local.x - piece.body.position.x) <= half \
+				and absf(local.z - piece.body.position.z) <= half:
+			return "GROUND WARNING - MOVE!"
+	return text
 
 
 func alive_count() -> int:
@@ -302,6 +320,7 @@ func _restore_ground() -> void:
 		var piece := pieces[i]
 		piece.drop_at = definition.shrink_start + i * step
 		piece.dropped = false
+		piece.warning = false
 		piece.shape.disabled = false
 		piece.mesh.visible = true
 		piece.mesh.position = Vector3.ZERO
@@ -312,6 +331,7 @@ func _restore_ground() -> void:
 func _animate_ground(delta: float) -> void:
 	var breaking := phase == Phase.PLAY and alive_count() > 1
 	for piece in pieces:
+		piece.warning = false
 		if piece.dropped:
 			piece.mesh.position.y -= 6.0 * delta
 			piece.mesh.visible = piece.mesh.position.y > -2.5
@@ -320,6 +340,7 @@ func _animate_ground(delta: float) -> void:
 			piece.shape.disabled = true
 			piece.mesh.position = Vector3.ZERO
 		elif breaking and elapsed >= piece.drop_at - definition.warning_time:
+			piece.warning = true
 			var on := int(elapsed * 8.0) % 2 == 0
 			piece.material.albedo_color = WARNING if on else WARNING_FLASH
 			piece.mesh.position.x = 0.08 if on else -0.08

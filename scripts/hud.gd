@@ -10,6 +10,7 @@ var knock_off: KnockOff
 
 var _label := Label.new()
 var _message := Label.new()
+var _banner := Label.new()
 var _arrow := Polygon2D.new()
 
 
@@ -29,6 +30,16 @@ func _ready() -> void:
 	_message.add_theme_constant_override("outline_size", 8)
 	_message.add_theme_font_size_override("font_size", 48)
 	add_child(_message)
+	# Along the bottom: the top has the player's text and the build label.
+	_banner.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_banner.offset_top = -48.0
+	_banner.offset_bottom = -8.0
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_theme_color_override("font_color", KnockOff.WARNING)
+	_banner.add_theme_color_override("font_outline_color", Color.BLACK)
+	_banner.add_theme_constant_override("outline_size", 8)
+	_banner.add_theme_font_size_override("font_size", 28)
+	add_child(_banner)
 	_arrow.polygon = PackedVector2Array([Vector2(0, -22), Vector2(14, 14), Vector2(0, 6), Vector2(-14, 14)])
 	_arrow.color = Session.COLORS[player.index]
 	add_child(_arrow)
@@ -40,6 +51,7 @@ func _process(_delta: float) -> void:
 	_arrow.visible = false
 	if knock_off != null:
 		message = _knock_off_text(lines, message)
+		_banner.text = knock_off.warning_for(player)
 	if race != null:
 		var i := player.index
 		var racer := race.racers[i]
@@ -84,12 +96,13 @@ func _knock_off_text(lines: PackedStringArray, message: String) -> String:
 		KnockOff.Phase.COUNTDOWN:
 			return str(ceili(knock_off.wait_left))
 		KnockOff.Phase.BREAK, KnockOff.Phase.OVER:
-			var names: PackedStringArray = []
+			var numbers: PackedStringArray = []
 			for slot in knock_off.round_winners:
-				names.append("Player %d" % (slot + 1))
-			if names.size() == 1:
-				return "%s wins the round!" % names[0]
-			return "Tie!\n%s" % " and ".join(names)
+				numbers.append(str(slot + 1))
+			if numbers.size() == 1:
+				return "Player %s wins the round!" % numbers[0]
+			# Short enough for a quarter of the screen, even with four.
+			return "Tie!\nPlayers %s" % ", ".join(numbers)
 	if not fighter.alive:
 		return "Splash!" if player.crash_timer > 0.0 else "Out"
 	return "Bashed!" if fighter.slow_left > 0.0 else message

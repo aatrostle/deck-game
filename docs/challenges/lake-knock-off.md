@@ -20,6 +20,7 @@ Choices made while implementing. They are not owner decisions.
 
 - "Hover low" means the pack keeps you on the ground: rise and sink do nothing. Off the ground you fall, except during a dash, which holds your height for 0.2 s.
 - A dash pushes the rival the way the dash is going. Two players dashing into each other are both knocked back.
+- A "GROUND WARNING" banner shows at the bottom of each view while pieces flash, adding "MOVE!" for a player standing on one.
 - The ground is square pieces of 3 m, 12 m radius. Each flashes and shakes for 1.5 s, then drops. The last one drops about 60 s into the round.
 - "Fall together" means within 0.5 s. Each tied player gets the round.
 - A match is at most three rounds and ends early at two wins. Equal wins share a place.

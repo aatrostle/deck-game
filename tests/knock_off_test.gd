@@ -35,6 +35,7 @@ func _run() -> void:
 	await _check_bash()
 	await _check_ties()
 	await _check_match()
+	await _check_text()
 	run.end_run()
 	await _check_menu()
 	if not failed:
@@ -188,6 +189,34 @@ func _lose_round(knock: KnockOff, loser: int) -> void:
 	await _step(40)
 
 
+# The warning banner, and the tie message.
+func _check_text() -> void:
+	var knock := await _start(4)
+	var rules := knock.definition
+	var one := run.players[0]
+	_expect(_hud(0)._banner.text == "", "no banner before the ground breaks")
+	var first := knock.pieces[0]
+	knock.elapsed = rules.shrink_start - rules.warning_time + 0.1
+	await _step(3)
+	_expect(_hud(0)._banner.text == "GROUND WARNING", "a banner warns everyone")
+	one.position = knock.global_position + first.body.position + Vector3.UP * 1.4
+	await _step(2)
+	_expect(_hud(0)._banner.text.ends_with("MOVE!"), "and tells whoever stands on it to move")
+	_expect(not _hud(1)._banner.text.ends_with("MOVE!"), "but not the others")
+	for player in run.players:
+		player.crash()
+	await _step(60)
+	_expect(_hud(0)._banner.text == "", "the banner goes with the round")
+	_expect(_hud(0)._message.text == "Tie!\nPlayers 1, 2, 3, 4", "a four-way tie stays short")
+
+
+func _hud(i: int) -> Hud:
+	for child in run.split.views[i].get_child(0).get_children():
+		if child is Hud:
+			return child
+	return null
+
+
 # The menu refuses one player, and starts with two.
 func _check_menu() -> void:
 	var game: Node = load("res://scenes/main.tscn").instantiate()
@@ -201,6 +230,14 @@ func _check_menu() -> void:
 	game.session.join(1, "pad-b")
 	game._confirm()
 	_expect(game.state == game.State.PLAYING and game.run.runtime is KnockOff, "two players can")
+	var knock: KnockOff = game.run.runtime
+	knock.fighters[0].wins = 1
+	knock.round_number = knock.definition.rounds
+	knock._finish()
+	await _step(3)
+	var body: String = game.body_label.text
+	_expect("Player 1: 1st, won 1 round, 50 points, total 50" in body, "the winner's score line")
+	_expect("Player 2: 2nd, won 0 rounds, 35 points, total 35" in body, "the loser's score line")
 
 
 # A fresh match, past the countdown.

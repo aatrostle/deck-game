@@ -251,7 +251,11 @@ func _render() -> void:
 			title = "Scores"
 			for i in session.slots.size():
 				var slot := session.slots[i]
-				lines.append("Player %d: %sround %d, total %d" % [i + 1, _race_summary(i), slot.round_score, slot.total])
+				var knock_off := _knock_off_summary(i)
+				if knock_off.is_empty():
+					lines.append("Player %d: %sround %d, total %d" % [i + 1, _race_summary(i), slot.round_score, slot.total])
+				else:
+					lines.append("Player %d: %s, %d points, total %d" % [i + 1, knock_off, slot.round_score, slot.total])
 			hint = "A: back to the lobby"
 	var next := session.next_reclaim()
 	if next != -1 and state != State.PLAYING:
@@ -274,11 +278,18 @@ func _race_summary(slot: int) -> String:
 	for result in run.results:
 		if result.slot != slot:
 			continue
-		if result is KnockOffResult:
-			return "%d round wins, " % result.round_wins
 		var outcome := "%d rings" % result.rings_passed
 		if result.finished:
 			var places := ["1st", "2nd", "3rd", "4th"]
 			outcome = "%s in %.1f s" % [places[result.place - 1], result.time]
 		return "%s, %d bashes, " % [outcome, result.bashes]
+	return ""
+
+
+func _knock_off_summary(slot: int) -> String:
+	for result in run.results:
+		if result.slot == slot and result is KnockOffResult:
+			var places := ["1st", "2nd", "3rd", "4th"]
+			var rounds := "round" if result.round_wins == 1 else "rounds"
+			return "%s, won %d %s" % [places[result.place - 1], result.round_wins, rounds]
 	return ""
