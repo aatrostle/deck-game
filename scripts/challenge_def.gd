@@ -5,6 +5,12 @@ extends Resource
 
 @export var title := ""
 @export var description := ""
+## Inclusive lobby-size bounds used by menus and campaign route selection.
+@export_range(1, 4) var min_players := 1
+@export_range(1, 4) var max_players := 4
+
+func is_available_for_player_count(player_count: int) -> bool:
+	return player_count >= min_players and player_count <= max_players
 
 @export_group("Scenes")
 @export var world_scene: PackedScene
