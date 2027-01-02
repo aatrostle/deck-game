@@ -12,17 +12,18 @@ The owner's current inspiration is **Fuzion Frenzy**: a collection of varied rea
 
 The game is not defined by one activity such as flying or racing. Those are possible mechanics and challenge types within the broader catalogue.
 
-## Experience pillars (proposed)
+## Experience pillars
 
-1. **Immediate group play:** get one to four local players into an activity with minimal setup and waiting.
-2. **Variety:** challenges test different skills and create different kinds of interaction.
-3. **Readable rules:** explain the objective, controls, success condition, and failure condition quickly.
-4. **Friendly competition:** make wins, losses, close finishes, and funny failures clear and memorable.
-5. **Replayability:** support both a quick individual replay and a longer sequence of different games.
-6. **Accessible depth:** easy to understand on the first attempt, with enough movement, timing, tactics, or mastery to reward practice.
-7. **Consistent session flow:** players and their session context should not be needlessly rebuilt between games.
+1. **Solo-first, couch co-op by expansion (owner-confirmed):** every activity should be a fun, meaningfully challenging solo experience wherever its mechanics allow, and should extend naturally when friends join through local couch co-op. Solo is a first-class experience, not a reduced mode or an afterthought. Multiplayer may add competition, cooperation, shared hazards, or different pacing/objectives; it should make the activity even better without being required to make it worthwhile. Genuinely multiplayer-dependent exceptions are allowed when a satisfying solo version would compromise the design.
+2. **Immediate group play:** get one to four local players into an activity with minimal setup and waiting.
+3. **Variety:** challenges test different skills and create different kinds of interaction.
+4. **Readable rules:** explain the objective, controls, success condition, and failure condition quickly.
+5. **Friendly competition:** make wins, losses, close finishes, and funny failures clear and memorable.
+6. **Replayability:** support both a quick individual replay and a longer sequence of different games.
+7. **Accessible depth:** easy to understand on the first attempt, with enough movement, timing, tactics, or mastery to reward practice.
+8. **Consistent session flow:** players and their session context should not be needlessly rebuilt between games.
 
-These pillars are proposed from the reference research and require owner review.
+The solo-first/couch-co-op principle is owner-confirmed. The remaining pillars are design guidance synthesized from the reference research.
 
 ## Play experiences / modes
 
