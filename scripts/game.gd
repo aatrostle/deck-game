@@ -38,7 +38,10 @@ func options() -> PackedStringArray:
 		State.SELECT:
 			var names: PackedStringArray = []
 			for definition in CHALLENGES:
-				names.append(definition.title)
+				var name := definition.title
+				if not definition.is_available_for_player_count(session.slots.size()):
+					name += " — requires %d–%d players" % [definition.min_players, definition.max_players]
+				names.append(name)
 			names.append("Back to lobby")
 			return names
 		State.CONFIRM_CLOSE:
@@ -87,9 +90,14 @@ func _may_use_menu(device: int) -> bool:
 
 func _move(step: int) -> void:
 	var count := options().size()
-	if count > 0:
+	for _attempt in count:
 		selected = posmod(selected + step, count)
-		_render()
+		if _option_enabled(selected):
+			_render()
+			return
+
+func _option_enabled(index: int) -> bool:
+	return state != State.SELECT or index >= CHALLENGES.size() or CHALLENGES[index].is_available_for_player_count(session.slots.size())
 
 func _confirm() -> void:
 	match state:
@@ -97,7 +105,9 @@ func _confirm() -> void:
 			if selected == 0: _show(State.LOBBY)
 			else: get_tree().quit()
 		State.SELECT:
-			if selected < CHALLENGES.size(): start_challenge(CHALLENGES[selected])
+			if selected < CHALLENGES.size():
+				if _option_enabled(selected): start_challenge(CHALLENGES[selected])
+				else: return
 			else: _show(State.LOBBY)
 		State.CONFIRM_CLOSE:
 			if selected == 1: _close_lobby()
@@ -203,7 +213,12 @@ func _render() -> void:
 	if not choices.is_empty():
 		lines.append("")
 		for i in choices.size():
-			lines.append(("> %s <" if i == selected else "%s") % choices[i])
+			var prefix := "> " if i == selected else ""
+			var suffix := " <" if i == selected else ""
+			if not _option_enabled(i):
+				lines.append("× " + choices[i])
+			else:
+				lines.append(prefix + choices[i] + suffix)
 	lines.append("")
 	lines.append(hint)
 	title_label.text = title
