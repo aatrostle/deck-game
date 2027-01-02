@@ -6,7 +6,8 @@ extends Node
 enum State { MENU, LOBBY, SELECT, CONFIRM_CLOSE, PLAYING, PAUSED, RESULTS }
 
 const CHALLENGES: Array[ChallengeDef] = [
-	preload("res://data/free_flight.tres"), preload("res://data/ring_course.tres")]
+	preload("res://data/free_flight.tres"), preload("res://data/ring_course.tres"),
+	preload("res://data/knock_off.tres")]
 const RESULTS_INPUT_DELAY := 1.0
 
 var session := Session.new()
@@ -120,7 +121,8 @@ func _confirm() -> void:
 				get_tree().quit()
 		State.SELECT:
 			if selected < CHALLENGES.size():
-				start_challenge(CHALLENGES[selected])
+				if session.slots.size() >= CHALLENGES[selected].min_players:
+					start_challenge(CHALLENGES[selected])
 			else:
 				_show(State.LOBBY)
 		State.CONFIRM_CLOSE:
@@ -236,6 +238,8 @@ func _render() -> void:
 			title = "Choose a challenge"
 			if selected < CHALLENGES.size():
 				hint = CHALLENGES[selected].description
+				if session.slots.size() < CHALLENGES[selected].min_players:
+					hint = "Needs %d players: go back and join" % CHALLENGES[selected].min_players
 		State.CONFIRM_CLOSE:
 			title = "Close the lobby?"
 		State.PAUSED:
@@ -247,7 +251,11 @@ func _render() -> void:
 			title = "Scores"
 			for i in session.slots.size():
 				var slot := session.slots[i]
-				lines.append("Player %d: %sround %d, total %d" % [i + 1, _race_summary(i), slot.round_score, slot.total])
+				var knock_off := _knock_off_summary(i)
+				if knock_off.is_empty():
+					lines.append("Player %d: %sround %d, total %d" % [i + 1, _race_summary(i), slot.round_score, slot.total])
+				else:
+					lines.append("Player %d: %s, %d points, total %d" % [i + 1, knock_off, slot.round_score, slot.total])
 			hint = "A: back to the lobby"
 	var next := session.next_reclaim()
 	if next != -1 and state != State.PLAYING:
@@ -275,4 +283,13 @@ func _race_summary(slot: int) -> String:
 			var places := ["1st", "2nd", "3rd", "4th"]
 			outcome = "%s in %.1f s" % [places[result.place - 1], result.time]
 		return "%s, %d bashes, " % [outcome, result.bashes]
+	return ""
+
+
+func _knock_off_summary(slot: int) -> String:
+	for result in run.results:
+		if result.slot == slot and result is KnockOffResult:
+			var places := ["1st", "2nd", "3rd", "4th"]
+			var rounds := "round" if result.round_wins == 1 else "rounds"
+			return "%s, won %d %s" % [places[result.place - 1], result.round_wins, rounds]
 	return ""

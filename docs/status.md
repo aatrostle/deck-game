@@ -12,12 +12,15 @@ _Last updated: 2027-01-01_
 
 - The island is about 1 km square with a central mountain, gentler hills, lakes, a river and coves, and the ring race is a 15-ring, 680 m lap ([Issue #40](https://github.com/aatrostle/deck-game/issues/40)). Checked headless and with software rendering only.
 
+- A second mini-game, lake knock-off ([Issue #78](https://github.com/aatrostle/deck-game/issues/78)), is built as a first playable on the lower lake. Checked headless only.
+
 ## Next
 
 Multiplayer and frame rate play test on the Deck, then refinement: see the roadmap, Issue #30.
 
 ## Not yet verified
 
+- Lake knock-off on the Deck: feel, knockback, warning visibility, split screen and frame rate.
 - The reshaped 1 km island on the Deck: looks, water, course feel, clean time and load time.
 - The ring race with several players, the dash bash, points and the time limit.
 - Split-screen with more than one player on real hardware.

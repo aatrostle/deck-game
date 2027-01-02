@@ -22,8 +22,9 @@ var definition: ChallengeDef
 var runtime: Node3D
 var split: SplitScreen
 var players: Array[Player] = []
-## The last finished race, for the score screen. Empty otherwise.
-var results: Array[JetpackResult] = []
+## The last finished challenge's JetpackResult or KnockOffResult list, for the
+## score screen. Empty otherwise.
+var results: Array = []
 
 var _world_scene: PackedScene
 
@@ -119,6 +120,7 @@ func _spawn_players() -> void:
 
 func _add_views() -> void:
 	var race := runtime as JetpackRace
+	var knock_off := runtime as KnockOff
 	split = SplitScreen.new()
 	views.add_child(split)
 	for player in players:
@@ -134,6 +136,9 @@ func _add_views() -> void:
 			# Start out looking toward the first ring.
 			var ahead := race.centers[0] - player.position
 			camera.yaw = atan2(-ahead.x, -ahead.z)
+		if knock_off != null:
+			var inward := knock_off.look_target() - player.position
+			camera.yaw = atan2(-inward.x, -inward.z)
 		viewport.add_child(camera)
 		camera.current = true
 		camera.update()
@@ -141,13 +146,14 @@ func _add_views() -> void:
 		hud.player = player
 		hud.camera = camera
 		hud.race = race
+		hud.knock_off = knock_off
 		viewport.add_child(hud)
 		if player.index == 0:
 			world.terrain.set_camera(camera)
 
 
-func _on_runtime_finished(race_results: Array[JetpackResult]) -> void:
-	results = race_results
+func _on_runtime_finished(round_results: Array) -> void:
+	results = round_results
 	var points: Array[int] = []
 	points.resize(session.slots.size())
 	points.fill(0)

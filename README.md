@@ -18,6 +18,7 @@ Controller only.
 | Menus | D-pad or left stick up/down, A to confirm, B to go back |
 | Lobby | Any button to join, then Start to choose a challenge, B to close the lobby |
 | Playing | Left stick to move (relative to your camera), A or R2 to rise, B or L2 to sink, right stick to orbit, Y to change zoom, Start to pause |
+| Lake knock-off (2-4 players) | X or L1 to dash where the left stick points and bash rivals off the ground; rise and sink do nothing |
 | Ring race | R1 to boost, X or L1 to dash where the left stick points (forward if centred) and bash rivals in the way |
 
 Let go of rise and sink in the air to hover. Near the ground the jetpack sets you down. Touching the water sends you back to your start, or in the ring race to the last ring you passed.
