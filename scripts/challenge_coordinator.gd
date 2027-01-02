@@ -1,40 +1,25 @@
 class_name ChallengeCoordinator
 extends Node
 
-## Owns a run: one world, and one challenge stop at a time inside it. The lobby
-## Session belongs to the caller and is only given each stop's points.
-##
-## A single challenge is a run of one stop: start_stop(), then end_run(). A run
-## of several stops calls start_stop() for each and end_run() after the last.
-
-## The stop is over and its points are recorded. Nothing has been freed yet.
 signal stop_finished
 
 const PLAYER := preload("res://scenes/player.tscn")
-## Render layer for things only one player sees: this plus the player's index.
 const FIRST_PRIVATE_LAYER := 11
 
 var session: Session
-## Where the split-screen views go.
 var views: Node
 var world: World
 var definition: ChallengeDef
 var runtime: Node3D
 var split: SplitScreen
 var players: Array[Player] = []
-## The last finished race, for the score screen. Empty otherwise.
 var results: Array[JetpackResult] = []
-
 var _world_scene: PackedScene
-
 
 func setup(lobby: Session, view_parent: Node) -> void:
 	session = lobby
 	views = view_parent
 
-
-## Starts a challenge, loading its world only if this run does not have it.
-## Returns false, with an error, if the definition cannot be started.
 func start_stop(next: ChallengeDef) -> bool:
 	end_stop()
 	if next.world_scene == null or next.runtime_scene == null:
@@ -51,10 +36,14 @@ func start_stop(next: ChallengeDef) -> bool:
 	if location == null:
 		push_error("Challenge '%s': no location at '%s'." % [next.title, next.location_path])
 		return false
-
+	var candidate := next.runtime_scene.instantiate()
+	if candidate.has_method("can_start") and not candidate.can_start(session.slots.size()):
+		push_warning("Challenge '%s' needs at least two players." % next.title)
+		candidate.free()
+		return false
 	definition = next
 	results = []
-	runtime = definition.runtime_scene.instantiate()
+	runtime = candidate
 	location.add_child(runtime)
 	if definition.effect_scene != null:
 		runtime.add_child(definition.effect_scene.instantiate())
@@ -67,8 +56,6 @@ func start_stop(next: ChallengeDef) -> bool:
 	_add_views()
 	return true
 
-
-## Frees what this stop added. The world and the session stay.
 func end_stop() -> void:
 	if runtime == null:
 		return
@@ -83,14 +70,12 @@ func end_stop() -> void:
 	world.set_challenge_environment(null)
 	definition = null
 
-
 func end_run() -> void:
 	end_stop()
 	if world != null:
 		_discard(world)
 		world = null
 	_world_scene = null
-
 
 func set_paused(paused: bool) -> void:
 	var mode := Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
@@ -99,26 +84,24 @@ func set_paused(paused: bool) -> void:
 	if runtime != null:
 		runtime.process_mode = mode
 
-
 func _discard(node: Node) -> void:
 	node.get_parent().remove_child(node)
 	node.queue_free()
-
 
 func _spawn_players() -> void:
 	for i in session.slots.size():
 		var marker: Node3D = runtime.get_node("Spawns/Player%d" % (i + 1))
 		var spawn := marker.global_position
-		spawn.y = world.ground_at(spawn) + Player.HALF_HEIGHT + 0.3
+		spawn.y = maxf(world.ground_at(spawn) + Player.HALF_HEIGHT + 0.3, spawn.y)
 		var player: Player = PLAYER.instantiate()
 		player.setup(i, spawn, Session.COLORS[i])
 		world.add_child(player)
 		players.append(player)
 	world.players = players
 
-
 func _add_views() -> void:
 	var race := runtime as JetpackRace
+	var knockoff := runtime as LakeKnockoff
 	split = SplitScreen.new()
 	views.add_child(split)
 	for player in players:
@@ -131,9 +114,10 @@ func _add_views() -> void:
 			if other != player.index:
 				camera.set_cull_mask_value(FIRST_PRIVATE_LAYER + other, false)
 		if race != null:
-			# Start out looking toward the first ring.
 			var ahead := race.centers[0] - player.position
 			camera.yaw = atan2(-ahead.x, -ahead.z)
+		elif knockoff != null:
+			camera.yaw = PI
 		viewport.add_child(camera)
 		camera.current = true
 		camera.update()
@@ -141,10 +125,10 @@ func _add_views() -> void:
 		hud.player = player
 		hud.camera = camera
 		hud.race = race
+		hud.knockoff = knockoff
 		viewport.add_child(hud)
 		if player.index == 0:
 			world.terrain.set_camera(camera)
-
 
 func _on_runtime_finished(race_results: Array[JetpackResult]) -> void:
 	results = race_results

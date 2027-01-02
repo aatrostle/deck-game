@@ -1,8 +1,7 @@
 class_name JetpackResult
 extends RefCounted
 
-## One player's outcome of a jetpack ring race.
-
+## One player's outcome; shared by the existing score/session handoff.
 var slot := 0
 var finished := false
 ## Seconds, or -1 if unfinished.
@@ -14,3 +13,5 @@ var rings_passed := 0
 var bashes := 0
 var bash_points := 0
 var points := 0
+## Optional challenge-authored score-screen phrase.
+var summary := ""

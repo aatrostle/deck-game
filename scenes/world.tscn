@@ -41,6 +41,9 @@ ocean_mesh_lods = 7
 [node name="RingCourse" type="Node3D" parent="Locations"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -145, 0, 301)
 
+[node name="LakeKnockoff" type="Node3D" parent="Locations"]
+position = Vector3(188, 0, 94)
+
 [node name="Focus" type="Node3D" parent="."]
 position = Vector3(-145, 10, 301)
 

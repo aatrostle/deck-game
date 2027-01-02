@@ -2,15 +2,14 @@ class_name Hud
 extends Control
 
 ## One player's text and ring arrow, drawn over their own view.
-
 var player: Player
 var camera: FollowCamera
 var race: JetpackRace
+var knockoff: LakeKnockoff
 
 var _label := Label.new()
 var _message := Label.new()
 var _arrow := Polygon2D.new()
-
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -32,8 +31,13 @@ func _ready() -> void:
 	_arrow.color = Session.COLORS[player.index]
 	add_child(_arrow)
 
-
 func _process(_delta: float) -> void:
+	if knockoff != null:
+		var state := "IN" if knockoff.alive[player.index] else "OUT"
+		_label.text = "Player %d\n%s  |  Players left: %d\nBash: X / L1" % [player.index + 1, state, knockoff.alive_count]
+		_message.text = knockoff.warning_text
+		_arrow.visible = false
+		return
 	var lines: PackedStringArray = ["Player %d" % (player.index + 1)]
 	var message := "Splash!" if player.crash_timer > 0.0 else ""
 	_arrow.visible = false
