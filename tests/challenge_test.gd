@@ -284,10 +284,13 @@ func _check_scoring() -> void:
 
 func _check_knockoff() -> void:
 	session.reset()
+	session.join(0, "solo")
+	PlayerInput.bind(0, 0)
+	_expect(not run.start_stop(KNOCKOFF), "lake knock-off must reject solo play")
+	session.reset()
 	for i in 2:
 		session.join(i, "knockoff-%d" % i)
 		PlayerInput.bind(i, i)
-	_expect(not run.start_stop(KNOCKOFF) if session.slots.size() == 1 else true, "two players are required")
 	_expect(run.start_stop(KNOCKOFF), "lake knock-off must start with two players")
 	var game := run.runtime as LakeKnockoff
 	_expect(game != null and game.tiles.size() == 49 and game.rings.size() == 4, "arena builds four edge-in rings of tiles")
@@ -300,6 +303,7 @@ func _check_knockoff() -> void:
 	run.players[1].global_position = game.global_position + Vector3(2.0, 2.2, 0)
 	run.players[0].velocity = Vector3.ZERO
 	run.players[1].velocity = Vector3.ZERO
+	run.players[0].camera_yaw = 0.0
 	game._try_bash(0, Vector2(1, 0))
 	await _step(1)
 	_expect(game.dash_hit[0] and run.players[1].velocity.x > 10.0, "knock-off bash uses strong knockback")
@@ -318,6 +322,10 @@ func _check_knockoff() -> void:
 		"knock-off points reach the session")
 	run.end_stop()
 	await process_frame
+	session.reset()
+	for i in 4:
+		session.join(i, "restored-%d" % i)
+		PlayerInput.bind(i, i)
 
 func _start_race() -> JetpackRace:
 	run.start_stop(RACE)
