@@ -2,9 +2,10 @@
 """Generate the deterministic island heightfield, colour map and review previews.
 
 Everything is laid out in world metres with the origin at the middle of the
-island, so growing the world later does not move anything. The land is a plain
-base plus separate features, each with a limited reach: editing one leaves the
-ground elsewhere unchanged.
+island, so growing the world later does not move anything. The land rises from
+the beaches to a central mountain, uneven at several scales, with separate
+features on top. Each feature has a limited reach: editing one leaves the ground
+elsewhere unchanged.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import struct
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PIL import Image
 
 DEFAULT_SEED = 20261230
@@ -36,137 +38,190 @@ ROUTE = [
     (-293, 165), (-275, 125), (-239, 95), (-195, 123), (-151, 137), (-101, 129),
     (-71, 169), (-73, 219), (-105, 261), (-145, 273),
 ]
-# Rock walls across the course: (leg ending at this ring, crest height, half length).
-WALLS = [(2, 13.0, 40.0), (5, 15.0, 34.0), (7, 21.0, 40.0), (11, 19.0, 38.0),
-         (12, 17.0, 36.0), (14, 18.0, 38.0), (15, 14.0, 30.0)]
-WALL_HALF_WIDTH = 10.0
-# Flat-topped rock: (x, z, top, radius, width of the slope around it).
-MESAS = [
-    # The two sides of the Notch.
-    (-151, 97, 30.0, 16.0, 14.0), (-150, 177, 28.0, 16.0, 14.0),
-    # Sea stacks in the bay.
-    (-269, 256, 11.0, 3.0, 5.0), (-298, 244, 15.0, 3.0, 5.0), (-268, 219, 9.0, 3.0, 5.0),
-    (-308, 222, 13.0, 3.0, 5.0), (-277, 194, 10.0, 3.0, 5.0),
-    # Canyon country.
-    (-300, -250, 30.0, 35.0, 12.0), (-210, -230, 24.0, 28.0, 10.0),
-    (-290, -150, 20.0, 30.0, 10.0), (-200, -135, 28.0, 32.0, 12.0),
-    # East plateau.
-    (265, -125, 16.0, 95.0, 35.0),
-    # West cliffs.
-    (-385, -20, 26.0, 40.0, 10.0), (-370, 70, 20.0, 30.0, 10.0),
-]
-# Round hills: (x, z, height, radius).
+# Ridges across the course: (leg ending at this ring, crest height, half length).
+RIDGES = [(2, 13.0, 55.0), (5, 14.0, 50.0), (7, 17.0, 55.0), (11, 17.0, 50.0),
+          (12, 15.0, 50.0), (14, 16.0, 50.0), (15, 13.0, 45.0)]
+# The central mountain: (x, z, height, radius).
+MOUNTAIN = (10.0, -80.0, 68.0, 220.0)
+# Rounded hills: (x, z, height, radius). Overlapping ones run together.
 HILLS = [
-    # Lookout, under ring 8.
-    (-239, 95, 32.0, 55.0),
-    # North mountains.
-    (-100, -300, 46.0, 110.0), (20, -340, 60.0, 130.0), (140, -290, 42.0, 105.0),
+    # Foothills and spurs around the mountain.
+    (-105, -165, 30.0, 110.0), (105, -185, 34.0, 120.0), (-60, -260, 22.0, 110.0),
+    (130, -20, 22.0, 95.0), (-95, -20, 20.0, 100.0),
+    # Northern range.
+    (60, -320, 24.0, 120.0), (175, -300, 20.0, 100.0),
+    # North west uplands.
+    (-285, -240, 26.0, 120.0), (-205, -175, 24.0, 110.0), (-330, -145, 18.0, 90.0),
+    # East downs.
+    (285, -140, 20.0, 150.0), (345, -30, 14.0, 95.0), (230, -250, 16.0, 100.0),
+    # Race country: the lookout under ring 8 and the two sides of the Notch.
+    (-239, 95, 28.0, 75.0), (-150, 82, 27.0, 62.0), (-150, 194, 24.0, 62.0),
     # South hills.
-    (30, 270, 20.0, 70.0), (100, 300, 15.0, 60.0), (60, 350, 12.0, 50.0),
-    # Lake country surrounds.
-    (330, 60, 14.0, 60.0), (170, 190, 10.0, 55.0),
+    (30, 270, 20.0, 110.0), (105, 330, 15.0, 85.0), (-30, 365, 12.0, 80.0),
+    # Western headland.
+    (-385, 45, 19.0, 90.0),
 ]
-# Water cut into the land: (points, half width).
+# Level ground kept for later places: (x, z, height, flat radius, blend width).
+SITES = [
+    (-325.0, -45.0, 5.0, 55.0, 90.0),  # airfield
+    (215.0, 285.0, 3.0, 40.0, 60.0),  # coastal town
+    (-130.0, -385.0, 3.0, 28.0, 55.0),  # fishing village
+]
+# The coast as radius against bearing (degrees from east, clockwise on the map).
+COAST = [
+    (0, 450), (18, 415), (32, 425), (45, 405), (55, 345), (68, 410), (82, 470),
+    (100, 435), (112, 478), (135, 455), (152, 415), (165, 455), (185, 462),
+    (200, 405), (213, 415), (225, 490), (240, 450), (255, 360), (268, 385),
+    (282, 465), (296, 470), (315, 445), (330, 370), (345, 435), (360, 450),
+]
+# Islets off the coast: (x, z, height, radius).
+ISLETS = [
+    (355, 355, 17.0, 52.0),  # lighthouse rock
+    (-405, -300, 8.0, 28.0), (425, -250, 10.0, 34.0), (-170, -455, 7.0, 24.0),
+    (465, 120, 6.0, 22.0),
+]
+# Water cut into the land: (points, half width, width of the banks, depth).
 WATERS = [
-    ([(-470, 262), (-372, 250), (-289, 236), (-281, 188)], 30.0),  # Stack Bay
-    ([(-72, 180), (-72, 202)], 27.0),  # Race lagoon
-    ([(215, 115), (255, 140)], 30.0),
-    ([(280, 210), (285, 235)], 24.0),
-    ([(190, 245), (200, 250)], 22.0),
+    ([(-470, 262), (-372, 250), (-289, 236), (-281, 188)], 12.0, 30.0, 4.0),  # Stack Bay
+    ([(-72, 180), (-72, 202)], 18.0, 20.0, 4.0),  # Race lagoon
+    ([(215, -75), (245, -58), (262, -28), (250, -8)], 22.0, 50.0, 4.0),  # Upper lake
+    ([(160, 82), (188, 98), (215, 92)], 24.0, 45.0, 4.0),  # Lower lake
+    ([(250, -10), (222, 12), (228, 42), (205, 66), (196, 92)], 5.0, 22.0, 3.0),  # Stream
+    ([(188, 98), (168, 128), (148, 158), (172, 192), (196, 222), (178, 252),
+      (154, 281), (171, 318), (203, 350), (196, 395), (215, 470)],
+     6.0, 24.0, 3.0),  # River to the sea
 ]
+# Sea stacks: (x, z, top, radius). The only sheer rock on the island.
+STACKS = [(-269, 256, 11.0, 3.0), (-298, 244, 15.0, 3.0), (-268, 219, 9.0, 3.0),
+          (-308, 222, 13.0, 3.0), (-277, 194, 10.0, 3.0)]
 SEABED = (40, 78, 96)
 SAND = (214, 190, 128)
 GRASS = (104, 148, 74)
+DEEP_GRASS = (78, 122, 66)
 ROCK = (132, 122, 110)
 PEAK = (178, 172, 164)
+SNOW = (232, 234, 236)
 
 
-def _smoothstep(value: float) -> float:
-    value = max(0.0, min(1.0, value))
+def _smooth(value):
+    value = np.clip(value, 0.0, 1.0)
     return value * value * (3.0 - 2.0 * value)
 
 
-def _segment_distance(x: float, z: float, a: tuple, b: tuple) -> float:
+def _noise(x, z, table, wavelength):
+    """Smooth value noise in -1..1, fixed to world positions."""
+    u, v = x / wavelength, z / wavelength
+    column, row = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = _smooth(u - column), _smooth(v - row)
+    size = table.shape[0]
+    c0, c1, r0, r1 = column % size, (column + 1) % size, row % size, (row + 1) % size
+    top = table[r0, c0] * (1 - fu) + table[r0, c1] * fu
+    bottom = table[r1, c0] * (1 - fu) + table[r1, c1] * fu
+    return top * (1 - fv) + bottom * fv
+
+
+def _segment_distance(x, z, a, b):
     dx, dz = b[0] - a[0], b[1] - a[1]
-    t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
-    return math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)
-
-
-def wall_segments() -> list[tuple[tuple, tuple, float]]:
-    """Each wall crosses the middle of its leg at right angles."""
-    walls = []
-    for ring, crest, half in WALLS:
-        a, b = ROUTE[ring - 1], ROUTE[ring]
-        middle = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-        length = math.dist(a, b)
-        across = (-(b[1] - a[1]) / length * half, (b[0] - a[0]) / length * half)
-        walls.append(((middle[0] - across[0], middle[1] - across[1]),
-                      (middle[0] + across[0], middle[1] + across[1]), crest))
-    return walls
+    t = np.clip(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0.0, 1.0)
+    return np.hypot(x - a[0] - t * dx, z - a[1] - t * dz)
 
 
 def height_field(width: int, height: int, seed: int, world_size: float) -> list[float]:
     """Return row-major ground heights in metres above the sea."""
     rng = random.Random(seed)
-    phases = [rng.uniform(-math.pi, math.pi) for _ in range(8)]
-    step_x = world_size / (width - 1)
-    step_z = world_size / (height - 1)
-    xs = [ORIGIN_M + column * step_x for column in range(width)]
-    zs = [ORIGIN_M + row * step_z for row in range(height)]
+    table = np.array([rng.uniform(-1.0, 1.0) for _ in range(128 * 128)]).reshape(128, 128)
+    x, z = np.meshgrid(ORIGIN_M + np.arange(width) * (world_size / (width - 1)),
+                       ORIGIN_M + np.arange(height) * (world_size / (height - 1)))
 
-    land: list[float] = []
-    for z in zs:
-        for x in xs:
-            angle = math.atan2(z, x)
-            coast = (465.0 + 24.0 * math.sin(3 * angle + 1) + 16.0 * math.sin(5 * angle)
-                     + 9.0 * math.sin(9 * angle + 2))
-            inland = _smoothstep((coast - math.hypot(x, z)) / 40.0)
-            rolling = (3.5 + 1.3 * math.sin(x / 23.0 + phases[0]) * math.cos(z / 29.0 + phases[1])
-                       + 0.8 * math.sin((x + z) / 17.0 + phases[2]))
-            land.append(OCEAN_FLOOR_M + inland * (rolling - OCEAN_FLOOR_M))
+    # Bending the positions a little keeps shapes from looking drawn with compasses.
+    wx = x + 14.0 * _noise(x + 311.0, z, table, 70.0)
+    wz = z + 14.0 * _noise(x, z + 173.0, table, 70.0)
 
-    def apply(low_x, high_x, low_z, high_z, change) -> None:
-        for row in range(max(0, int((low_z - ORIGIN_M) / step_z)),
-                         min(height, int((high_z - ORIGIN_M) / step_z) + 2)):
-            for column in range(max(0, int((low_x - ORIGIN_M) / step_x)),
-                                min(width, int((high_x - ORIGIN_M) / step_x) + 2)):
-                i = row * width + column
-                land[i] = change(xs[column], zs[row], land[i])
+    bearing = np.degrees(np.arctan2(z, x)) % 360.0
+    coast = np.interp(bearing, [c[0] for c in COAST], [c[1] for c in COAST])
+    coast += 24.0 * _noise(x, z, table, 75.0) + 9.0 * _noise(x, z, table, 23.0)
+    # Metres in from the shore; negative out at sea.
+    inland = coast - np.hypot(x, z)
 
+    # The land climbs from the beach towards the interior, uneven at three scales.
+    interior = _smooth((inland - 20.0) / 220.0)
+    uneven = (4.5 * _noise(x, z, table, 130.0) + 2.0 * _noise(x + 57.0, z, table, 55.0)
+              + 0.7 * _noise(x, z + 91.0, table, 24.0))
+    base = 2.2 + 6.0 * interior + uneven * (0.25 + 0.75 * _smooth((inland - 10.0) / 100.0))
+    base = np.maximum(base, 2.8)
+
+    # Hills share their height where they meet, so they join without stacking up.
+    total = np.zeros_like(x)
     for cx, cz, top, radius in HILLS:
-        def hill(x, z, ground, cx=cx, cz=cz, top=top, radius=radius):
-            # Rough flanks, fading out completely at the radius.
-            share = _smoothstep(1.0 - math.hypot(x - cx, z - cz) / radius)
-            rough = 1.0 + 0.08 * math.sin(x / 9.0 + phases[3]) * math.sin(z / 11.0 + phases[4])
-            return ground + max(0.0, top - 3.5) * share * rough
-        apply(cx - radius, cx + radius, cz - radius, cz + radius, hill)
+        share = np.clip(1.0 - ((wx - cx) ** 2 + (wz - cz) ** 2) / radius ** 2, 0.0, 1.0)
+        total += (max(0.0, top - 6.0) * share ** 2) ** 3
+    relief = np.cbrt(total)
 
-    for points, half in WATERS:
-        def water(x, z, ground, points=points, half=half):
-            distance = min(_segment_distance(x, z, a, b) for a, b in zip(points, points[1:]))
-            share = _smoothstep((half - distance) / 10.0)
-            return ground + (min(ground, -4.0) - ground) * share
-        apply(min(p[0] for p in points) - half, max(p[0] for p in points) + half,
-              min(p[1] for p in points) - half, max(p[1] for p in points) + half, water)
+    cx, cz, top, radius = MOUNTAIN
+    angle = np.arctan2(wz - cz, wx - cx)
+    # Spurs and gullies run down from the summit.
+    spurs = 1.0 + 0.20 * np.sin(5.0 * angle + 0.7) + 0.10 * np.sin(9.0 * angle + 2.1)
+    share = np.clip(1.0 - np.hypot(wx - cx, wz - cz) / (radius * spurs), 0.0, 1.0)
+    # Concave flanks that steepen towards a rounded summit.
+    peak = (top - 6.0) * (0.28 * share + 0.72 * share ** 2) * (1.0 + 0.05 * _noise(x, z, table, 30.0))
+    relief = np.cbrt(relief ** 3 + peak ** 3)
+    land = base + relief * _smooth(inland / 90.0)
 
-    # Rock goes on after the water, so stacks and walls can rise out of it.
-    for cx, cz, top, radius, slope in MESAS:
-        def mesa(x, z, ground, cx=cx, cz=cz, top=top, radius=radius, slope=slope):
-            edge = radius + 1.5 * math.sin(x / 5.0 + phases[5]) + 1.5 * math.sin(z / 6.0 + phases[6])
-            share = _smoothstep((edge + slope - math.hypot(x - cx, z - cz)) / slope)
-            return max(ground, ground + (top - ground) * share)
-        reach = radius + slope + 3.0
-        apply(cx - reach, cx + reach, cz - reach, cz + reach, mesa)
+    for sx, sz, level, flat, blend in SITES:
+        share = _smooth((flat + blend - np.hypot(wx - sx, wz - sz)) / blend)
+        land += (level - land) * share
 
-    for a, b, crest in wall_segments():
-        def wall(x, z, ground, a=a, b=b, crest=crest):
-            share = _smoothstep((WALL_HALF_WIDTH - _segment_distance(x, z, a, b)) / 6.0)
-            jagged = crest + 1.2 * math.sin((x - z) / 4.0 + phases[7])
-            return max(ground, ground + (jagged - ground) * share)
-        apply(min(a[0], b[0]) - WALL_HALF_WIDTH, max(a[0], b[0]) + WALL_HALF_WIDTH,
-              min(a[1], b[1]) - WALL_HALF_WIDTH, max(a[1], b[1]) + WALL_HALF_WIDTH, wall)
+    # A beach shelving into the sea.
+    shore = _smooth((inland + 30.0) / 65.0)
+    land = OCEAN_FLOOR_M + shore * (land - OCEAN_FLOOR_M)
 
-    return land
+    for cx, cz, top, radius in ISLETS:
+        share = np.clip(1.0 - ((wx - cx) ** 2 + (wz - cz) ** 2) / radius ** 2, 0.0, 1.0)
+        land = np.maximum(land, OCEAN_FLOOR_M + (top - OCEAN_FLOOR_M) * share)
+
+    # Shores wander more than hills do.
+    bx = wx + 12.0 * _noise(x + 19.0, z, table, 34.0)
+    bz = wz + 12.0 * _noise(x, z + 47.0, table, 34.0)
+    for points, half, bank, depth in WATERS:
+        distance = np.minimum.reduce(
+            [_segment_distance(bx, bz, a, b) for a, b in zip(points, points[1:])])
+        # Higher ground gets a wider valley, so banks stay walkable.
+        reach = bank + 1.5 * np.clip(land, 0.0, None)
+        share = _smooth((half + reach - distance) / reach)
+        land += (np.minimum(land, -depth) - land) * share
+
+    # Ridges go on after the water, so they stay whole where they meet it.
+    for a, b, crest in ridge_segments():
+        length = math.dist(a, b)
+        ux, uz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        along = (x - a[0]) * ux + (z - a[1]) * uz - length / 2.0
+        across = (z - a[1]) * ux - (x - a[0]) * uz
+        # Gently curved, and falling away into the ground at both ends.
+        across = across - 6.0 * (2.0 * along / length) ** 2
+        half_width = min(28.0, 1.7 * crest)
+        cross = _smooth(1.0 - np.abs(across) / half_width)
+        ends = _smooth((length / 2.0 - np.abs(along)) / (length * 0.35))
+        top = crest + 1.0 * _noise(x, z, table, 14.0) * (1.0 - cross * ends * 0.5)
+        land += np.maximum(0.0, top - land) * cross * ends
+
+    for cx, cz, top, radius in STACKS:
+        share = _smooth((radius + 5.0 - np.hypot(x - cx, z - cz)) / 5.0)
+        land += np.maximum(0.0, top - land) * share
+
+    return land.ravel().tolist()
+
+
+def ridge_segments() -> list[tuple[tuple, tuple, float]]:
+    """Each ridge crosses the middle of its leg at right angles."""
+    ridges = []
+    for ring, crest, half in RIDGES:
+        a, b = ROUTE[ring - 1], ROUTE[ring]
+        middle = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        length = math.dist(a, b)
+        across = (-(b[1] - a[1]) / length * half, (b[0] - a[0]) / length * half)
+        ridges.append(((middle[0] - across[0], middle[1] - across[1]),
+                       (middle[0] + across[0], middle[1] + across[1]), crest))
+    return ridges
 
 
 def generate_samples(
@@ -188,30 +243,32 @@ def generate_samples(
 
 def ground_colors(samples: list[int], width: int, height: int, world_size: float,
                   vertical_range: float, sea_level: float) -> list[tuple[int, int, int]]:
-    """Dark seabed, sand by the water, rock where steep or high, grass elsewhere."""
-    metres = [(value / 65535.0 - sea_level) * vertical_range for value in samples]
-    run_x = 2.0 * world_size / (width - 1)
-    run_z = 2.0 * world_size / (height - 1)
-    colors = []
-    for row in range(height):
-        up, down = max(row - 1, 0) * width, min(row + 1, height - 1) * width
-        for column in range(width):
-            here = metres[row * width + column]
-            slope = math.hypot(
-                (metres[row * width + min(column + 1, width - 1)]
-                 - metres[row * width + max(column - 1, 0)]) / run_x,
-                (metres[down + column] - metres[up + column]) / run_z)
-            color = GRASS
-            if here < -2.5:
-                color = SEABED
-            elif here > 36.0:
-                color = PEAK
-            elif slope > 0.7:
-                color = ROCK
-            elif here < 1.6:
-                color = SAND
-            colors.append(color)
-    return colors
+    """Seabed, sand, two greens, rock, pale heights and snow, blended into each other."""
+    metres = ((np.array(samples, dtype=float) / 65535.0 - sea_level)
+              * vertical_range).reshape(height, width)
+    spacing_x = world_size / (width - 1)
+    spacing_z = world_size / (height - 1)
+    slope_z, slope_x = np.gradient(metres, spacing_z, spacing_x)
+    slope = np.hypot(slope_x, slope_z)
+    x, z = np.meshgrid(np.arange(width) * spacing_x, np.arange(height) * spacing_z)
+    # Fixed patterns, used to break up the borders between colours.
+    patch = np.sin(x / 41.0 + np.sin(z / 29.0)) * np.cos(z / 47.0 + np.sin(x / 33.0))
+    ragged = np.sin(x / 7.0 + np.sin(z / 5.0)) * np.sin(z / 9.0 + np.sin(x / 6.0))
+
+    color = np.empty((height, width, 3))
+    color[:] = GRASS
+
+    def blend(target, share) -> None:
+        color[:] += (np.array(target) - color) * np.clip(share, 0.0, 1.0)[..., None]
+
+    blend(DEEP_GRASS, 0.5 + 1.2 * patch)
+    blend(SAND, (2.0 + 0.4 * ragged - metres) / 0.6)
+    blend(ROCK, (slope - 0.75) / 0.25)
+    blend(ROCK, (metres + 4.0 * ragged - 36.0) / 8.0)
+    blend(PEAK, (metres + 3.0 * ragged - 48.0) / 6.0)
+    blend(SNOW, (metres + 4.0 * ragged - 58.0) / 2.0)
+    blend(SEABED, (-1.5 - metres) / 1.0)
+    return [tuple(c) for c in np.rint(color).astype(int).reshape(-1, 3).tolist()]
 
 
 def _write_images(samples: list[int], width: int, height: int, output: Path, world_size: float,
