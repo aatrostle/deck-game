@@ -8,6 +8,20 @@ Get a first end-to-end play test working (menu, lobby, free flight for testing, 
 
 The owner has since identified a broader party-game direction inspired especially by Fuzion Frenzy. Party mode is intended to use the existing authored island/world, with each new run procedurally generating a route through its catalogue of mini-game locations. The selected games contribute points toward an overall winner. Travel between challenges is primarily a presentation transition: the island can rotate/reorient, player icons jog across the terrain along the route, and the camera zooms into the next mini-game. At the start of a run, the party receives one randomly generated shared route and completes every challenge on that route in sequence; players do not choose destinations during the run. A special final boss challenge caps the route and represents beating the world. Research and mode definition should inform the next production challenge rather than assuming the current ring course defines the game's genre. See [party-game archetype discovery (#36)](https://github.com/aatrostle/deck-game/issues/36).
 
+## Overarching experience principle: solo-first, couch co-op by expansion
+
+**Owner-confirmed (2027-01-01):** The game should be fun and meaningfully challenging as a complete solo experience, while making it easy for friends to join through local couch co-op. Solo play is a first-class way to enjoy the game, not a reduced mode, a tutorial, or an afterthought. Adding players should extend the experience naturally rather than be required to make a challenge worthwhile.
+
+Apply this principle across the whole game and its challenge catalogue:
+- Design each activity to offer a satisfying solo objective, challenge, and scoring/completion loop wherever its mechanics reasonably allow.
+- Extend that same activity to two, three, or four local players through competition, cooperation, shared hazards, or other mechanics that fit its design.
+- Solo and multiplayer variants may have different objectives, pacing, hazards, or scoring when needed; do not force identical rules where they make one player count less fun.
+- Keep genuinely multiplayer-dependent activities multiplayer-only when a meaningful solo version would compromise the design. Make that an intentional exception, not the default.
+- Preserve shared challenge lifecycle, results, and session systems where practical; do not create separate solo and multiplayer game frameworks unnecessarily.
+- Treat player-count eligibility as a design constraint, not evidence that a challenge is enjoyable at that player count. Test the actual experience.
+
+The guiding test for a new feature or challenge is: **Is this fun and challenging alone, and does inviting friends make it even better?**
+
 ## Current direction
 
 - 3D game targeting Steam Deck first, Windows PC second; macOS is a low-priority future target.
