@@ -37,7 +37,7 @@ func start_stop(next: ChallengeDef) -> bool:
 		push_error("Challenge '%s': no location at '%s'." % [next.title, next.location_path])
 		return false
 	var candidate := next.runtime_scene.instantiate()
-	if candidate.has_method("can_start") and not candidate.can_start(session.slots.size()):
+	if candidate.has_method("can_start") and not bool(candidate.call("can_start", session.slots.size())):
 		push_warning("Challenge '%s' needs at least two players." % next.title)
 		candidate.free()
 		return false

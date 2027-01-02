@@ -28,6 +28,7 @@ func can_start(player_count: int) -> bool:
 
 func setup(_challenge: ChallengeDef, _world: World, participants: Array[Player]) -> void:
 	config = CONFIG
+	elapsed = -config.countdown
 	players = participants
 	for i in players.size():
 		alive.append(true)
