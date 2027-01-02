@@ -22,6 +22,9 @@ func setup(lobby: Session, view_parent: Node) -> void:
 
 func start_stop(next: ChallengeDef) -> bool:
 	end_stop()
+	if not next.is_available_for_player_count(session.slots.size()):
+		push_warning("Challenge '%s' is unavailable for %d players." % [next.title, session.slots.size()])
+		return false
 	if next.world_scene == null or next.runtime_scene == null:
 		push_error("Challenge '%s' needs a world scene and a runtime scene." % next.title)
 		return false
