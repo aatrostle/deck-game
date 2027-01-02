@@ -6,7 +6,8 @@ extends Node
 enum State { MENU, LOBBY, SELECT, CONFIRM_CLOSE, PLAYING, PAUSED, RESULTS }
 
 const CHALLENGES: Array[ChallengeDef] = [
-	preload("res://data/free_flight.tres"), preload("res://data/ring_course.tres")]
+	preload("res://data/free_flight.tres"), preload("res://data/ring_course.tres"),
+	preload("res://data/knock_off.tres")]
 const RESULTS_INPUT_DELAY := 1.0
 
 var session := Session.new()
@@ -120,7 +121,8 @@ func _confirm() -> void:
 				get_tree().quit()
 		State.SELECT:
 			if selected < CHALLENGES.size():
-				start_challenge(CHALLENGES[selected])
+				if session.slots.size() >= CHALLENGES[selected].min_players:
+					start_challenge(CHALLENGES[selected])
 			else:
 				_show(State.LOBBY)
 		State.CONFIRM_CLOSE:
@@ -236,6 +238,8 @@ func _render() -> void:
 			title = "Choose a challenge"
 			if selected < CHALLENGES.size():
 				hint = CHALLENGES[selected].description
+				if session.slots.size() < CHALLENGES[selected].min_players:
+					hint = "Needs %d players: go back and join" % CHALLENGES[selected].min_players
 		State.CONFIRM_CLOSE:
 			title = "Close the lobby?"
 		State.PAUSED:
@@ -270,6 +274,8 @@ func _race_summary(slot: int) -> String:
 	for result in run.results:
 		if result.slot != slot:
 			continue
+		if result is KnockOffResult:
+			return "%d round wins, " % result.round_wins
 		var outcome := "%d rings" % result.rings_passed
 		if result.finished:
 			var places := ["1st", "2nd", "3rd", "4th"]

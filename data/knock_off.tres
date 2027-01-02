@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="KnockOffDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/knock_off_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/challenges/lake_knock_off.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "Lake knock-off"
+description = "2-4 players. X or L1 dash-bashes rivals into the lake. Last one standing wins."
+world_scene = ExtResource("2")
+runtime_scene = ExtResource("3")
+location_path = NodePath("Locations/KnockOff")
+min_players = 2
+rounds = 3
+wins_needed = 2
+countdown = 3.0
+break_time = 3.0
+tie_window = 0.5
+arena_radius = 12.0
+piece_size = 3.0
+ground_height = 1.5
+shrink_start = 30.0
+shrink_duration = 30.0
+warning_time = 1.5
+move_speed = 7.0
+bash_range = 1.8
+bash_dash_speed = 16.0
+bash_dash_duration = 0.2
+bash_cooldown = 1.5
+bash_knockback = 15.0
+bash_slow_scale = 0.3
+place_points = Array[int]([50, 35, 20, 10])

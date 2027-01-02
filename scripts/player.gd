@@ -18,6 +18,7 @@ const CEILING := 80.0
 const AREA_MIN := -560.0
 const AREA_MAX := 560.0
 const CRASH_PAUSE := 1.0
+const FALL_SPEED := 12.0
 
 var index := 0
 ## Where the player starts, and where a crash sends them back to.
@@ -29,6 +30,9 @@ var crash_timer := 0.0
 var speed_scale := 1.0
 var acceleration_scale := 1.0
 var turn_scale := 1.0
+## A challenge can keep the pack on the ground: no flying, and with nothing
+## underfoot the player falls, except while dashing.
+var low_hover := false
 
 var dash_left := 0.0
 var _dash_velocity := Vector3.ZERO
@@ -67,7 +71,7 @@ func _physics_process(delta: float) -> void:
 
 	var grounded := is_on_floor()
 	var direction := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera_yaw)
-	var speed := (WALK_SPEED if grounded else FLY_SPEED) * speed_scale
+	var speed := (WALK_SPEED if grounded or low_hover else FLY_SPEED) * speed_scale
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	if dash_left > 0.0:
 		dash_left -= delta
@@ -76,7 +80,14 @@ func _physics_process(delta: float) -> void:
 		horizontal = _steer(horizontal, direction * speed, delta)
 
 	var climb := (rise - sink) * CLIMB_SPEED
-	if grounded and climb <= 0.0:
+	if low_hover:
+		if dash_left > 0.0:
+			velocity.y = 0.0
+		elif grounded:
+			velocity.y = -1.0
+		else:
+			velocity.y = move_toward(velocity.y, -FALL_SPEED, ACCELERATION * delta)
+	elif grounded and climb <= 0.0:
 		# A small push down keeps the feet on slopes.
 		velocity.y = -1.0
 	elif climb == 0.0 and _dry_ground_below():

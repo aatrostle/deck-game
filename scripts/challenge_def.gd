@@ -5,6 +5,7 @@ extends Resource
 
 @export var title := ""
 @export var description := ""
+@export var min_players := 1
 
 @export_group("Scenes")
 @export var world_scene: PackedScene
